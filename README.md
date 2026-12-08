@@ -17,7 +17,7 @@ npm run mobile:sync
 npm --prefix apps/mobile run start -- --go --lan --port 8082
 ```
 
-El equipo escaneará el QR desde el teléfono conectado a la misma Wi-Fi. En PowerShell de Windows se utilizará `npm.cmd`. La prueba de interacción en Expo Go en un dispositivo físico quedará pendiente. [Guía de Expo Go](docs/team/MOBILE_DEMO.md#abrir-con-expo-go)
+El equipo podrá utilizar Expo Go en Android o iPhone compatible con SDK 58. En iPhone se instalará desde la App Store y se utilizará la misma cuenta de Expo en el teléfono y en Expo CLI. Los dos comandos se ejecutarán por separado y el QR se abrirá desde la misma Wi-Fi. En PowerShell de Windows se utilizará `npm.cmd`. La prueba de interacción en dispositivos físicos quedará pendiente. [Guía de Expo Go](docs/team/MOBILE_DEMO.md#abrir-con-expo-go)
 
 **Propuesta para EcoHack ESPE 2026 · Territorio y Sostenibilidad**  
 **Línea temática · Prevención y Gestión de Riesgos Naturales**  

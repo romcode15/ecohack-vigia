@@ -36,7 +36,7 @@ En el teléfono se abre Chrome o Safari y se escribe la dirección que imprima l
 
 ## Abrir con Expo Go
 
-1. Instalar en el teléfono una versión de Expo Go compatible con **Expo SDK 58**, que utiliza este proyecto. La página oficial permitirá seleccionar plataforma y versión. [Instalación de Expo Go para SDK 58 en Android](https://expo.dev/go?sdkVersion=58&platform=android&device=true)
+1. Instalar en el teléfono una versión de Expo Go compatible con **Expo SDK 58**, que utiliza este proyecto. En Android se utilizará la página de descargas de Expo. En iPhone se instalará o actualizará Expo Go desde la App Store; su historial de versiones indica soporte para SDK 58 desde la versión 58.0.5 y la ficha exige iOS 16.4 o posterior. [Expo Go para Android](https://expo.dev/go?sdkVersion=58&platform=android&device=true) · [Expo Go para iPhone](https://apps.apple.com/us/app/expo-go/id982107779)
 2. Con las dependencias instaladas, ejecutar desde la raíz del repositorio:
 
 ```sh
@@ -49,7 +49,7 @@ npm --prefix apps/mobile run start -- --go --lan --port 8082
 
 La opción `--go` seleccionará Expo Go incluso con `expo-dev-client` instalado. El puerto 8082 permitirá conservar la demo web en 8081 si ambas se están probando. Al editar las pantallas se utilizará el servidor de desarrollo para recibir las actualizaciones. [Opciones de Expo CLI](https://docs.expo.dev/more/expo-cli/#launch-target)
 
-En un iPhone físico, Expo podrá exigir que Expo CLI y Expo Go utilicen la misma cuenta. Cada integrante podrá iniciar sesión desde su computadora con `npx expo login` y usar esa cuenta en Expo Go. [Preparación del dispositivo](https://docs.expo.dev/get-started/start-developing/)
+En un iPhone físico, Expo CLI y Expo Go deberán utilizar la misma cuenta de Expo. Cada integrante podrá iniciar sesión desde la carpeta `apps/mobile` de su computadora con `npx expo login` y usar esa cuenta en Expo Go. Después volverá a la raíz y ejecutará las dos órdenes del paso 2, una por línea. [Preparación del dispositivo](https://docs.expo.dev/get-started/start-developing/)
 
 Si Expo Go indica que el SDK es incompatible, se comprobará la versión de la aplicación instalada frente al SDK 58. Si se pierde la conexión, se revisarán la Wi-Fi, la dirección de red y el permiso de Node en la computadora.
 
