@@ -1,0 +1,243 @@
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Callable
+from contextlib import asynccontextmanager
+from datetime import datetime
+from hashlib import sha256
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, Response
+
+from .config import REPO_ROOT, Settings
+from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
+from .store import Store
+from .terrain_routes import router as terrain_router
+from .timeutil import iso, load_json, utc_now
+from .weather import capture_view, get_point, points
+
+
+def seed_demo(store: Store) -> list[str]:
+    documents = [
+        load_json(path.read_bytes())
+        for path in sorted((REPO_ROOT / "fixtures/risk-cells").glob("*.demo.geojson"))
+    ]
+    if len(documents) != 4 or any(d["metadata"]["execution_mode"] != "demo" for d in documents):
+        raise ValueError("Se requieren los cuatro ejemplos canónicos en modo demo.")
+    for document in documents:
+        validate_risk_cells(document)
+    return [store.import_risk(document) for document in documents]
+
+
+def risk_query(
+    request: Request, hazard: Literal["flood", "landslide"], horizon_hours: str
+) -> tuple[str, int]:
+    counts = Counter(key for key, _ in request.query_params.multi_items())
+    if counts != {"hazard": 1, "horizon_hours": 1} or request.query_params["horizon_hours"] not in {
+        "6",
+        "24",
+    }:
+        raise HTTPException(
+            400,
+            detail={
+                "code": "invalid_query",
+                "message": "Se requieren hazard y horizon_hours sin campos extra ni duplicados.",
+            },
+        )
+    return hazard, int(horizon_hours)
+
+
+def create_app(
+    settings: Settings | None = None, *, clock: Callable[[], datetime] = utc_now
+) -> FastAPI:
+    config = settings or Settings.from_env()
+    store = Store(config.database)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        store.initialize()
+        if config.risk_mode == "demo":
+            seed_demo(store)
+        yield
+
+    app = FastAPI(
+        title="Vigía API",
+        version="0.1.0",
+        lifespan=lifespan,
+        description="Backend de integración. Motor territorial pendiente; escritura por CLI local.",
+    )
+    app.state.store = store
+    app.state.settings = config
+    app.include_router(terrain_router)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(config.allowed_origins),
+        allow_methods=["GET", "HEAD"],
+        allow_headers=[],
+        expose_headers=["X-Vigia-Execution-Mode", "X-Source-SHA256"],
+    )
+
+    @app.middleware("http")
+    async def response_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @app.get("/health")
+    def health():
+        return {
+            "status": "ok",
+            "service": "vigia-fastapi",
+            "risk_mode": config.risk_mode,
+            "risk_engine_implemented": False,
+            **store.counts(),
+        }
+
+    @app.get("/api/v1/status")
+    def status():
+        return {
+            "service": "vigia-fastapi",
+            "checked_at": iso(clock()),
+            "risk_mode": config.risk_mode,
+            "storage": store.counts(),
+            "capabilities": {
+                "weather_capture": True,
+                "risk_snapshot_storage": True,
+                "terrain_risk_engine": False,
+                "exploratory_risk_replay": True,
+                "notifications": False,
+                "citizen_reports": False,
+                "scheduled_updates": False,
+                "hourly_replay_worker_available": True,
+            },
+            "pilot": load_json((REPO_ROOT / "data/pilot/candidates.json").read_bytes()),
+        }
+
+    @app.get("/contracts/risk-cells.schema.json")
+    def contract():
+        return JSONResponse(RISK_SCHEMA, media_type="application/schema+json")
+
+    @app.get("/api/v1/pilot/latest-replay")
+    def latest_pilot_replay():
+        from .refresh import latest
+
+        result = latest(config.database, clock())
+        if result is None:
+            raise HTTPException(503, detail={"code": "pilot_cycle_missing_or_expired"})
+        return result
+
+    @app.get("/api/v1/replays/{run}/risk-cells")
+    def replay(run: str, query: Annotated[tuple[str, int], Depends(risk_query)]):
+        if not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z", run):
+            raise HTTPException(404, detail={"code": "replay_not_found"})
+        folder = REPO_ROOT / "data/evidence/preventive" / run
+        if not (folder / "manifest.json").is_file():
+            raise HTTPException(404, detail={"code": "replay_not_found"})
+        hazard, horizon = query
+        name = f"{hazard}-{horizon}h.geojson"
+        try:
+            manifest = load_json((folder / "manifest.json").read_bytes())
+            raw = (folder / name).read_bytes()
+            if manifest["run"] != run or sha256(raw).hexdigest() != manifest["files"][name]:
+                raise ValueError("Hash de reconstrucción incorrecto.")
+            meta = validate_risk_cells(load_json(raw))["metadata"]
+            if (meta["execution_mode"], meta["hazard"], meta["horizon_hours"]) != (
+                "historical_replay",
+                hazard,
+                horizon,
+            ):
+                raise ValueError("Metadatos de reconstrucción inconsistentes.")
+        except (ValueError, OSError, KeyError) as error:
+            raise HTTPException(503, detail={"code": "replay_unusable"}) from error
+        return Response(
+            raw,
+            media_type="application/geo+json",
+            headers={"X-Vigia-Execution-Mode": "historical_replay"},
+        )
+
+    @app.get(
+        "/api/v1/risk-cells",
+        response_class=JSONResponse,
+        responses={
+            200: {"content": {"application/geo+json": {"schema": {"type": "object"}}}},
+            503: {"description": "No hay una estimación utilizable para la combinación."},
+        },
+    )
+    def risk_cells(query: Annotated[tuple[str, int], Depends(risk_query)]):
+        hazard, horizon = query
+        now = clock()
+        document = store.latest_risk(config.risk_mode, hazard, horizon, iso(now))
+        if document is None:
+            raise HTTPException(
+                503,
+                detail={
+                    "code": "risk_not_ready",
+                    "message": "Todavía no hay una ejecución del motor para esta combinación.",
+                    "risk_mode": config.risk_mode,
+                },
+            )
+        try:
+            # Fixed demo snapshots are checked on their own clock; the UI labels that clock.
+            validate_risk_cells(document, as_of=now if config.risk_mode == "operational" else None)
+        except ContractError as error:
+            raise HTTPException(
+                503,
+                detail={
+                    "code": "risk_snapshot_unusable",
+                    "message": "La última instantánea está vencida o no cumple el contrato.",
+                },
+            ) from error
+        return JSONResponse(
+            document,
+            media_type="application/geo+json",
+            headers={"X-Vigia-Execution-Mode": config.risk_mode},
+        )
+
+    @app.get("/api/v1/weather/points")
+    def weather_points():
+        return {"points": points(), "notice": "Puntos exploratorios; no son estaciones ni cuencas."}
+
+    def read_capture(capture_id: str):
+        found = store.weather_capture(capture_id)
+        if found is None:
+            raise HTTPException(404, detail={"code": "capture_not_found"})
+        return found
+
+    @app.get("/api/v1/weather/points/{point_id}/latest")
+    def latest_weather(point_id: str):
+        try:
+            get_point(point_id)
+        except ValueError as error:
+            raise HTTPException(404, detail={"code": "point_not_found"}) from error
+        now = clock()
+        capture_id = store.latest_weather_id(point_id, iso(now))
+        if capture_id is None:
+            raise HTTPException(
+                404,
+                detail={
+                    "code": "weather_not_captured",
+                    "message": "El punto aún no tiene una captura operativa almacenada.",
+                },
+            )
+        metadata, _ = read_capture(capture_id)
+        return capture_view(metadata, now=now, max_age_minutes=config.weather_max_age_minutes)
+
+    @app.get("/api/v1/weather/captures/{capture_id}")
+    def weather_capture(capture_id: str):
+        metadata, _ = read_capture(capture_id)
+        return capture_view(metadata, now=clock(), max_age_minutes=config.weather_max_age_minutes)
+
+    @app.get("/api/v1/weather/captures/{capture_id}/raw")
+    def raw_weather(capture_id: str):
+        metadata, raw = read_capture(capture_id)
+        return Response(
+            raw,
+            media_type="application/json",
+            headers={"X-Source-SHA256": metadata["source"]["sha256"]},
+        )
+
+    return app

@@ -1,0 +1,64 @@
+{
+  "review_date": "2026-12-06",
+  "status": "screening_not_selected",
+  "final_pilot_scope": "Provincia de Santo Domingo de los Tsáchilas",
+  "integration_anchor": {
+    "latitude": -0.3235,
+    "longitude": -78.9977,
+    "meaning": "Ancla aproximada para probar acceso a datos y geometrías de interfaz; no es un punto de salida verificado ni una ubicación de incidente."
+  },
+  "candidates": [
+    {
+      "id": "damas-alluriquin",
+      "name": "Cuenca del río Damas, sector Alluriquín",
+      "priority_for_screening": 1,
+      "status": "exploratory_delineation_pending_local_review",
+      "catchment_geometry": "data/evidence/hydrology/2026-12-07T01-22-56-244358Z/basin.geojson",
+      "terrain_manifest": "data/evidence/hydrology/2026-12-07T01-22-56-244358Z/manifest.json",
+      "outlet_verified": false,
+      "reasons": [
+        "Existe una referencia pública de desbordamiento en marzo de 2025.",
+        "Se localizó documentación territorial y bibliográfica para examinar su drenaje.",
+        "Open-Meteo respondió para un punto próximo, con producto operativo y archivado."
+      ],
+      "open_issues": [
+        "Contrastar localmente la salida, los cauces menores y el límite aportante calculado.",
+        "Revisar rellenos del terreno, sensibilidad de HAND y criterios de cobertura por tramo.",
+        "El punto meteorológico no demuestra cobertura o resolución adecuadas de la cuenca.",
+        "Revisar precisión del incidente e inventario independiente.",
+        "Confirmar si existen deslizamientos superficiales documentados dentro de esta cuenca."
+      ],
+      "terrain_access_evidence": "data/evidence/terrain/2026-12-06T23-49-05Z-dem-access.json",
+      "terrain_screening_config": "data/pilot/terrain-screening.json",
+      "sources": [
+        "https://www.primicias.ec/sociedad/lluvias-santo-domingo-rio-damas-alluriquin-agua-potable-91496/",
+        "https://repositorio.ute.edu.ec/entities/publication/065ae8cf-8237-4654-b0c0-6ce16ebdaff5",
+        "https://www.alluriquin.gob.ec/wp-content/uploads/2025/06/PDOT-RESOLUCIONES-ALLURIQUIN-signed-4.pdf"
+      ]
+    },
+    {
+      "id": "tanty",
+      "name": "Cuenca del río Tanty",
+      "priority_for_screening": 2,
+      "status": "alternative_pending_source_review",
+      "catchment_geometry": null,
+      "outlet_verified": false,
+      "reasons": [
+        "Se localizó una publicación institucional sobre un desbordamiento en febrero de 2025."
+      ],
+      "open_issues": [
+        "Acceso directo y lectura completa de la publicación pendientes.",
+        "Ubicación, límites de cuenca, DEM y meteorología pendientes.",
+        "La información inicial solo permite una fecha diaria."
+      ],
+      "sources": ["https://epmapasd.gob.ec/?p=484"]
+    }
+  ],
+  "selection_gate": [
+    "Cuenca completa y salida verificables.",
+    "DEM obtenible y procesamiento reproducible.",
+    "Datos meteorológicos compatibles y cobertura identificada.",
+    "Al menos un episodio reconstruible, o declaración de la limitación.",
+    "Selección documentada antes de observar índices reales."
+  ]
+}

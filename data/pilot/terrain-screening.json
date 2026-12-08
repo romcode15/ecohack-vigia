@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "candidate_catchment_id": "damas-alluriquin",
+  "status": "exploratory_envelope_not_catchment",
+  "bounds_wgs84": [-79.02, -0.46, -78.9, -0.29],
+  "purpose": "Comprobar acceso y lectura del terreno alrededor del ancla y al sur. No es un límite de cuenca ni acredita cobertura completa aguas arriba.",
+  "dataset": "Copernicus DEM GLO-30 Public, AWS COG, release 2021",
+  "dataset_kind": "digital_surface_model",
+  "sources": [
+    "https://registry.opendata.aws/copernicus-dem/",
+    "https://copernicus-dem-30m.s3.amazonaws.com/readme.html"
+  ],
+  "outlet_verified": false,
+  "catchment_geometry": null,
+  "limitations": [
+    "El ancla de interfaz no se utiliza como punto de salida.",
+    "La envolvente es de exploración: no se recorta ni delimita la cuenca a partir de ella.",
+    "La superficie incluye vegetación e infraestructura; no es terreno desnudo.",
+    "Los cauces, conectividad, HAND y pendiente aún requieren procesamiento y revisión."
+  ]
+}

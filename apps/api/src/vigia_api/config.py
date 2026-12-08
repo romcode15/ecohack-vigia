@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+@dataclass(frozen=True)
+class Settings:
+    database: Path = REPO_ROOT / "data/runtime/vigia.sqlite3"
+    risk_mode: str = "operational"
+    allowed_origins: tuple[str, ...] = ("http://localhost:8081", "http://127.0.0.1:8081")
+    weather_max_age_minutes: int = 120  # Provisional data freshness, not an alert threshold.
+
+    def __post_init__(self) -> None:
+        if self.risk_mode not in {"demo", "operational"}:
+            raise ValueError("VIGIA_RISK_MODE debe ser demo u operational.")
+        if self.weather_max_age_minutes <= 0:
+            raise ValueError("La antigüedad máxima de meteorología debe ser positiva.")
+        if any(not origin.startswith(("http://", "https://")) for origin in self.allowed_origins):
+            raise ValueError("Los orígenes CORS deben ser direcciones HTTP o HTTPS explícitas.")
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        path = Path(os.environ.get("VIGIA_DB_PATH", "data/runtime/vigia.sqlite3"))
+        if not path.is_absolute():
+            path = REPO_ROOT / path
+        origins = os.environ.get("VIGIA_DEV_ORIGINS")
+        return cls(
+            database=path,
+            risk_mode=os.environ.get("VIGIA_RISK_MODE", "operational"),
+            allowed_origins=tuple(item.strip() for item in origins.split(",") if item.strip())
+            if origins is not None
+            else cls.allowed_origins,
+            weather_max_age_minutes=int(os.environ.get("VIGIA_WEATHER_MAX_AGE_MINUTES", "120")),
+        )

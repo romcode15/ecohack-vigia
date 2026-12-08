@@ -1,0 +1,139 @@
+# Vigía · Backend FastAPI
+
+API de lectura, SQLite local, validación del GeoJSON, captura meteorológica y cálculo territorial exploratorio para el Damas. La API operativa responde 503 si falta una instantánea vigente.
+
+## Preparar y ejecutar
+
+H05 incorpora `api:case` para reconstrucción histórica y `api:refresh` para captura, cálculo y publicación local por hora. La ruta `/api/v1/pilot/latest-replay` indica si existe una reconstrucción de la hora actual. [Comandos y comportamiento ante fallos](../../docs/project/milestones/H05-caso-damas-y-ciclo.md)
+
+**Actualización H04C.** La CLI `npm.cmd run api:index:build` reconstruye las cuatro capas preventivas del Damas. La ruta `GET /api/v1/replays/{run}/risk-cells` admite los mismos parámetros de amenaza y horizonte que la consulta operativa. [Comandos y ejecución disponible](../../docs/project/milestones/H04C-indices-damas.md)
+
+Desde la raíz del repositorio, con Node.js y [uv](https://docs.astral.sh/uv/getting-started/installation/) disponibles:
+
+```powershell
+npm.cmd run api:setup
+npm.cmd run api:weather:import
+npm.cmd run api:serve
+```
+
+En este equipo uv se preparó dentro de `.cache/uv/`; el lanzador lo encuentra automáticamente. En otro equipo puede utilizar uv instalado en PATH o la variable `VIGIA_UV_BIN`. No copiar `.cache` ni `.venv` entre equipos.
+
+`api:setup` respeta `uv.lock` y prepara Python 3.13 y las dependencias en `apps/api/.venv`. El lanzador conserva el intérprete y caché gestionados bajo `.cache/`. La instalación necesita internet. Se comprobó con Python 3.13.18 y uv 0.13.13.
+
+- Servicio: `http://127.0.0.1:8000`.
+- Documentación interactiva: `http://127.0.0.1:8000/docs`.
+- OpenAPI: `http://127.0.0.1:8000/openapi.json`.
+- Detener: Ctrl+C en la terminal del servidor.
+
+## Demostración conectada a la app
+
+```powershell
+npm.cmd run api:demo -- --port 8001
+```
+
+Este modo importa los cuatro ejemplos canónicos, con sus fechas originales, y sirve el contrato que ya consume móvil. En la app, seleccionar API de desarrollo y dirección `http://127.0.0.1:8001`. En un teléfono físico esa dirección apunta al teléfono: para esta etapa se puede seguir usando ejemplos incluidos o acordar acceso de desarrollo al equipo servidor.
+
+El servidor Node anterior sigue disponible mediante `fixtures:serve` en 8765. FastAPI es la nueva base del backend; el servidor Node conserva su papel de ejemplo independiente.
+
+## Capturar meteorología real
+
+Para obtener precipitación por cuenca, tramo y zona H3, usar `npm.cmd run api:weather:basin` con el grupo geo instalado. La captura manual y el procedimiento para reconstruirla sin conexión se describen en el [hito H04B](../../docs/project/milestones/H04B-lluvia-damas.md). El comando siguiente corresponde a la captura en un punto.
+
+```powershell
+npm.cmd run api:weather:fetch
+```
+
+Consulta Open-Meteo para `alluriquin-anchor`, calcula las ventanas antecedentes de 24/72 h y futuras de 6/24 h y guarda respuesta cruda, hash, fechas, coordenadas solicitadas y cuadrícula devuelta. Es una operación manual de administración local; la API pública de esta entrega solo lee datos almacenados.
+
+La evidencia exportada queda en `data/evidence/backend-weather/<capture_id>/`. La base conserva también los bytes originales. `api:weather:import` importa las tres capturas históricas de H01 y comprueba sus hashes antes de guardar.
+
+La fuente es precipitación estimada por un modelo, no una estación. `precipitation` incluye lluvia, chubascos y equivalente de nieve. La cuadrícula devuelta está a unos 9,8 km del ancla solicitada. Esta prueba no representa lluvia de toda la cuenca.
+
+La respuesta operativa no acredita hora de emisión del modelo: se conserva `issued_at: null` y disponibilidad histórica `not_verified`. Falta resolver esa procedencia antes de convertirla en entrada publicable del índice; no se usa la hora de recuperación como si fuera la de emisión.
+
+## Rutas de lectura
+
+| Ruta GET | Resultado |
+| --- | --- |
+| `/health` | Estado del servicio y cantidades almacenadas, separadas por modo |
+| `/api/v1/status` | Capacidades implementadas y situación del piloto |
+| `/contracts/risk-cells.schema.json` | Contrato canónico del repositorio |
+| `/api/v1/risk-cells?hazard=flood&horizon_hours=24` | Instantánea válida del modo configurado; 503 si falta o está vencida |
+| `/api/v1/weather/points` | Catálogo de puntos exploratorios |
+| `/api/v1/weather/points/alluriquin-anchor/latest` | Última captura de producto operativo, con frescura recalculada |
+| `/api/v1/weather/captures/{capture_id}` | Captura conservada, incluida una reconstrucción histórica |
+| `/api/v1/weather/captures/{capture_id}/raw` | Respuesta cruda y cabecera con su hash |
+| `/api/v1/terrain/damas-alluriquin/basin` | Límite aportante exploratorio en GeoJSON, con identificador de ejecución |
+| `/api/v1/terrain/damas-alluriquin/streams` | Red de drenaje exploratoria y umbral empleado para derivarla |
+
+La frescura meteorológica usa una antigüedad máxima provisional de 120 minutos respecto a referencia y recuperación. No certifica exactitud, cobertura ni completitud: `windows_complete` se informa aparte. Una captura antigua sigue accesible como antigua y no recibe fechas nuevas al consultarla.
+
+Los datos históricos no se mezclan automáticamente con el producto operativo. La ruta `latest` selecciona únicamente `nature=forecast`; las capturas archivadas se consultan por identificador.
+
+## Configuración
+
+Variables del proceso; esta entrega no carga automáticamente un archivo `.env`:
+
+| Variable | Valor inicial | Uso |
+| --- | --- | --- |
+| `VIGIA_DB_PATH` | `data/runtime/vigia.sqlite3` | SQLite local; rutas relativas a la raíz |
+| `VIGIA_RISK_MODE` | `operational` | `operational` o `demo`; `api:demo` selecciona este último explícitamente |
+| `VIGIA_DEV_ORIGINS` | `http://localhost:8081,http://127.0.0.1:8081` | Orígenes CORS permitidos, separados por comas |
+| `VIGIA_WEATHER_MAX_AGE_MINUTES` | `120` | Parámetro provisional de frescura de captura |
+| `VIGIA_UV_BIN` | uv local o en PATH | Ubicación opcional del ejecutable uv |
+
+El servicio escucha en 127.0.0.1 por defecto. No se ha publicado ni configurado un servicio de producción.
+
+## Persistencia y contrato
+
+`store.py` inicializa el esquema SQLite v1 con tablas de instantáneas y capturas. Un `run_id` no puede reemplazarse con contenido distinto; repetir una importación idéntica es idempotente. El hash permite detectar cambios en el contenido conservado, sin certificar por sí solo el origen o la validez científica.
+
+El validador Python usa el mismo JSON Schema que Node y añade las mismas comprobaciones de H3, fuentes, tiempos y calidad. Cambiar el contrato exige actualizar ambos validadores y sus pruebas. La API vuelve a comprobar la vigencia operativa antes de devolver un resultado. Si alguna celda numérica está vencida, esta versión rechaza la instantánea completa con 503; una futura degradación por celda necesitará una regla y causas explícitas.
+
+Para importar una salida producida por un motor futuro:
+
+```powershell
+node scripts/backend.mjs import-risk ruta/al/resultado.geojson
+```
+
+Esa importación comprueba consistencia del contrato; no equivale a validar el procedimiento que calculó sus índices. La escritura se realiza por CLI local, sin endpoints de administración abiertos.
+
+## Prueba inicial del terreno
+
+```powershell
+npm.cmd run api:setup -- --group geo
+npm.cmd run api:terrain:probe
+```
+
+Descarga o reutiliza dos teselas públicas del Copernicus DEM GLO-30 que cruzan la envolvente exploratoria de Alluriquín; comprueba hashes, CRS y lectura de alturas. Los archivos grandes quedan en `data/terrain/raw/`, excluidos del control de versiones. La evidencia pequeña y reproducible queda en `data/evidence/terrain/`.
+
+La envolvente de `data/pilot/terrain-screening.json` **no es una cuenca**. Este comando no calcula pendiente, drenaje, HAND ni índice. Una prueba de lectura de DSM no certifica calidad hidrológica.
+
+`api:drainage:inspect` conserva la primera prueba de búsqueda por nombres. H03A utiliza la captura posterior de todos los cauces de la ventana, incluidos tramos sin nombre, guardada en `data/evidence/territory-sources/`.
+
+### Reproducir el terreno del Damas
+
+```powershell
+npm.cmd run api:terrain:build
+npm.cmd run api:test:geo
+```
+
+Con el grupo geo y las teselas preparados, la primera orden genera rásteres de terreno, capas GeoJSON y un manifiesto para la revisión local. La segunda prueba el backend completo con las dependencias geográficas. La API lee las dos capas de la ejecución referenciada en el catálogo y comprueba sus hashes. Los datos del terreno se pueden consultar sin instalar el grupo geo en el servidor que solo atiende lecturas. [Proceso, resultados y limitaciones](../../docs/project/milestones/H03A-terreno-damas.md)
+
+## Comprobar y continuar
+
+```powershell
+npm.cmd run api:test
+npm.cmd run api:lint
+npm.cmd test
+```
+
+Con los dos servidores anteriores levantados:
+
+```powershell
+npm.cmd run api:smoke -- http://127.0.0.1:8000 http://127.0.0.1:8001
+```
+
+La prueba HTTP pasa las respuestas de FastAPI por el validador Node y el parser móvil, y contrasta las ventanas de precipitación Python con el cálculo JavaScript. Guarda un registro en `data/evidence/backend-api/`.
+
+El traspaso del motor comienza por la revisión local del terreno y la lluvia por cuenca y ladera. [Estado del proyecto](../../docs/project/STATUS.md) · [Tres fases siguientes](../../docs/project/ROADMAP.md#tres-fases-siguientes-del-motor-y-del-backend)
