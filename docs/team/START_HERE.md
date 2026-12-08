@@ -2,6 +2,8 @@
 
 Esta entrega incorpora las cinco pestañas con ejemplos sintéticos incluidos. Para ejecutar la demo en un celular se seguirá [MOBILE_DEMO.md](MOBILE_DEMO.md). Se mantendrá el modo **Ejemplos incluidos** en Favoritas durante el trabajo de pantallas.
 
+La guía contempla navegador móvil y [Expo Go con SDK 58](MOBILE_DEMO.md#abrir-con-expo-go). La primera modalidad está comprobada por compilación y HTTP. La revisión de interacción en Expo Go desde un teléfono sigue pendiente.
+
 ## Dónde trabajar
 
 | Trabajo | Archivos en `apps/mobile/` |

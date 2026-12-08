@@ -4,6 +4,8 @@ App Expo/React Native con TypeScript y Expo Router. Esta entrega usa datos sint�
 
 Para abrir esta demo en el navegador del celular, seguir [la guía de prueba móvil](../../docs/team/MOBILE_DEMO.md). Después de instalar las dependencias, `npm run demo` preparará la aplicación y mostrará las direcciones de acceso.
 
+La misma guía incluye los [pasos para Expo Go](../../docs/team/MOBILE_DEMO.md#abrir-con-expo-go), con SDK 58, sincronización de mocks y lectura del QR. La comprobación de Expo Go en un teléfono físico queda pendiente.
+
 Desde la raíz del proyecto:
 
 ```powershell

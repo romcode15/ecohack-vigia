@@ -10,6 +10,15 @@ npm run demo
 
 La terminal mostrará la dirección que se abrirá en el teléfono conectado a la misma Wi-Fi. Se utilizará Node.js 22.8 o superior. El equipo podrá comenzar a [pulir las pantallas](docs/team/START_HERE.md) a partir de esta entrega.
 
+Para probar mediante Expo Go compatible con **SDK 58**, cada integrante podrá ejecutar desde la raíz, después de instalar las dependencias:
+
+```sh
+npm run mobile:sync
+npm --prefix apps/mobile run start -- --go --lan --port 8082
+```
+
+El equipo escaneará el QR desde el teléfono conectado a la misma Wi-Fi. En PowerShell de Windows se utilizará `npm.cmd`. La prueba de interacción en Expo Go en un dispositivo físico quedará pendiente. [Guía de Expo Go](docs/team/MOBILE_DEMO.md#abrir-con-expo-go)
+
 **Propuesta para EcoHack ESPE 2026 · Territorio y Sostenibilidad**  
 **Línea temática · Prevención y Gestión de Riesgos Naturales**  
 **Hito 00 · Propuesta y estructura inicial · 8 de diciembre de 2026**

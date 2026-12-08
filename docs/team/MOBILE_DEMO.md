@@ -1,6 +1,6 @@
 # Abrir Vigía en el celular
 
-Esta entrega permite explorar las cinco pantallas con ejemplos incluidos. Cada integrante podrá ejecutar su propia copia y guardar favoritas en el navegador de su celular. La computadora y el teléfono deberán estar en la misma Wi-Fi y la terminal deberá permanecer abierta durante la prueba.
+Esta entrega permite explorar las cinco pantallas con ejemplos incluidos desde el navegador móvil o desde Expo Go. Cada integrante podrá ejecutar su propia copia y guardar favoritas en el dispositivo. La computadora y el teléfono deberán estar en la misma Wi-Fi y la terminal deberá permanecer abierta durante la prueba.
 
 ## Preparar una copia
 
@@ -13,12 +13,19 @@ git clone https://github.com/romcode15/ecohack-vigia.git
 cd ecohack-vigia
 npm ci
 npm --prefix apps/mobile ci
-npm run demo
 ```
 
 Si la copia ya existe, primero se incorporan los cambios con `git pull`. Las instalaciones se repiten cuando cambie el archivo de bloqueo correspondiente.
 
-La última orden prepara los ejemplos, genera la versión web y muestra direcciones parecidas a estas:
+## Abrir en el navegador del celular
+
+Desde la raíz, ejecutar:
+
+```sh
+npm run demo
+```
+
+Esta orden prepara los ejemplos, genera la versión web y muestra direcciones parecidas a estas:
 
 ```text
 Computadora: http://localhost:8081
@@ -26,6 +33,27 @@ Red Wi-Fi: http://192.168.1.10:8081
 ```
 
 En el teléfono se abre Chrome o Safari y se escribe la dirección que imprima la computadora. La dirección variará según cada red. Si aparecen varias, se utiliza la IPv4 del adaptador Wi-Fi, que en Windows se puede consultar con `ipconfig`. El teléfono carga la interfaz desde esa computadora. Los índices se leen de los archivos empaquetados en la aplicación. El mapa base de OpenStreetMap utiliza internet.
+
+## Abrir con Expo Go
+
+1. Instalar en el teléfono una versión de Expo Go compatible con **Expo SDK 58**, que utiliza este proyecto. La página oficial permitirá seleccionar plataforma y versión. [Instalación de Expo Go para SDK 58 en Android](https://expo.dev/go?sdkVersion=58&platform=android&device=true)
+2. Con las dependencias instaladas, ejecutar desde la raíz del repositorio:
+
+```sh
+npm run mobile:sync
+npm --prefix apps/mobile run start -- --go --lan --port 8082
+```
+
+3. Mantener la terminal abierta y conectar el celular a la misma Wi-Fi. En Android, abrir Expo Go y escanear el QR de la terminal. En iPhone se utilizará la cámara para abrir el enlace en Expo Go.
+4. En Favoritas, mantener **Ejemplos incluidos** para explorar las pantallas con los mocks.
+
+La opción `--go` seleccionará Expo Go incluso con `expo-dev-client` instalado. El puerto 8082 permitirá conservar la demo web en 8081 si ambas se están probando. Al editar las pantallas se utilizará el servidor de desarrollo para recibir las actualizaciones. [Opciones de Expo CLI](https://docs.expo.dev/more/expo-cli/#launch-target)
+
+En un iPhone físico, Expo podrá exigir que Expo CLI y Expo Go utilicen la misma cuenta. Cada integrante podrá iniciar sesión desde su computadora con `npx expo login` y usar esa cuenta en Expo Go. [Preparación del dispositivo](https://docs.expo.dev/get-started/start-developing/)
+
+Si Expo Go indica que el SDK es incompatible, se comprobará la versión de la aplicación instalada frente al SDK 58. Si se pierde la conexión, se revisarán la Wi-Fi, la dirección de red y el permiso de Node en la computadora.
+
+**Estado de comprobación.** La compilación web y el acceso por la red local están verificados. La apertura, el mapa nativo y los gestos en Expo Go desde un teléfono físico quedan pendientes de comprobar.
 
 ## Recorrido de prueba
 
@@ -37,7 +65,7 @@ En el teléfono se abre Chrome o Safari y se escribe la dirección que imprima l
 
 El mapa contiene seis hexágonos sintéticos por combinación. El reloj del ejemplo permite explorar los colores de esa instantánea. En Favoritas se puede elegir la hora actual y observar el vencimiento. La selección inicial usa los ejemplos incluidos.
 
-El formulario conservará el texto mientras esté montada la pantalla y el historial de consulta se mantendrá durante la sesión de la app. Las favoritas se guardan en el navegador, asociadas a la dirección utilizada. Cambiar de computadora, dirección o navegador podrá mostrar otro almacenamiento.
+El formulario conservará el texto mientras esté montada la pantalla y el historial de consulta se mantendrá durante la sesión de la app. En la versión web, las favoritas se guardarán en el navegador, asociadas a la dirección utilizada. Cambiar de computadora, dirección o navegador podrá mostrar otro almacenamiento. Expo Go utilizará el almacenamiento local de la aplicación.
 
 Los botones de envío de reportes están identificados como pendientes. Las notificaciones, la carga de fotos y el simulador de lluvia corresponden a entregas posteriores. Esta demostración servirá para revisar el front y sus estados.
 
