@@ -1,0 +1,441 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "schema_version": "0.1.1",
+    "run_id": "fixture-flood-24h-v0.1.1",
+    "execution_mode": "demo",
+    "notice": "DEMOSTRACIÓN: geometrías H3 de referencia; índices, fuentes, tramos y cobertura sintéticos. No son resultados del motor.",
+    "hazard": "flood",
+    "horizon_hours": 24,
+    "reference_time": "2026-12-06T12:00:00Z",
+    "generated_at": "2026-12-06T12:00:00Z",
+    "forecast_window": {
+      "start": "2026-12-06T12:00:00Z",
+      "end": "2026-12-07T12:00:00.000Z"
+    },
+    "h3_resolution": 8,
+    "model_version": "interface-fixture-only",
+    "parameters": {
+      "version": "not-calibrated-demo",
+      "provisional": true
+    },
+    "sources": [
+      {
+        "id": "demo-terrain",
+        "provider": "Vigía: datos sintéticos de interfaz",
+        "nature": "synthetic",
+        "uri": null,
+        "retrieved_at": "2026-12-06T12:00:00Z",
+        "issued_at": null
+      },
+      {
+        "id": "demo-rain",
+        "provider": "Vigía: lluvia ficticia; no es Open-Meteo",
+        "nature": "synthetic",
+        "uri": null,
+        "retrieved_at": "2026-12-06T12:00:00Z",
+        "issued_at": null
+      }
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "8866d3684dfffff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -78.99182061184709,
+              -0.3252657629775319
+            ],
+            [
+              -78.99603493752588,
+              -0.32814037047461303
+            ],
+            [
+              -78.9955744856465,
+              -0.3332247114345006
+            ],
+            [
+              -78.99089958315285,
+              -0.33543435800899074
+            ],
+            [
+              -78.9866852728339,
+              -0.3325596008370564
+            ],
+            [
+              -78.98714584964114,
+              -0.32747534677662726
+            ],
+            [
+              -78.99182061184709,
+              -0.3252657629775319
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "label": "Bajo sintético",
+        "subscription_cell": "8766d3684ffffff",
+        "index": 20,
+        "level": "low",
+        "quality": {
+          "status": "complete",
+          "valid_area_fraction": 1,
+          "reason_codes": []
+        },
+        "calculated_at": "2026-12-06T12:00:00Z",
+        "valid_from": "2026-12-06T12:00:00Z",
+        "valid_until": "2026-12-06T13:00:00Z",
+        "source_ids": [
+          "demo-terrain",
+          "demo-rain"
+        ],
+        "hydrology": {
+          "reach_ids": [
+            "demo-reach-0"
+          ],
+          "catchment_ids": [
+            "demo-catchment-0"
+          ],
+          "upstream_data_complete": true
+        },
+        "last_known": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8866d36a25fffff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -78.99320205237245,
+              -0.31001396388415386
+            ],
+            [
+              -78.9974162111577,
+              -0.3128882223038549
+            ],
+            [
+              -78.99695580028092,
+              -0.3179721258345148
+            ],
+            [
+              -78.99228110569045,
+              -0.320181684077789
+            ],
+            [
+              -78.98806696224484,
+              -0.3173072759148272
+            ],
+            [
+              -78.98852749804244,
+              -0.31222345926300393
+            ],
+            [
+              -78.99320205237245,
+              -0.31001396388415386
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "label": "Intermedio sintético",
+        "subscription_cell": "8766d36a2ffffff",
+        "index": 58,
+        "level": "moderate",
+        "quality": {
+          "status": "complete",
+          "valid_area_fraction": 1,
+          "reason_codes": []
+        },
+        "calculated_at": "2026-12-06T12:00:00Z",
+        "valid_from": "2026-12-06T12:00:00Z",
+        "valid_until": "2026-12-06T13:00:00Z",
+        "source_ids": [
+          "demo-terrain",
+          "demo-rain"
+        ],
+        "hydrology": {
+          "reach_ids": [
+            "demo-reach-1"
+          ],
+          "catchment_ids": [
+            "demo-catchment-1"
+          ],
+          "upstream_data_complete": true
+        },
+        "last_known": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8866d36a27fffff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -78.98806696224484,
+              -0.3173072759148272
+            ],
+            [
+              -78.99228110569045,
+              -0.320181684077789
+            ],
+            [
+              -78.99182061184709,
+              -0.3252657629775319
+            ],
+            [
+              -78.98714584964114,
+              -0.32747534677662726
+            ],
+            [
+              -78.98293172160558,
+              -0.32460078888333244
+            ],
+            [
+              -78.98339234035831,
+              -0.319516796932429
+            ],
+            [
+              -78.98806696224484,
+              -0.3173072759148272
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "label": "Alto sintético",
+        "subscription_cell": "8766d36a2ffffff",
+        "index": 87,
+        "level": "high",
+        "quality": {
+          "status": "complete",
+          "valid_area_fraction": 1,
+          "reason_codes": []
+        },
+        "calculated_at": "2026-12-06T12:00:00Z",
+        "valid_from": "2026-12-06T12:00:00Z",
+        "valid_until": "2026-12-06T13:00:00Z",
+        "source_ids": [
+          "demo-terrain",
+          "demo-rain"
+        ],
+        "hydrology": {
+          "reach_ids": [
+            "demo-reach-2"
+          ],
+          "catchment_ids": [
+            "demo-catchment-2"
+          ],
+          "upstream_data_complete": true
+        },
+        "last_known": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8866d36b11fffff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.00584490832074,
+              -0.31863698821055175
+            ],
+            [
+              -79.01005944661871,
+              -0.32151149558248987
+            ],
+            [
+              -79.00959920268396,
+              -0.3265957480217656
+            ],
+            [
+              -79.00492429547431,
+              -0.32880540639018824
+            ],
+            [
+              -79.00070977234508,
+              -0.32593074937300126
+            ],
+            [
+              -79.00117014124912,
+              -0.3208465836437988
+            ],
+            [
+              -79.00584490832074,
+              -0.31863698821055175
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "label": "Sin cobertura suficiente",
+        "subscription_cell": "8766d36b1ffffff",
+        "index": null,
+        "level": "unknown",
+        "quality": {
+          "status": "unavailable",
+          "valid_area_fraction": 0,
+          "reason_codes": [
+            "incomplete_upstream_basin"
+          ]
+        },
+        "calculated_at": null,
+        "valid_from": null,
+        "valid_until": null,
+        "source_ids": [
+          "demo-terrain",
+          "demo-rain"
+        ],
+        "hydrology": null,
+        "last_known": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8866d36b13fffff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.00070977234508,
+              -0.32593074937300126
+            ],
+            [
+              -79.00492429547431,
+              -0.32880540639018824
+            ],
+            [
+              -79.00446396855278,
+              -0.3338898341301343
+            ],
+            [
+              -78.99978899353655,
+              -0.3360995180839905
+            ],
+            [
+              -78.9955744856465,
+              -0.3332247114345006
+            ],
+            [
+              -78.99603493752588,
+              -0.32814037047461303
+            ],
+            [
+              -79.00070977234508,
+              -0.32593074937300126
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "label": "Lluvia vencida",
+        "subscription_cell": "8766d36b1ffffff",
+        "index": null,
+        "level": "unknown",
+        "quality": {
+          "status": "unavailable",
+          "valid_area_fraction": 0,
+          "reason_codes": [
+            "stale_rainfall"
+          ]
+        },
+        "calculated_at": null,
+        "valid_from": null,
+        "valid_until": null,
+        "source_ids": [
+          "demo-terrain",
+          "demo-rain"
+        ],
+        "hydrology": null,
+        "last_known": {
+          "index": 90,
+          "level": "high",
+          "calculated_at": "2026-12-06T09:00:00Z",
+          "valid_from": "2026-12-06T09:00:00Z",
+          "valid_until": "2026-12-06T10:00:00Z"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8866d36b19fffff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.00209083805952,
+              -0.3106786898118559
+            ],
+            [
+              -79.00630519424674,
+              -0.3135529979204228
+            ],
+            [
+              -79.00584490832074,
+              -0.31863698821055175
+            ],
+            [
+              -79.00117014124912,
+              -0.3208465836437988
+            ],
+            [
+              -78.99695580028092,
+              -0.3179721258345148
+            ],
+            [
+              -78.9974162111577,
+              -0.3128882223038549
+            ],
+            [
+              -79.00209083805952,
+              -0.3106786898118559
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "label": "Cobertura parcial sintética",
+        "subscription_cell": "8766d36b1ffffff",
+        "index": 82,
+        "level": "high",
+        "quality": {
+          "status": "partial",
+          "valid_area_fraction": 0.6,
+          "reason_codes": [
+            "incomplete_coverage"
+          ]
+        },
+        "calculated_at": "2026-12-06T12:00:00Z",
+        "valid_from": "2026-12-06T12:00:00Z",
+        "valid_until": "2026-12-06T13:00:00Z",
+        "source_ids": [
+          "demo-terrain",
+          "demo-rain"
+        ],
+        "hydrology": {
+          "reach_ids": [
+            "demo-reach-5"
+          ],
+          "catchment_ids": [
+            "demo-catchment-5"
+          ],
+          "upstream_data_complete": true
+        },
+        "last_known": null
+      }
+    }
+  ]
+}

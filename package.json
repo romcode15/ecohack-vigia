@@ -1,0 +1,27 @@
+{
+  "name": "vigia-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Contrato GeoJSON y muestras sint\u00c3\u00a9ticas para integrar Vig\u00c3\u00ada.",
+  "engines": {
+    "node": ">=22.8.0"
+  },
+  "scripts": {
+    "demo": "node scripts/mobile-demo.mjs",
+    "fixtures:generate": "node scripts/generate-fixtures.mjs",
+    "validate": "node scripts/validate-fixtures.mjs",
+    "mobile:sync": "node scripts/sync-mobile-assets.mjs",
+    "mobile:start": "npm run mobile:sync && npm --prefix apps/mobile start",
+    "mobile:web": "npm run mobile:sync && npm --prefix apps/mobile run web",
+    "mobile:typecheck": "npm run mobile:sync && npm --prefix apps/mobile run typecheck",
+    "mobile:export:web": "npm run mobile:sync && npm --prefix apps/mobile run export:web",
+    "mobile:export:android": "npm run mobile:sync && npm --prefix apps/mobile run export:android",
+    "test": "node --experimental-strip-types --test --test-isolation=none tests/mobile-domain.test.mjs tests/risk-cells.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "h3-js": "4.5.0"
+  }
+}

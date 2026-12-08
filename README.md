@@ -1,5 +1,15 @@
 # Vigía
 
+**Entrega de front disponible.** Se podrá abrir la demo de las cinco pantallas en el navegador del celular con los datos de ejemplo incluidos. Cada integrante seguirá la [guía de arranque y prueba en el celular](docs/team/MOBILE_DEMO.md). La instalación se preparará con los comandos siguientes desde la raíz.
+
+```sh
+npm ci
+npm --prefix apps/mobile ci
+npm run demo
+```
+
+La terminal mostrará la dirección que se abrirá en el teléfono conectado a la misma Wi-Fi. Se utilizará Node.js 22.8 o superior. El equipo podrá comenzar a [pulir las pantallas](docs/team/START_HERE.md) a partir de esta entrega.
+
 **Propuesta para EcoHack ESPE 2026 · Territorio y Sostenibilidad**  
 **Línea temática · Prevención y Gestión de Riesgos Naturales**  
 **Hito 00 · Propuesta y estructura inicial · 8 de diciembre de 2026**

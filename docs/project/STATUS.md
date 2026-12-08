@@ -1,0 +1,19 @@
+# Estado de la entrega de front
+
+El hito de interfaz incorpora una demo web de Vigía que se puede servir desde la computadora y abrir en el navegador de un celular conectado a la misma red. La información preventiva proviene de archivos sintéticos incluidos.
+
+| Pantalla | Función disponible |
+| --- | --- |
+| Mapa | Selectores de amenaza y horizonte, hexágonos, ficha, fuentes y vigencia |
+| Favoritas | Guardado, cambio de nombre y borrado local de hasta tres zonas |
+| Consultar | Respuestas guiadas por plantillas con contexto fechado |
+| Reportar | Categorías y descripción de práctica |
+| Avisos | Pantalla informativa y estados preparados para integrar |
+
+El simulador de lluvia, el envío de reportes, las fotografías, las notificaciones y la conexión con resultados del motor tendrán sus propias entregas.
+
+La compilación web y los recursos servidos por HTTP se comprobaron. La comprobación de gestos, lectores de pantalla e interacción en teléfonos físicos continúa pendiente. El entorno de revisión automática del navegador no estuvo disponible.
+
+- [Abrir la demo en el celular](../team/MOBILE_DEMO.md).
+- [Empezar a modificar pantallas](../team/START_HERE.md).
+- [Registro del hito](milestones/H02-mobile-foundation.md).

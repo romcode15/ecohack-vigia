@@ -1,0 +1,23 @@
+# Vigía · Base móvil
+
+App Expo/React Native con TypeScript y Expo Router. Esta entrega usa datos sintéticos para que el equipo construya front mientras se desarrolla el motor.
+
+Para abrir esta demo en el navegador del celular, seguir [la guía de prueba móvil](../../docs/team/MOBILE_DEMO.md). Después de instalar las dependencias, `npm run demo` preparará la aplicación y mostrará las direcciones de acceso.
+
+Desde la raíz del proyecto:
+
+```powershell
+npm.cmd ci --ignore-scripts --no-audit --no-fund
+npm.cmd --prefix apps/mobile ci --ignore-scripts --no-audit --no-fund
+npm.cmd run mobile:web
+```
+
+Usa los comandos `mobile:*` de la raíz: sincronizan los ejemplos canónicos y Leaflet antes de iniciar o comprobar la app. Si ejecutas comandos directamente aquí, corre primero `npm.cmd run mobile:sync` en la raíz.
+
+- [Guía del equipo](../../docs/team/START_HERE.md): estructura, modos, reglas y pruebas.
+- [Reglas de diseño móvil](../../docs/design/mobile-ux-design.md) y [aplicación a Vigía](../../docs/design/README.md): referencia para diseñar y revisar cada pantalla.
+- [Estado e hitos](../../docs/project/STATUS.md).
+- [Entrega H02](../../docs/project/milestones/H02-mobile-foundation.md).
+- [Contrato GeoJSON](../../docs/contracts/risk-cells-v0.1.md).
+
+Los archivos de `src/generated/` se regeneran y no se editan. Los colores de los ejemplos no son resultados de un modelo real. Reportes y notificaciones todavía no están conectados.

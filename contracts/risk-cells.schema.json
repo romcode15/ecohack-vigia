@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vigia:risk-cells:0.1.2",
+  "title": "Vigía: celdas preventivas v0.1.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "metadata", "features"],
+  "properties": {
+    "type": { "const": "FeatureCollection" },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/feature" }
+    }
+  },
+  "$defs": {
+    "dateTime": { "type": "string", "format": "date-time" },
+    "nullableDateTime": {
+      "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }]
+    },
+    "identifier": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "provider", "nature", "uri", "retrieved_at", "issued_at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "provider": { "type": "string", "minLength": 1 },
+        "nature": {
+          "enum": [
+            "synthetic", "station_observation", "satellite_estimate",
+            "reanalysis", "forecast", "archived_forecast",
+            "terrain_model", "vector_dataset", "captured_model_series"
+          ]
+        },
+        "uri": {
+          "anyOf": [
+            { "type": "string", "format": "uri" },
+            { "type": "null" }
+          ]
+        },
+        "retrieved_at": { "$ref": "#/$defs/dateTime" },
+        "issued_at": { "$ref": "#/$defs/nullableDateTime" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "run_id", "execution_mode", "notice", "hazard",
+        "horizon_hours", "reference_time", "generated_at", "forecast_window",
+        "h3_resolution", "model_version", "parameters", "sources"
+      ],
+      "properties": {
+        "schema_version": { "enum": ["0.1.0", "0.1.1", "0.1.2"] },
+        "run_id": { "$ref": "#/$defs/identifier" },
+        "execution_mode": {
+          "enum": ["demo", "operational", "historical_replay"]
+        },
+        "notice": { "type": "string", "minLength": 1 },
+        "hazard": { "enum": ["flood", "landslide"] },
+        "horizon_hours": { "enum": [6, 24] },
+        "reference_time": { "$ref": "#/$defs/dateTime" },
+        "generated_at": { "$ref": "#/$defs/dateTime" },
+        "forecast_window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "$ref": "#/$defs/dateTime" },
+            "end": { "$ref": "#/$defs/dateTime" }
+          }
+        },
+        "h3_resolution": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "model_version": { "$ref": "#/$defs/identifier" },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "provisional"],
+          "properties": {
+            "version": { "$ref": "#/$defs/identifier" },
+            "provisional": { "type": "boolean" }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/source" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"sources": {"type": "array", "contains": {"type": "object", "properties": {"nature": {"const": "captured_model_series"}}}}}},
+          "then": {"properties": {"execution_mode": {"const": "historical_replay"}, "schema_version": {"const": "0.1.2"}}}
+        },
+        {
+          "if": { "properties": { "execution_mode": { "const": "demo" } } },
+          "then": {
+            "properties": { "notice": { "type": "string", "pattern": "DEMOSTRACIÓN" } }
+          }
+        }
+      ]
+    },
+    "position": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": -180, "maximum": 180 },
+        { "type": "number", "minimum": -90, "maximum": 90 }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "coordinates"],
+      "properties": {
+        "type": { "const": "Polygon" },
+        "coordinates": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "items": { "$ref": "#/$defs/position" }
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "valid_area_fraction", "reason_codes"],
+      "properties": {
+        "status": { "enum": ["complete", "partial", "unavailable"] },
+        "valid_area_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reason_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "unresolved_drainage", "incomplete_upstream_basin",
+              "unsupported_terrain", "missing_rainfall", "stale_rainfall",
+              "source_unavailable", "incomplete_coverage",
+              "essential_variable_missing", "outside_model_scope"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "complete" } } },
+          "then": {
+            "properties": {
+              "valid_area_fraction": { "const": 1 },
+              "reason_codes": { "type": "array", "maxItems": 0 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "partial" } } },
+          "then": {
+            "properties": {
+              "valid_area_fraction": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+              "reason_codes": { "type": "array", "minItems": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "unavailable" } } },
+          "then": {
+            "properties": {
+              "valid_area_fraction": { "const": 0 },
+              "reason_codes": { "type": "array", "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "hydrology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reach_ids", "catchment_ids", "upstream_data_complete"],
+      "properties": {
+        "reach_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "catchment_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "upstream_data_complete": { "type": "boolean" }
+      }
+    },
+    "lastKnown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "level", "calculated_at", "valid_from", "valid_until"],
+      "properties": {
+        "index": { "type": "number", "minimum": 0, "maximum": 100 },
+        "level": { "enum": ["low", "moderate", "high"] },
+        "calculated_at": { "$ref": "#/$defs/dateTime" },
+        "valid_from": { "$ref": "#/$defs/dateTime" },
+        "valid_until": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "cellProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label", "index", "level", "quality", "calculated_at", "valid_from",
+        "valid_until", "source_ids", "hydrology", "last_known"
+      ],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "subscription_cell": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{15}$"
+        },
+        "index": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "null" }
+          ]
+        },
+        "level": { "enum": ["low", "moderate", "high", "unknown"] },
+        "quality": { "$ref": "#/$defs/quality" },
+        "calculated_at": { "$ref": "#/$defs/nullableDateTime" },
+        "valid_from": { "$ref": "#/$defs/nullableDateTime" },
+        "valid_until": { "$ref": "#/$defs/nullableDateTime" },
+        "source_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "hydrology": {
+          "anyOf": [{ "$ref": "#/$defs/hydrology" }, { "type": "null" }]
+        },
+        "last_known": {
+          "anyOf": [{ "$ref": "#/$defs/lastKnown" }, { "type": "null" }]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "level": { "const": "unknown" } } },
+          "then": {
+            "properties": {
+              "index": { "type": "null" },
+              "quality": { "type": "object", "properties": { "status": { "const": "unavailable" } } },
+              "calculated_at": { "type": "null" },
+              "valid_from": { "type": "null" },
+              "valid_until": { "type": "null" }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": { "type": "number", "minimum": 0, "maximum": 100 },
+              "quality": { "type": "object", "properties": { "status": { "enum": ["complete", "partial"] } } },
+              "calculated_at": { "$ref": "#/$defs/dateTime" },
+              "valid_from": { "$ref": "#/$defs/dateTime" },
+              "valid_until": { "$ref": "#/$defs/dateTime" },
+              "source_ids": { "type": "array", "minItems": 1 },
+              "last_known": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "type": "string", "pattern": "^[0-9a-f]{15}$" },
+        "geometry": { "$ref": "#/$defs/geometry" },
+        "properties": { "$ref": "#/$defs/cellProperties" }
+      }
+    }
+  }
+}
