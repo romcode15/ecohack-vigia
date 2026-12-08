@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { TextInput, View } from 'react-native';
-import { Body, Button, Card, Empty, Label, Screen, Segmented, Tag, s } from '../../components/ui';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { Body, Button, Card, Divider, Empty, Label, Screen, Segmented, Tag, s } from '../../components/ui';
 import { MAX_FAVORITES } from '../../domain/favorites.ts';
 import type { Favorite } from '../../domain/favorites.ts';
-import { levelLabels, viewLevel } from '../../domain/risk.ts';
+import { levelColors, levelLabels, viewLevel } from '../../domain/risk.ts';
 import type { ClockMode, DataMode, Level } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
+import { colors } from '../../theme';
 
 function FavoriteCard({ favorite }: { favorite: Favorite }) {
   const app = useVigia();
@@ -20,16 +21,25 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
     <Label>Nombre privado · solo en este dispositivo</Label>
     <TextInput style={s.input} accessibilityLabel={'Nombre de ' + favorite.label} maxLength={40} value={label} onChangeText={setLabel} />
     <Tag text="MUESTRA PARCIAL DE LA ZONA" />
-    <Body muted>{cells.length ? cells.length + ' celdas cargadas: ' + known.length + ' con estimación y '
-      + (cells.length - known.length) + ' sin estimación. Nivel más alto en esta muestra: ' + (highest ? levelLabels[highest] : 'sin estimación') + '.'
-      : 'Esta zona no tiene celdas en la respuesta cargada.'}</Body>
+    {cells.length ? <View style={[s.row, { gap: 8 }]}>
+      <Tag text={highest ? levelLabels[highest].toUpperCase() : 'SIN ESTIMACIÓN'}
+        background={highest ? levelColors[highest] + '20' : colors.soft}
+        color={highest ? levelColors[highest] : colors.muted} />
+      <Body muted>{known.length} de {cells.length} celdas con estimación.</Body>
+    </View> : <Tag text="SIN DATOS EN ESTA CARGA" />}
     <Body muted>Este resumen corresponde solo a la amenaza y al horizonte elegidos en Mapa. No representa todas las celdas de la favorita.</Body>
     <Button label="Ver una celda en el mapa" onPress={() => {
       if (app.focusFavorite(favorite.id)) router.navigate('/');
       else setNotice('La zona no está incluida en los datos cargados.');
     }} />
-    <View style={s.row}><Button label="Guardar nombre" secondary disabled={!label.trim()} onPress={() => app.saveFavorite(favorite.id, label)} />
-      <Button label="Eliminar" secondary onPress={() => app.removeFavorite(favorite.id)} /></View>
+    <View style={s.row}><Button label="Guardar nombre"
+        disabled={!label.trim() || label.trim() === favorite.label} onPress={() => app.saveFavorite(favorite.id, label)} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Eliminar zona"
+        accessibilityHint={'Quita ' + favorite.label + ' de tus favoritas en este dispositivo'}
+        onPress={() => app.removeFavorite(favorite.id)}
+        style={({ pressed }) => [s.button, s.secondary, { opacity: pressed ? 0.75 : 1 }]}>
+        <Text style={[s.buttonText, { color: colors.error }]}>Eliminar zona</Text>
+      </Pressable></View>
     {notice ? <Body>{notice}</Body> : null}
   </Card>;
 }
@@ -42,12 +52,14 @@ export default function FavoritesScreen() {
     {app.favorites.map(favorite => <FavoriteCard key={favorite.id} favorite={favorite} />)}
     {app.favoriteError ? <Body>{app.favoriteError}</Body> : null}
     <Body muted>Guardar favoritas aún no crea suscripciones a avisos. No se solicita ubicación ni seguimiento en segundo plano.</Body>
+    <Divider label="Configuración de demostración" />
     <Card><Label>Herramientas de demostración</Label>
       <Segmented<DataMode> value={app.dataMode} onChange={app.setDataMode} options={[
         { value: 'bundled', label: 'Ejemplos incluidos' }, { value: 'api', label: 'API de desarrollo' },
       ]} />
       {app.dataMode === 'api' ? <>
-        <TextInput style={s.input} accessibilityLabel="Dirección de la API de desarrollo" autoCapitalize="none" autoCorrect={false} value={url} onChangeText={setUrl} />
+        <TextInput style={s.input} accessibilityLabel="Dirección de la API de desarrollo" autoCapitalize="none" autoCorrect={false} value={url} onChangeText={setUrl}
+          keyboardType="url" returnKeyType="done" onSubmitEditing={() => app.setApiUrl(url)} />
         <Button label="Aplicar dirección" secondary onPress={() => app.setApiUrl(url)} />
         <Body muted>Una conexión fallida se muestra como error; no se reemplaza silenciosamente por ejemplos.</Body>
       </> : null}
