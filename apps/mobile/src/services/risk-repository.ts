@@ -29,13 +29,23 @@ export function demoServerUrl(apiUrl: string): string {
 class ServerUnavailable extends Error {}
 const REPLAY_PATH = /^\/api\/v1\/replays\/[0-9]{8}T[0-9]{12}Z\/risk-cells$/;
 
+const REQUEST_TIMEOUT_MS = 5_000;
+
+/** One request with its own time limit, so a silent host (Windows firewall drops packets) still leaves time for the fallback. */
 async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  signal.addEventListener('abort', stop);
+  const timer = setTimeout(stop, REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
-    response = await fetch(url, { signal });
+    response = await fetch(url, { signal: controller.signal });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new ServerUnavailable('sin conexión con ' + new URL(url).host);
+    throw new ServerUnavailable((controller.signal.aborted ? 'sin respuesta de ' : 'sin conexión con ') + new URL(url).host);
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', stop);
   }
   if (!response.ok) throw new ServerUnavailable('HTTP ' + response.status + ' en ' + new URL(url).pathname);
   return response.json();
