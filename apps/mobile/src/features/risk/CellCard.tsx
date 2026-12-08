@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import { Body, Card, Divider, Label, SectionTitle, Tag, s } from '../../components/ui';
 import { formatTime, hazardLabels, isExpired, levelColors, levelLabels, reasonLabels, viewLevel } from '../../domain/risk.ts';
 import type { RiskCell, RiskCollection } from '../../domain/risk.ts';
+import { colors } from '../../theme';
 
 export function CellCard({ data, cell, asOf, compact = false }: {
   data: RiskCollection; cell: RiskCell; asOf: string; compact?: boolean;
@@ -13,11 +14,17 @@ export function CellCard({ data, cell, asOf, compact = false }: {
       background={levelColors[level] + '20'} color={levelColors[level]} /></View>
     <SectionTitle>{p.label}</SectionTitle>
     <Body muted>{hazardLabels[data.metadata.hazard]} · próximas {data.metadata.horizon_hours} horas</Body>
-    {level !== 'unknown' ? <View style={s.row}>
-      <Text style={{ fontFamily: 'SpaceMono', fontSize: 36, color: levelColors[level] }}>{p.index}</Text>
-      <Body muted>/ 100 · índice orientativo</Body>
-    </View> : <Body>{isExpired(cell, asOf) ? 'La estimación está vencida.' :
-      p.quality.reason_codes.map(code => reasonLabels[code] || code).join('. ')}</Body>}
+    {level !== 'unknown' ? <>
+      <View style={s.row}>
+        <Text style={{ fontFamily: 'SpaceMono', fontSize: 36, color: levelColors[level] }}>{p.index}</Text>
+        <Body muted>/ 100 · índice orientativo</Body>
+      </View>
+      <Body muted>A mayor valor, mayor exposición estimada. No indica probabilidad de ocurrencia.</Body>
+    </> : <>
+      {isExpired(cell, asOf)
+        ? <Tag text="ESTIMACIÓN VENCIDA" background={colors.amber} color="#7A5C1E" />
+        : <Body>{p.quality.reason_codes.map(code => reasonLabels[code] || code).join('. ')}</Body>}
+    </>}
     {p.quality.status === 'partial' ? <Tag text="ESTIMACIÓN PARCIAL" /> : null}
     <Divider />
     <Body muted>Cálculo: {formatTime(p.calculated_at)}{p.valid_until ? '\nVigente hasta: ' + formatTime(p.valid_until) : ''}</Body>

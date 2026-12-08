@@ -32,24 +32,32 @@ export default function MapScreen() {
       <Card style={{ padding: 8 }}>
         <RiskMap data={data} asOf={app.asOf} selectedId={app.selected?.id || null} onSelect={app.selectCell} showTiles={showTiles} />
         <View style={[s.between, { paddingHorizontal: 10 }]}>
-          <Body muted>Mapa base en línea</Body><Switch accessibilityLabel="Mapa base en línea" value={showTiles}
+          <Body muted>Mapa base en línea</Body><Switch
+            accessibilityLabel={`Mapa base en línea: ${showTiles ? 'activado' : 'desactivado'}`}
+            value={showTiles}
             onValueChange={setShowTiles} trackColor={{ true: colors.ink }} />
         </View>
         <View style={[s.row, { padding: 10 }]}>{(['low', 'moderate', 'high', 'unknown'] as Level[]).map(level =>
-          <View key={level} style={s.row}><View style={{ height: 8, width: 8, borderRadius: 4, backgroundColor: levelColors[level] }} />
-            <Text style={{ fontSize: 10, color: colors.muted }}>{levelLabels[level]}</Text></View>)}</View>
+          <View key={level} style={s.row}
+            accessible
+            accessibilityLabel={`Color ${level === 'low' ? 'verde' : level === 'moderate' ? 'amarillo' : level === 'high' ? 'rojo' : 'gris'}: nivel ${levelLabels[level].toLowerCase()}`}>
+            <View style={{ height: 8, width: 8, borderRadius: 4, backgroundColor: levelColors[level] }} />
+            <Text style={{ fontSize: 11, color: colors.muted }}>{levelLabels[level]}</Text>
+          </View>)}</View>
         <Body muted>Contorno discontinuo: cobertura parcial. Toca una celda para ver sus datos.</Body>
       </Card>
       <Body muted>{data.metadata.notice}</Body>
       {app.selected ? <>
         <CellCard data={data} cell={app.selected} asOf={app.asOf} />
-        <Button label={saved
-          ? 'Zona guardada en Favoritas' : 'Guardar zona en Favoritas'}
-          disabled={!app.selected.properties.subscription_cell || saved}
-          onPress={() => {
-            const id = app.selected?.properties.subscription_cell;
-            if (id) app.saveFavorite(id, 'Zona ' + (app.favorites.length + 1));
-          }} />
+        {app.selected.properties.subscription_cell ? (
+          saved
+            ? <Button label="Zona guardada en Favoritas" secondary disabled />
+            : <Button label="Guardar zona en Favoritas"
+                onPress={() => {
+                  const id = app.selected?.properties.subscription_cell;
+                  if (id) app.saveFavorite(id, 'Zona ' + (app.favorites.length + 1));
+                }} />
+        ) : <Body muted>Esta celda no admite guardar como zona de seguimiento.</Body>}
         <Body muted>Se guarda una zona más amplia en este dispositivo. Los avisos aún no están habilitados.</Body>
       </> : null}
     </> : null}
