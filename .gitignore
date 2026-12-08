@@ -33,6 +33,33 @@ data/runtime/
 *.sqlite3-wal
 *.sqlite3-shm
 
+# Terrain — rasters GLO-30 grandes (~90 MB por tesela)
+data/terrain/raw/
+data/terrain/derived/
+
+# Respuestas crudas de fuentes externas (reproducibles con los comandos del proyecto)
+data/evidence/open-meteo/**/*.response.txt
+data/evidence/open-meteo/**/*.txt
+data/evidence/backend-weather/**/raw.json
+data/evidence/basin-weather/**/batch-*.json
+data/evidence/historical-case/**/past-*.json
+data/evidence/historical-case/**/future-*.json
+data/evidence/drainage/**/response.txt
+
+# Documentos externos grandes
+data/evidence/territory-sources/*.pdf
+
+# Sondeos y entregas locales
+data/probes/
+entregas/
+
+# Configuración local de editor y npm
+apps/mobile/.vscode/
+apps/mobile/.npmrc
+
+# Informe apartado por decisión del equipo
+VIGIA_INFORME_V5.md
+
 # Archivos del sistema
 .DS_Store
 Thumbs.db
