@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Body, Card, Label, SectionTitle, Tag, s } from '../../components/ui';
+import { Body, Card, Divider, Label, SectionTitle, Tag, s } from '../../components/ui';
 import { formatTime, hazardLabels, isExpired, levelColors, levelLabels, reasonLabels, viewLevel } from '../../domain/risk.ts';
 import type { RiskCell, RiskCollection } from '../../domain/risk.ts';
 
@@ -19,7 +19,7 @@ export function CellCard({ data, cell, asOf, compact = false }: {
     </View> : <Body>{isExpired(cell, asOf) ? 'La estimación está vencida.' :
       p.quality.reason_codes.map(code => reasonLabels[code] || code).join('. ')}</Body>}
     {p.quality.status === 'partial' ? <Tag text="ESTIMACIÓN PARCIAL" /> : null}
-    <View style={s.divider} />
+    <Divider />
     <Body muted>Cálculo: {formatTime(p.calculated_at)}{p.valid_until ? '\nVigente hasta: ' + formatTime(p.valid_until) : ''}</Body>
     {!compact ? <>
       {p.last_known ? <Body muted>Contexto anterior: nivel {levelLabels[p.last_known.level].toLowerCase()}, vencido el {formatTime(p.last_known.valid_until)}. No es la estimación actual.</Body> : null}
