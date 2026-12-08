@@ -1,0 +1,11 @@
+{
+  "url": "https://ovp.dresel.systems/api-sa/interpreter",
+  "method": "POST",
+  "query": "[out:json][timeout:30];way[\"waterway\"~\"^(river|stream)$\"](-0.46,-79.02,-0.29,-78.9);out geom;",
+  "retrieved_at": "2026-12-07T01:11:26.484743+00:00",
+  "http_status": 200,
+  "sha256": "68fa6da5587d47708768542965f3203bc0a3d7f37de11ac08acccb7eb18251e2",
+  "bytes": 499812,
+  "attribution": "© OpenStreetMap contributors; ODbL",
+  "license_url": "https://www.openstreetmap.org/copyright"
+}

@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-07T01:24:20.258Z",
+  "run_id": "2026-12-07T01-22-56-244358Z",
+  "hashes_checked": 15,
+  "rasters_checked": 11,
+  "valid_pixels": 54762,
+  "raster_checks": [
+    "aligned_grid",
+    "common_mask",
+    "fill_depth",
+    "slope_range",
+    "zero_hand_on_channels",
+    "hand_threshold_order",
+    "area_mass_balance"
+  ],
+  "http_local_uvicorn": {
+    "basin": 200,
+    "streams": 200,
+    "operational_risk_cells": 503
+  }
+}

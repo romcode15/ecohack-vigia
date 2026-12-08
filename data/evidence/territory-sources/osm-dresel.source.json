@@ -1,0 +1,13 @@
+{
+  "id": "osm-dresel",
+  "requested_url": "https://ovp.dresel.systems/api-sa/interpreter",
+  "response_url": "https://ovp.dresel.systems/api-sa/interpreter",
+  "method": "POST",
+  "query": "[out:json][timeout:25];way[\"waterway\"~\"^(river|stream)$\"][\"name\"~\"Damas|Toachi|Alluriqu\",i](-0.46,-79.02,-0.29,-78.9);out geom;",
+  "retrieved_at": "2026-12-07T01:08:57.282488+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "sha256": "0c04637979b440d4ae1aa95406bb290ff2001cdc497d22c4ef4a49b2f2989d21",
+  "bytes": 167531,
+  "local_path": "data/evidence/territory-sources/osm-dresel.json"
+}

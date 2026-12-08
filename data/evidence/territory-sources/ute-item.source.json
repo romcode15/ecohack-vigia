@@ -1,0 +1,13 @@
+{
+  "id": "ute-item",
+  "requested_url": "https://repositorio.ute.edu.ec/server/api/core/items/065ae8cf-8237-4654-b0c0-6ce16ebdaff5",
+  "response_url": "https://repositorio.ute.edu.ec/challenge?next=%2Fserver%2Fapi%2Fcore%2Fitems%2F065ae8cf-8237-4654-b0c0-6ce16ebdaff5",
+  "method": "GET",
+  "query": null,
+  "retrieved_at": "2026-12-07T01:08:58.541722+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "sha256": "59d955788726e241b7b240c47bafa5b34d4944ddf2f784ecd2fc9030f93e5b3b",
+  "bytes": 20859,
+  "local_path": "data/evidence/territory-sources/ute-item.response.txt"
+}

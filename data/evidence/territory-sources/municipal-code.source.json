@@ -1,0 +1,13 @@
+{
+  "id": "municipal-code",
+  "requested_url": "https://epmapasd.gob.ec/documentos/lotaip/2025/otros/Codigo_Municipal_Actualizado_02_Mayo_2024.pdf",
+  "response_url": "https://epmapasd.gob.ec/documentos/lotaip/2025/otros/Codigo_Municipal_Actualizado_02_Mayo_2024.pdf",
+  "method": "GET",
+  "query": null,
+  "retrieved_at": "2026-12-07T01:08:59.331602+00:00",
+  "http_status": 404,
+  "content_type": "text/html; charset=iso-8859-1",
+  "sha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+  "bytes": 196,
+  "local_path": "data/evidence/territory-sources/municipal-code.response.txt"
+}
