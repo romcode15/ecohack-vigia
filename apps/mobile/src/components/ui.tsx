@@ -33,20 +33,20 @@ export function Tag({ text, background = colors.soft, color = colors.ink }: {
     <Text style={[s.tagText, { color }]}>{text}</Text>
   </View>;
 }
-export function Button({ label, onPress, secondary = false, disabled = false }: {
-  label: string; onPress?: () => void; secondary?: boolean; disabled?: boolean;
+export function Button({ label, onPress, secondary = false, disabled = false, hint }: {
+  label: string; onPress?: () => void; secondary?: boolean; disabled?: boolean; hint?: string;
 }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label}
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint}
     accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [s.button, secondary && s.secondary, { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 }]}>
     <Text style={[s.buttonText, secondary && { color: colors.ink }]}>{label}</Text>
   </Pressable>;
 }
-export function Segmented<T extends string | number>({ value, options, onChange }: {
-  value: T; options: { value: T; label: string }[]; onChange: (value: T) => void;
+export function Segmented<T extends string | number>({ value, options, onChange, label }: {
+  value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string;
 }) {
-  return <View style={s.segmented}>{options.map(option => <Pressable key={option.value}
-    accessibilityRole="button" accessibilityState={{ selected: value === option.value }}
+  return <View style={s.segmented} accessibilityRole="radiogroup" accessibilityLabel={label}>{options.map(option => <Pressable key={option.value}
+    accessibilityRole="radio" accessibilityState={{ checked: value === option.value }}
     onPress={() => onChange(option.value)}
     style={[s.segment, value === option.value && s.segmentActive]}>
     <Text style={[s.segmentText, value === option.value && s.segmentTextActive]}>{option.label}</Text>
@@ -59,6 +59,14 @@ export function Body({ children, muted = false }: { children: ReactNode; muted?:
 export function SectionTitle({ children }: { children: ReactNode }) { return <Text style={s.sectionTitle}>{children}</Text>; }
 export function Loading() {
   return <Card><ActivityIndicator color={colors.ink} /><Body muted>Cargando la combinación seleccionada…</Body></Card>;
+}
+export function Divider({ label }: { label?: string }) {
+  if (!label) return <View style={s.divider} />;
+  return <View style={[s.row, { flexWrap: 'nowrap', gap: 10 }]}>
+    <View style={[s.divider, { flex: 1 }]} />
+    <Text style={s.label}>{label}</Text>
+    <View style={[s.divider, { flex: 1 }]} />
+  </View>;
 }
 export function Empty({ title, children }: { title: string; children: ReactNode }) {
   return <Card style={{ paddingVertical: 30 }}><Tag text="EN PREPARACIÓN" /><SectionTitle>{title}</SectionTitle>
