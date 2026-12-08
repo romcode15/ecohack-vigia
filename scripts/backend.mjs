@@ -1,0 +1,52 @@
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, sep } from 'node:path';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const cachedUv = join(root, '.cache', 'uv', process.platform === 'win32' ? 'uv.exe' : 'uv');
+const uv = process.env.VIGIA_UV_BIN || (existsSync(cachedUv) ? cachedUv : 'uv');
+const [command, ...extra] = process.argv.slice(2);
+const env = {
+  ...process.env,
+  UV_CACHE_DIR: join(root, '.cache', 'uv-cache'),
+  UV_PYTHON_INSTALL_DIR: join(root, '.cache', 'python'),
+  PYTHONIOENCODING: 'utf-8',
+  MPLCONFIGDIR: join(root, '.cache', 'matplotlib'),
+};
+let args;
+if (command === 'setup') {
+  args = ['sync', '--project', 'apps/api', '--locked', '--python', '3.13', ...extra];
+} else {
+  const base = ['run', '--project', 'apps/api', '--locked', '--offline'];
+  if (command === 'test' || command === 'test-geo') {
+    if (command === 'test-geo') base.push('--group', 'geo');
+    const temporary = join(root, 'tmp', 'pytest-api-' + Date.now() + '-' + process.pid);
+    if (!temporary.startsWith(join(root, 'tmp') + sep) || existsSync(temporary)) {
+      throw new Error('La carpeta temporal de pruebas debe ser nueva y estar dentro de tmp/.');
+    }
+    args = [...base, 'pytest', 'apps/api/tests', '-c', 'apps/api/pyproject.toml',
+      '--basetemp', temporary, '-p', 'no:cacheprovider', ...extra];
+  }
+  else if (command === 'lint') args = [...base, 'ruff', 'check',
+    'apps/api/src', 'apps/api/tests', '--no-cache', ...extra];
+  else {
+    const cli = command === 'demo' ? 'serve' : command;
+    if (!['serve', 'status', 'seed-demo', 'import-risk', 'fetch-weather',
+      'import-weather-evidence', 'terrain-probe', 'inspect-drainage', 'delineate-terrain', 'basin-weather', 'build-indices', 'study-case', 'refresh-pilot'].includes(cli)) {
+      process.stderr.write('Comando backend no reconocido.\n');
+      process.exit(2);
+    }
+    if (command === 'demo') env.VIGIA_RISK_MODE = 'demo';
+    if (['terrain-probe', 'delineate-terrain', 'basin-weather', 'build-indices', 'study-case', 'refresh-pilot'].includes(command)) base.push('--group', 'geo');
+    args = [...base, 'python', '-m', 'vigia_api.cli', cli, ...extra];
+  }
+}
+const child = spawn(uv, args, { cwd: root, env, stdio: 'inherit', shell: false });
+child.on('error', error => {
+  process.stderr.write('No se pudo iniciar uv. Consulta apps/api/README.md. ' + error.message + '\n');
+  process.exitCode = 1;
+});
+child.on('exit', (code, signal) => {
+  process.exitCode = code ?? (signal ? 1 : 0);
+});

@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "points": [
+    {
+      "id": "alluriquin-anchor",
+      "label": "Ancla exploratoria próxima a Alluriquín",
+      "latitude": -0.3235,
+      "longitude": -78.9977,
+      "role": "exploratory_point",
+      "candidate_catchment_id": "damas-alluriquin",
+      "notice": "Punto de prueba de acceso; no es estación, salida verificada ni representación de una cuenca completa."
+    }
+  ]
+}
