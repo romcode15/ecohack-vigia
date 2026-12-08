@@ -1,0 +1,38 @@
+# Dependencias y entornos locales
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+.expo/
+
+# Credenciales y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Resultados de compilación y comprobación
+dist/
+dist-android/
+build/
+coverage/
+.pytest_cache/
+.ruff_cache/
+*.log
+tmp/
+
+# Datos que se obtendrán o generarán localmente
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/runtime/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
