@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
 from .contracts import validate_risk_cells
 from .timeutil import canonical, iso, load_json, utc_now
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _MIGRATION = """
 CREATE TABLE IF NOT EXISTS risk_snapshots (
   run_id TEXT PRIMARY KEY,
@@ -34,7 +35,16 @@ CREATE TABLE IF NOT EXISTS weather_captures (
 );
 CREATE INDEX IF NOT EXISTS weather_latest ON weather_captures
   (point_id, nature, reference_time DESC, retrieved_at DESC);
-PRAGMA user_version = 1;
+CREATE TABLE IF NOT EXISTS citizen_reports (
+  report_id TEXT PRIMARY KEY,
+  hazard TEXT NOT NULL,
+  description TEXT NOT NULL,
+  cell_id TEXT,
+  reported_at TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  review_status TEXT NOT NULL DEFAULT 'pending'
+);
+PRAGMA user_version = 2;
 """
 
 
@@ -159,6 +169,22 @@ class Store:
             ).fetchone()
         return row["capture_id"] if row else None
 
+    def add_report(self, report: dict) -> dict:
+        """Guarda un reporte ciudadano tal como llegó; la revisión humana queda pendiente."""
+        stored = {
+            "report_id": "rep_" + uuid.uuid4().hex,
+            "received_at": iso(utc_now()),
+            **report,
+        }
+        with self.connection() as db:
+            db.execute(
+                "INSERT INTO citizen_reports "
+                "(report_id, hazard, description, cell_id, reported_at, received_at) "
+                "VALUES (:report_id, :hazard, :description, :cell_id, :reported_at, :received_at)",
+                stored,
+            )
+        return stored
+
     def counts(self) -> dict:
         with self.connection() as db:
             return {
@@ -173,6 +199,7 @@ class Store:
                 "weather_captures": db.execute("SELECT COUNT(*) FROM weather_captures").fetchone()[
                     0
                 ],
+                "citizen_reports": db.execute("SELECT COUNT(*) FROM citizen_reports").fetchone()[0],
                 "database_schema_version": db.execute("PRAGMA user_version").fetchone()[0],
             }
 

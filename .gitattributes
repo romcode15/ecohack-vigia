@@ -1,0 +1,23 @@
+# La evidencia y los contratos se verifican por hash SHA-256. Git debe devolver en cualquier
+# sistema los mismos bytes que se hashearon, sin convertir saltos de línea por su cuenta.
+data/** -text
+contracts/** -text
+fixtures/** -text
+
+# Artefactos generados con Python en Windows: sus manifiestos registran los hashes con CRLF.
+data/evidence/hydrology/** text eol=crlf
+data/evidence/basin-weather/*/capture.json text eol=crlf
+data/evidence/basin-weather/*/inputs.json text eol=crlf
+data/evidence/historical-case/*/inputs.json text eol=crlf
+data/evidence/preventive/20261208T040127784726Z/*.json text eol=crlf
+data/evidence/preventive/20261208T040127784726Z/*.geojson text eol=crlf
+data/evidence/preventive/20261208T040945267409Z/*.json text eol=crlf
+data/evidence/preventive/20261208T040945267409Z/*.geojson text eol=crlf
+data/evidence/preventive/20261208T041038362226Z/*.json text eol=crlf
+data/evidence/preventive/20261208T041038362226Z/*.geojson text eol=crlf
+data/evidence/preventive/20261208T041209159343Z/*.json text eol=crlf
+data/evidence/preventive/20261208T041209159343Z/*.geojson text eol=crlf
+
+# Imágenes y rásteres: binarios.
+*.tif binary
+*.png binary

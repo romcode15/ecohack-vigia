@@ -8,6 +8,11 @@ import { levelColors, levelLabels, viewLevel } from '../../domain/risk.ts';
 import type { ClockMode, DataMode, Level } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
+import { demoServerUrl } from '../../services/risk-repository';
+
+function demoServerUrlSafe(apiUrl: string): string {
+  try { return demoServerUrl(apiUrl); } catch { return 'el puerto 8001'; }
+}
 
 function FavoriteCard({ favorite }: { favorite: Favorite }) {
   const app = useVigia();
@@ -52,16 +57,19 @@ export default function FavoritesScreen() {
     {app.favorites.map(favorite => <FavoriteCard key={favorite.id} favorite={favorite} />)}
     {app.favoriteError ? <Body>{app.favoriteError}</Body> : null}
     <Body muted>Guardar favoritas aún no crea suscripciones a avisos. No se solicita ubicación ni seguimiento en segundo plano.</Body>
-    <Divider label="Configuración de demostración" />
-    <Card><Label>Herramientas de demostración</Label>
-      <Segmented<DataMode> value={app.dataMode} onChange={app.setDataMode} options={[
-        { value: 'bundled', label: 'Ejemplos incluidos' }, { value: 'api', label: 'API de desarrollo' },
+    <Divider label="Configuración de conexión" />
+    <Card><Label>Origen de los datos</Label>
+      <Segmented<DataMode> label="Origen de los datos" value={app.dataMode} onChange={app.setDataMode} options={[
+        { value: 'api', label: 'Servidor Vigía' }, { value: 'bundled', label: 'Ejemplos incluidos' },
       ]} />
       {app.dataMode === 'api' ? <>
-        <TextInput style={s.input} accessibilityLabel="Dirección de la API de desarrollo" autoCapitalize="none" autoCorrect={false} value={url} onChangeText={setUrl}
+        <Label>Servidor principal (motor del Damas)</Label>
+        <TextInput style={s.input} accessibilityLabel="Dirección del servidor Vigía" autoCapitalize="none" autoCorrect={false} value={url} onChangeText={setUrl}
           keyboardType="url" returnKeyType="done" onSubmitEditing={() => app.setApiUrl(url)} />
         <Button label="Aplicar dirección" secondary onPress={() => app.setApiUrl(url)} />
-        <Body muted>Una conexión fallida se muestra como error; no se reemplaza silenciosamente por ejemplos.</Body>
+        <Body muted>{'Primero se consulta la última reconstrucción del motor en ' + app.apiUrl
+          + '. Si no hay una vigente, se usa la demostración de FastAPI en ' + demoServerUrlSafe(app.apiUrl)
+          + ' y el mapa lo indica. Si ninguno responde, se muestra el error.'}</Body>
       </> : null}
       <Label>Reloj de los ejemplos sintéticos</Label>
       <Segmented<ClockMode> value={app.clockMode} onChange={app.setClockMode} options={[
