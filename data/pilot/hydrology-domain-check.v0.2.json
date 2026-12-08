@@ -1,0 +1,14 @@
+{
+  "version": "hydrology-domain-check-0.2.0",
+  "base_plan": "data/pilot/hydrology-plan.v0.1.json",
+  "recorded_date_local": "2026-12-06",
+  "observations_before_extension": {
+    "domain_A_area_km2": 46.9494,
+    "domain_A_boundary_contact_pixels": 16,
+    "domain_B_area_km2": 49.2867,
+    "domain_B_boundary_contact_pixels": 0
+  },
+  "reason": "La primera ventana recortó la cabecera. Se agrega una tercera para contrastar B con un dominio independiente de sus bordes. Se conservan los resultados de A y B y todos los parámetros originales.",
+  "additional_domain_wgs84": [-79.08, -0.53, -78.82, -0.23],
+  "acceptance": "Las últimas dos ventanas deben cumplir integridad y balance por separado, dar la misma celda de salida y superar el IoU mínimo del plan base. Esta comprobación solo acredita estabilidad numérica."
+}

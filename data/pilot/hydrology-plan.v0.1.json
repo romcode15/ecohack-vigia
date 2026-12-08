@@ -1,0 +1,43 @@
+{
+  "version": "hydrology-plan-0.1.0",
+  "status": "exploratory_preprocessing_not_risk_calibration",
+  "recorded_date_local": "2026-12-06",
+  "pilot_id": "damas-alluriquin",
+  "osm_body": "data/evidence/territory-sources/osm-waterways.json",
+  "osm_source": "data/evidence/territory-sources/osm-waterways.source.json",
+  "domains_wgs84": [
+    [-79.02, -0.46, -78.9, -0.29],
+    [-79.05, -0.5, -78.85, -0.26]
+  ],
+  "crs": "EPSG:32717",
+  "pixel_size_m": 30,
+  "resampling": "bilinear",
+  "flow_algorithm": "D8; priority-flood depression filling, edge outlets",
+  "max_fill_depth_m": -1,
+  "outlet": {
+    "method": "Trace downstream from the sole named Damas way to the first shared Toachi node; choose a tributary control section upstream of the confluence.",
+    "upstream_section_distance_m": 150,
+    "snap_radius_m": 90,
+    "maximum_distance_to_tributary_m": 60,
+    "minimum_distance_to_receiver_m": 60,
+    "minimum_upstream_area_km2": 1,
+    "snap_selection": "Largest upstream area among admissible cells on the tributary; reject receiver proximity."
+  },
+  "channel_thresholds_km2": [0.5, 1, 2],
+  "main_channel_threshold_km2": 1,
+  "quality_checks": {
+    "flow_graph_acyclic": true,
+    "no_basin_contact_with_domain_or_nodata_edge": true,
+    "basin_area_matches_accumulated_area": true,
+    "maximum_area_balance_relative_error": 1e-8,
+    "minimum_domain_stability_iou": 0.99,
+    "report_stream_alignment_distances_m": [30, 60, 90],
+    "report_fill_depths_above_m": [0.1, 2, 5]
+  },
+  "limitations": [
+    "These are provisional preprocessing parameters, not calibrated hazard thresholds.",
+    "The basin represents a section upstream of the confluence, not the whole receiving Toachi basin.",
+    "OSM topology and the 30 m DSM require local geographic review.",
+    "No index, flood extent, discharge or notification is generated."
+  ]
+}
