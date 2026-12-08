@@ -1,0 +1,27 @@
+---
+/** Mosaico de hexágonos (como las celdas H3) y un hexágono grande que gira lento. Solo decorativo. */
+---
+<div class="hex-bg" aria-hidden="true">
+  <svg class="hex-grid" width="100%" height="100%">
+    <defs>
+      <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(1.1)">
+        <path d="M28 0 L56 16.2 L56 48.5 L28 64.7 L0 48.5 L0 16.2 Z M28 64.7 L28 97 M0 16.2 L0 -16 M56 16.2 L56 -16"
+          fill="none" stroke="currentColor" stroke-width="1.2" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#hex)" />
+  </svg>
+  <svg class="hex-big" viewBox="0 0 100 100">
+    <polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+  </svg>
+</div>
+
+<style>
+  .hex-bg { position: absolute; inset: 0; overflow: hidden; color: var(--white); pointer-events: none; }
+  .hex-grid { position: absolute; inset: 0; opacity: 0.07; }
+  .hex-big {
+    position: absolute; width: min(110vw, 900px); top: 50%; left: 50%;
+    translate: -50% -50%; opacity: 0.06; animation: rotate 60s linear infinite;
+  }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+</style>

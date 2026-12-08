@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import { SITE_URL, VERSION } from '../config';
+
+const title = 'Vigía · Alertas preventivas de riesgo natural';
+const description = 'Sistema de alerta temprana de inundación y deslizamiento para Santo Domingo de los Tsáchilas. Piloto cuenca río Damas · EcoHack ESPE 2026.';
+const ogImage = new URL('/og-image.png', SITE_URL).toString();
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={SITE_URL} />
+    <meta name="theme-color" content="#183D32" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph (WhatsApp, Telegram, redes): la imagen necesita URL absoluta -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:site_name" content="Vigía" />
+    <meta property="og:title" content={'Vigía v' + VERSION.replace(/\.0$/, '')} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={SITE_URL} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo de Vigía sobre un mosaico de hexágonos" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+    <!-- Marca que hay JS antes de pintar, para que las animaciones no oculten contenido sin JS -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <slot />
+    <script is:inline>
+      (() => {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reveal = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) { reveal.forEach(el => el.classList.add('visible')); return; }
+        const seen = new IntersectionObserver(entries => entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('visible');
+          seen.unobserve(entry.target);
+        }), { threshold: 0.12 });
+        reveal.forEach(el => seen.observe(el));
+
+        // Contadores: el HTML ya trae el valor final; solo se animan si hay JS y movimiento permitido.
+        if (reduce) return;
+        const count = new IntersectionObserver(entries => entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          count.unobserve(entry.target);
+          const el = entry.target, end = Number(el.dataset.count), start = performance.now(), ms = 1100;
+          const step = now => {
+            const t = Math.min(1, (now - start) / ms);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
+            if (t < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }), { threshold: 0.6 });
+        document.querySelectorAll('[data-count]').forEach(el => count.observe(el));
+      })();
+    </script>
+  </body>
+</html>

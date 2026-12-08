@@ -1,0 +1,42 @@
+---
+const stats = [
+  { value: 49, unit: 'km²', label: 'Cuenca del río Damas' },
+  { value: 78, unit: '', label: 'Zonas H3 monitoreadas' },
+  { value: 2, unit: '', label: 'Amenazas: inundación y deslizamiento' },
+  { value: 4, unit: '', label: 'Combinaciones: 2 amenazas × 2 horizontes' },
+];
+---
+<section class="section pilot" id="piloto">
+  <div class="container pilot-grid">
+    <div>
+      <p class="eyebrow reveal">Piloto</p>
+      <h2 class="reveal">Cuenca del río Damas, Alluriquín</h2>
+      <p class="lead reveal">El motor preventivo combina el terreno de la cuenca con la lluvia reciente y prevista para estimar condiciones de amenaza en cada zona.</p>
+      <dl class="stats">
+        {stats.map(s => (
+          <div class="stat reveal">
+            <dt class="value"><span data-count={s.value}>{s.value}</span>{s.unit ? <span class="unit"> {s.unit}</span> : null}</dt>
+            <dd>{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <figure class="shot reveal">
+      <img src="/mapa-damas.jpg" alt="Mapa de la app Vigía con las zonas H3 de la cuenca del Damas coloreadas por nivel estimado" width="750" height="680" loading="lazy" />
+      <figcaption>Captura de la app v1.0 · Inundación, próximas 24 h. Mapa base © colaboradores de OpenStreetMap.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .pilot { background: var(--white); }
+  .pilot-grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 900px) { .pilot-grid { grid-template-columns: 1fr 1fr; gap: 56px; } }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 28px; }
+  .stat { background: var(--paper); border: 1px solid var(--mint); border-radius: 14px; padding: 18px; }
+  .value { font-family: var(--font-title); font-weight: 800; font-size: clamp(2rem, 6vw, 2.6rem); color: var(--forest); line-height: 1; }
+  .unit { font-size: 0.5em; font-weight: 700; }
+  dd { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  .shot img { border-radius: 20px; border: 1px solid var(--mint); box-shadow: var(--shadow); width: 100%; }
+  .shot figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+</style>
