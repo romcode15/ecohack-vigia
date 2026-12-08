@@ -1,0 +1,71 @@
+{
+  "inventory_status": "screening_only_not_reference_inventory",
+  "review_date": "2026-12-06",
+  "risk_indices_observed": false,
+  "episodes": [
+    {
+      "id": "damas-2025-03-10-candidate",
+      "role": "unassigned",
+      "admitted_for_evaluation": false,
+      "hazard_reported": "river_overflow",
+      "reported_occurrence_date": "2025-03-10",
+      "time_precision": "day_pending_confirmation",
+      "time_note": "La noticia ubica el reporte de la emergencia después de las 21:00; esto no confirma la hora exacta de inicio.",
+      "publication_date": "2025-03-11",
+      "location_description": "Río Damas, Alluriquín",
+      "geometry": null,
+      "location_precision": "locality_not_exact",
+      "source_type": "press",
+      "source_url": "https://www.primicias.ec/sociedad/lluvias-santo-domingo-rio-damas-alluriquin-agua-potable-91496/",
+      "review_status": "article_text_reviewed",
+      "pending": [
+        "Contrastar con registros independientes.",
+        "Verificar ubicación y tiempo de ocurrencia.",
+        "Definir el episodio meteorológico completo antes de asignar ajuste o prueba."
+      ]
+    },
+    {
+      "id": "tanty-2025-02-23-candidate",
+      "role": "unassigned",
+      "admitted_for_evaluation": false,
+      "hazard_reported": "river_overflow",
+      "reported_occurrence_date": "2025-02-23",
+      "time_precision": "day_pending_confirmation",
+      "time_note": "La fecha procede de la publicación institucional indexada, pendiente de revisión completa.",
+      "publication_date": "2025-02-23",
+      "location_description": "Río Tanty, infraestructura de conducción de agua de Santo Domingo",
+      "geometry": null,
+      "location_precision": "description_not_georeferenced",
+      "source_type": "institutional",
+      "source_url": "https://epmapasd.gob.ec/?p=484",
+      "review_status": "search_result_only_direct_access_pending",
+      "pending": [
+        "Obtener y revisar la publicación completa.",
+        "Georreferenciar sin usar un centro administrativo como punto exacto.",
+        "Verificar meteorología y relación con la cuenca."
+      ]
+    },
+    {
+      "id": "los-libres-2025-03-18-candidate",
+      "role": "unassigned",
+      "admitted_for_evaluation": false,
+      "hazard_reported": "landslide_unspecified",
+      "reported_occurrence_date": "2025-03-18",
+      "time_precision": "day_with_qualitative_morning_description",
+      "time_note": "El informe usa madrugada; no se convierte a una hora exacta.",
+      "publication_date": "2025-03-19",
+      "location_description": "Alluriquín, recinto Los Libres, vía de tercer orden",
+      "geometry": null,
+      "location_precision": "locality_not_exact",
+      "source_type": "institutional",
+      "source_url": "https://www.gestionderiesgos.gob.ec/wp-content/uploads/2025/03/Sitrep-Nro.3-Epoca-Lluviosa-SDT-19032025-rv1.pdf",
+      "review_status": "indexed_pdf_text_reviewed_visual_review_pending",
+      "pending": [
+        "No se ha confirmado que sea un deslizamiento superficial de suelo.",
+        "No se ha confirmado pertenencia a la cuenca Damas.",
+        "Ubicación exacta y extensión pendientes.",
+        "Revisión visual del documento fuente pendiente."
+      ]
+    }
+  ]
+}
