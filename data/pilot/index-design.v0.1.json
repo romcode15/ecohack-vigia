@@ -15,7 +15,7 @@
   "percentile_within_unit": 90,
   "yellow_from": 35,
   "red_from": 70,
-  "valid_hours": 1,
+  "valid_hours": 24,
   "rules": [
     "Clip each rain term to [0,1]. Use A24, A72 minus A24, and the horizon forecast; all must be complete.",
     "Flood terrain = exp(-HAND/scale); follow D8 to the first connected channel and use its reach-specific upstream rain. Exclude reaches below the cartographic support threshold.",

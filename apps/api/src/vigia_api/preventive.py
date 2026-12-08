@@ -241,7 +241,7 @@ def render_indices(folder, rules):
                     "last_known": None,
                     "calculated_at": iso(now) if detail else None,
                     "valid_from": iso(ref) if detail else None,
-                    "valid_until": iso(ref + timedelta(hours=rules["valid_hours"]))
+                    "valid_until": iso(ref + timedelta(hours=min(rules["valid_hours"], horizon)))
                     if detail
                     else None,
                 }

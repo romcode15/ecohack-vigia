@@ -4,13 +4,14 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
@@ -30,6 +31,24 @@ def seed_demo(store: Store) -> list[str]:
     for document in documents:
         validate_risk_cells(document)
     return [store.import_risk(document) for document in documents]
+
+
+class CitizenReport(BaseModel):
+    """Reporte mínimo de la v1: sin fotos, sin datos personales y sin revisión automática."""
+
+    model_config = ConfigDict(extra="forbid")
+    hazard: Literal["flood", "landslide", "road"]
+    description: str = Field(min_length=1, max_length=500)
+    cell_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{15}$")
+    reported_at: AwareDatetime
+
+    @field_validator("description")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("La descripción no puede estar vacía.")
+        return value
 
 
 def risk_query(
@@ -75,8 +94,8 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.allowed_origins),
-        allow_methods=["GET", "HEAD"],
-        allow_headers=[],
+        allow_methods=["GET", "HEAD", "POST"],
+        allow_headers=["Content-Type"],
         expose_headers=["X-Vigia-Execution-Mode", "X-Source-SHA256"],
     )
 
@@ -110,11 +129,39 @@ def create_app(
                 "terrain_risk_engine": False,
                 "exploratory_risk_replay": True,
                 "notifications": False,
-                "citizen_reports": False,
+                "citizen_reports": True,
+                "active_alerts": True,
                 "scheduled_updates": False,
                 "hourly_replay_worker_available": True,
             },
             "pilot": load_json((REPO_ROOT / "data/pilot/candidates.json").read_bytes()),
+        }
+
+    @app.post("/api/v1/reports", status_code=201)
+    def create_report(report: CitizenReport):
+        now = clock()
+        if report.reported_at > now + timedelta(minutes=5):
+            raise HTTPException(
+                422,
+                detail={"code": "report_in_future", "message": "La fecha del reporte es futura."},
+            )
+        stored = store.add_report(
+            {
+                "hazard": report.hazard,
+                "description": report.description,
+                "cell_id": report.cell_id,
+                "reported_at": iso(report.reported_at),
+            }
+        )
+        return {"report_id": stored["report_id"], "status": "received"}
+
+    @app.get("/api/v1/alerts/active")
+    def active_alerts():
+        # v1: aún no hay reglas de emisión revisadas; la lista vacía se informa explícitamente.
+        return {
+            "alerts": [],
+            "generated_at": iso(clock()),
+            "source": "risk_snapshot",
         }
 
     @app.get("/contracts/risk-cells.schema.json")

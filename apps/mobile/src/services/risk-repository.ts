@@ -2,6 +2,16 @@ import { bundledFixtures } from '../generated/risk-fixtures';
 import { parseRiskCollection } from '../domain/risk.ts';
 import type { DataMode, Hazard, Horizon, RiskCollection } from '../domain/risk.ts';
 
+/** Where the map data came from: bundled examples, the engine replay, or the FastAPI demo used as fallback. */
+export type RiskSource = 'bundled' | 'replay' | 'demo-server';
+export type RiskLoad = {
+  data: RiskCollection; source: RiskSource;
+  /** Server that answered, reused by Avisos and Reportar. */
+  serverUrl: string | null;
+  /** Why the engine replay was not used, when the demo server answered instead. */
+  fallbackReason: string | null;
+};
+
 export function normalizeApiUrl(value: string): string {
   const url = new URL(value.trim());
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password
@@ -9,19 +19,98 @@ export function normalizeApiUrl(value: string): string {
   return url.toString().replace(/\/$/, '');
 }
 
+/** Same host as the main server, on the port used by `npm run api:demo -- --port 8001`. */
+export function demoServerUrl(apiUrl: string): string {
+  const url = new URL(normalizeApiUrl(apiUrl));
+  url.port = '8001';
+  return url.toString().replace(/\/$/, '');
+}
+
+class ServerUnavailable extends Error {}
+const REPLAY_PATH = /^\/api\/v1\/replays\/[0-9]{8}T[0-9]{12}Z\/risk-cells$/;
+
+async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(url, { signal });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new ServerUnavailable('sin conexión con ' + new URL(url).host);
+  }
+  if (!response.ok) throw new ServerUnavailable('HTTP ' + response.status + ' en ' + new URL(url).pathname);
+  return response.json();
+}
+
 export async function loadRiskCollection(options: {
   mode: DataMode; apiUrl: string; hazard: Hazard; horizon: Horizon; signal: AbortSignal;
-}): Promise<RiskCollection> {
-  let payload: unknown;
+}): Promise<RiskLoad> {
+  const expected = { hazard: options.hazard, horizon: options.horizon };
   if (options.mode === 'bundled') {
-    payload = bundledFixtures[options.hazard + ':' + options.horizon];
-  } else {
-    const base = normalizeApiUrl(options.apiUrl);
-    const response = await fetch(base + '/api/v1/risk-cells?hazard='
-      + options.hazard + '&horizon_hours=' + options.horizon, { signal: options.signal });
-    if (!response.ok) throw new Error('No se pudieron consultar los datos (HTTP ' + response.status + ').');
-    payload = await response.json();
+    const data = parseRiskCollection(bundledFixtures[options.hazard + ':' + options.horizon], expected);
+    return { data, source: 'bundled', serverUrl: null, fallbackReason: null };
   }
-  if (options.signal.aborted) throw new Error('Consulta cancelada.');
-  return parseRiskCollection(payload, { hazard: options.hazard, horizon: options.horizon });
+  const query = '?hazard=' + options.hazard + '&horizon_hours=' + options.horizon;
+  const base = normalizeApiUrl(options.apiUrl);
+  let reason: string;
+  // 1. Latest exploratory replay of the Damas engine (published hourly by `api:refresh`).
+  try {
+    const latest = await getJson(base + '/api/v1/pilot/latest-replay', options.signal) as { risk_cells_path?: unknown };
+    if (typeof latest?.risk_cells_path !== 'string' || !REPLAY_PATH.test(latest.risk_cells_path)) {
+      throw new Error('El servidor devolvió una ruta de reconstrucción no válida.');
+    }
+    const payload = await getJson(base + latest.risk_cells_path + query, options.signal);
+    if (options.signal.aborted) throw new Error('Consulta cancelada.');
+    // A contract violation in real data is an error, never a reason to show other data.
+    return { data: parseRiskCollection(payload, expected), source: 'replay', serverUrl: base, fallbackReason: null };
+  } catch (error) {
+    if (!(error instanceof ServerUnavailable)) throw error;
+    reason = error.message;
+  }
+  // 2. Fallback: FastAPI demo server with the four synthetic fixtures. The UI labels it as demo.
+  const demo = demoServerUrl(base);
+  try {
+    const payload = await getJson(demo + '/api/v1/risk-cells' + query, options.signal);
+    if (options.signal.aborted) throw new Error('Consulta cancelada.');
+    return { data: parseRiskCollection(payload, expected), source: 'demo-server', serverUrl: demo, fallbackReason: reason };
+  } catch (error) {
+    if (!(error instanceof ServerUnavailable)) throw error;
+    throw new Error('No hay una reconstrucción vigente del motor (' + reason
+      + ') y el servidor de demostración tampoco respondió (' + error.message + ').');
+  }
+}
+
+export type ActiveAlert = { level: string; hazard: string; zone: string; issued_at: string };
+export type ActiveAlerts = { alerts: ActiveAlert[]; generatedAt: string };
+
+export async function loadActiveAlerts(serverUrl: string, signal: AbortSignal): Promise<ActiveAlerts> {
+  let body: any;
+  try { body = await getJson(normalizeApiUrl(serverUrl) + '/api/v1/alerts/active', signal); }
+  catch (error) {
+    if (error instanceof ServerUnavailable) throw new Error('No se pudo consultar el servicio de avisos (' + error.message + ').');
+    throw error;
+  }
+  if (!body || !Array.isArray(body.alerts) || typeof body.generated_at !== 'string') {
+    throw new Error('La respuesta de avisos no tiene el formato esperado.');
+  }
+  return { alerts: body.alerts, generatedAt: body.generated_at };
+}
+
+export type ReportCategory = 'flood' | 'landslide' | 'road';
+export async function sendReport(serverUrl: string, report: {
+  hazard: ReportCategory; description: string; cell_id: string | null; reported_at: string;
+}, signal: AbortSignal): Promise<{ report_id: string; status: string }> {
+  let response: Response;
+  try {
+    response = await fetch(normalizeApiUrl(serverUrl) + '/api/v1/reports', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report), signal,
+    });
+  } catch (error) {
+    if (signal.aborted) throw new Error('El envío tardó demasiado. Revisa la conexión y vuelve a intentar.');
+    throw new Error('No se pudo conectar con el servidor para enviar el reporte.');
+  }
+  if (response.status === 422) throw new Error('El servidor rechazó el reporte. Revisa la descripción y vuelve a intentar.');
+  if (!response.ok) throw new Error('El servidor no pudo recibir el reporte (HTTP ' + response.status + ').');
+  const body = await response.json();
+  if (typeof body?.report_id !== 'string') throw new Error('La confirmación del servidor no es válida.');
+  return body;
 }

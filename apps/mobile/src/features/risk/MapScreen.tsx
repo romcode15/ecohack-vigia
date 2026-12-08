@@ -14,17 +14,23 @@ export default function MapScreen() {
   const data = app.load.data;
   const saved = app.favorites.some(item => item.id === app.selected?.properties.subscription_cell);
   return <Screen eyebrow="PREVENCIÓN · TERRITORIO" title="Tu zona, con contexto."
-    description="Explora las condiciones estimadas por amenaza y periodo. Esta versión utiliza datos de demostración.">
+    description={app.dataMode === 'bundled' ? 'Explora las condiciones con ejemplos incluidos.'
+      : app.riskSource === 'demo-server' ? 'Sin reconstrucción vigente del motor: se muestran los ejemplos sintéticos del servidor.'
+        : 'Datos calculados por el motor preventivo del Damas.'}>
     <Card>
       <Segmented<Hazard> value={app.hazard} onChange={app.setHazard}
         options={[{ value: 'flood', label: 'Inundación' }, { value: 'landslide', label: 'Deslizamiento' }]} />
       <Segmented<Horizon> value={app.horizon} onChange={app.setHorizon}
         options={[{ value: 24, label: 'Próximas 24 h' }, { value: 6, label: 'Próximas 6 h' }]} />
       {data ? <View style={s.row}>
-        <Tag text={app.dataMode === 'bundled' ? 'EJEMPLOS INCLUIDOS' : 'CONEXIÓN AL SERVIDOR'} />
+        <Tag text={app.riskSource === 'replay' ? 'RECONSTRUCCIÓN DEL MOTOR'
+          : app.riskSource === 'demo-server' ? 'RESPALDO · DEMO DEL SERVIDOR' : 'EJEMPLOS INCLUIDOS'} />
         <Body muted>{app.asOf === data.metadata.reference_time ? 'Reloj del ejemplo: ' : 'Hora de consulta: '}{formatTime(app.asOf)}</Body>
       </View> : null}
     </Card>
+    {app.riskSource === 'demo-server' && app.load.fallbackReason ? <Body muted>
+      Motivo del respaldo: {app.load.fallbackReason}. Para datos reales, deja corriendo api:serve y api:refresh -- --watch.
+    </Body> : null}
     {app.load.status === 'loading' ? <Loading /> : null}
     {app.load.status === 'error' ? <Card><Label>No hay información disponible</Label>
       <Body>{app.load.error}</Body><Button label="Volver a intentar" onPress={app.reload} /></Card> : null}

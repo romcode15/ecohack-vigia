@@ -25,6 +25,38 @@ En este equipo uv se preparó dentro de `.cache/uv/`; el lanzador lo encuentra a
 - OpenAPI: `http://127.0.0.1:8000/openapi.json`.
 - Detener: Ctrl+C en la terminal del servidor.
 
+## Versión 1 conectada a la app
+
+La app consulta primero la última reconstrucción del motor (`/api/v1/pilot/latest-replay`) en el servidor principal. Si no hay una de la hora actual, usa como respaldo la demostración de FastAPI en el mismo equipo, puerto 8001, y lo indica en el mapa. Para ver datos reales hacen falta tres terminales desde la raíz:
+
+```powershell
+npm.cmd run api:setup -- --group geo   # una sola vez, necesita internet y uv
+npm.cmd run api:serve                  # terminal 1: servidor principal en 8000
+npm.cmd run api:refresh -- --watch     # terminal 2: worker horario, necesita internet
+npm.cmd run api:demo -- --port 8001    # terminal 3: respaldo con los ejemplos sintéticos
+```
+
+### Acceso desde un celular en la misma red
+
+El servidor escucha por defecto solo en `127.0.0.1` y CORS acepta solo `localhost:8081`. Para el celular hay que escuchar en la red local y declarar el origen con la IP del equipo (la que muestra Expo o `ipconfig`):
+
+```powershell
+$env:VIGIA_DEV_ORIGINS = "http://localhost:8081,http://127.0.0.1:8081,http://192.168.X.X:8081"
+npm.cmd run api:serve -- --host 0.0.0.0
+npm.cmd run api:demo -- --host 0.0.0.0 --port 8001
+```
+
+La variable se define en cada terminal que arranca un servidor. Windows puede pedir permiso de red para Python: aceptar en redes privadas.
+
+### Rutas de la v1
+
+| Ruta | Resultado |
+| --- | --- |
+| `POST /api/v1/reports` | Guarda `{hazard, description, cell_id, reported_at}` en SQLite y responde `{report_id, status: "received"}`. Sin fotos ni revisión automática; queda pendiente de revisión humana |
+| `GET /api/v1/alerts/active` | `{alerts: [], generated_at, source: "risk_snapshot"}`. La lista vacía es explícita hasta que existan reglas de emisión revisadas |
+
+`index-design.v0.1.json` usa `valid_hours: 24`; cada capa queda vigente `min(valid_hours, horizonte)` horas, porque el contrato no admite vigencia más allá de la ventana de pronóstico. La ejecución de referencia con este valor es `data/evidence/preventive/20261208T184901481032Z`.
+
 ## Demostración conectada a la app
 
 ```powershell

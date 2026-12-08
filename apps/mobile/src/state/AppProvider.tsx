@@ -6,8 +6,15 @@ import { effectiveClock } from '../domain/risk.ts';
 import type { Favorite } from '../domain/favorites.ts';
 import { parseFavorites, upsertFavorite } from '../domain/favorites.ts';
 import { loadRiskCollection } from '../services/risk-repository';
+import type { RiskSource } from '../services/risk-repository';
+import { defaultApiUrl } from '../services/api-config';
 
-type LoadState = { key: string; status: 'loading' | 'ready' | 'error'; data: RiskCollection | null; error: string | null };
+type LoadState = {
+  key: string; status: 'loading' | 'ready' | 'error'; data: RiskCollection | null; error: string | null;
+  source: RiskSource | null; serverUrl: string | null; fallbackReason: string | null;
+};
+const pending = (key: string): LoadState =>
+  ({ key, status: 'loading', data: null, error: null, source: null, serverUrl: null, fallbackReason: null });
 type AppState = {
   hazard: Hazard; setHazard: (value: Hazard) => void;
   horizon: Horizon; setHorizon: (value: Horizon) => void;
@@ -15,6 +22,8 @@ type AppState = {
   apiUrl: string; setApiUrl: (value: string) => void;
   clockMode: ClockMode; setClockMode: (value: ClockMode) => void;
   now: string; asOf: string; load: LoadState; reload: () => void;
+  /** Origin of the data on screen and the server that answered (for Avisos and Reportar). */
+  riskSource: RiskSource | null; serverUrl: string | null;
   selected: RiskCell | null; selectCell: (id: string) => void;
   favorites: Favorite[]; favoriteError: string | null;
   saveFavorite: (id: string, label: string) => void;
@@ -26,12 +35,12 @@ const STORAGE_KEY = 'vigia-demo:favorites:v1';
 export function AppProvider({ children }: { children: ReactNode }) {
   const [hazard, setHazard] = useState<Hazard>('flood');
   const [horizon, setHorizon] = useState<Horizon>(24);
-  const [dataMode, setDataMode] = useState<DataMode>(process.env.EXPO_PUBLIC_VIGIA_DATA_MODE === 'api' ? 'api' : 'bundled');
-  const [apiUrl, setApiUrl] = useState(process.env.EXPO_PUBLIC_VIGIA_API_URL || 'http://127.0.0.1:8765');
+  const [dataMode, setDataMode] = useState<DataMode>(process.env.EXPO_PUBLIC_VIGIA_DATA_MODE === 'bundled' ? 'bundled' : 'api');
+  const [apiUrl, setApiUrl] = useState(defaultApiUrl);
   const [clockMode, setClockMode] = useState<ClockMode>('reference');
   const [now, setNow] = useState(new Date().toISOString());
   const [revision, setRevision] = useState(0);
-  const [load, setLoad] = useState<LoadState>({ key: '', status: 'loading', data: null, error: null });
+  const [load, setLoad] = useState<LoadState>(pending(''));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
@@ -62,16 +71,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const request = ++sequence.current;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
-    setLoad({ key: requestKey, status: 'loading', data: null, error: null });
+    setLoad(pending(requestKey));
     loadRiskCollection({ mode: dataMode, apiUrl, hazard, horizon, signal: controller.signal })
-      .then(data => {
+      .then(({ data, source, serverUrl, fallbackReason }) => {
         if (controller.signal.aborted || request !== sequence.current) return;
-        setLoad({ key: requestKey, status: 'ready', data, error: null });
+        setLoad({ key: requestKey, status: 'ready', data, error: null, source, serverUrl, fallbackReason });
         setSelectedId(previous => data.features.some(cell => cell.id === previous) ? previous : data.features[0].id);
       })
       .catch(error => {
         if (request !== sequence.current) return;
-        setLoad({ key: requestKey, status: 'error', data: null, error: controller.signal.aborted
+        setLoad({ ...pending(requestKey), status: 'error', error: controller.signal.aborted
           ? 'La consulta tardó demasiado. Revisa la conexión y vuelve a intentar.'
           : error instanceof Error ? error.message : 'No se pudieron leer los datos.' });
       })
@@ -80,13 +89,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [apiUrl, dataMode, hazard, horizon, revision, requestKey]);
 
   // Never display the previous combination under the newly selected heading.
-  const currentLoad: LoadState = load.key !== requestKey
-    ? { key: requestKey, status: 'loading', data: null, error: null } : load;
+  const currentLoad: LoadState = load.key !== requestKey ? pending(requestKey) : load;
   const selected = currentLoad.data?.features.find(cell => cell.id === selectedId) || null;
   const asOf = currentLoad.data ? effectiveClock(currentLoad.data, clockMode, now) : now;
   const value: AppState = {
     hazard, setHazard, horizon, setHorizon, dataMode, setDataMode, apiUrl, setApiUrl,
     clockMode, setClockMode, now, asOf, load: currentLoad,
+    riskSource: currentLoad.source, serverUrl: currentLoad.serverUrl,
     reload: () => setRevision(value => value + 1),
     selected, selectCell: setSelectedId, favorites, favoriteError,
     saveFavorite: (id, label) => {
@@ -103,6 +112,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
   };
   return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+
+/** For shared components that may render outside the provider. */
+export function useOptionalVigia() {
+  return useContext(Context);
 }
 
 export function useVigia() {

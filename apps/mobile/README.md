@@ -22,4 +22,8 @@ Usa los comandos `mobile:*` de la raíz: sincronizan los ejemplos canónicos y L
 - [Entrega H02](../../docs/project/milestones/H02-mobile-foundation.md).
 - [Contrato GeoJSON](../../docs/contracts/risk-cells-v0.1.md).
 
+## Conexión con el backend (v1)
+
+Por defecto la app usa el modo **Servidor Vigía** contra FastAPI (`npm.cmd run api:serve`, puerto 8000) en el mismo equipo desde el que se abrió la app, también en el celular. Consulta la última reconstrucción del motor del Damas y, si no hay una vigente, usa la demostración de FastAPI del puerto 8001 (`npm.cmd run api:demo -- --port 8001`); el encabezado y el mapa indican cuál de las dos se muestra. Avisos y Reportar usan el servidor que respondió. En Favoritas se puede cambiar la dirección o volver a los ejemplos incluidos. `npm run demo` sigue usando los ejemplos incluidos. Comandos completos y acceso desde el celular: [backend](../api/README.md#versión-1-conectada-a-la-app).
+
 Los archivos de `src/generated/` se regeneran y no se editan. Los colores de los ejemplos no son resultados de un modelo real. Reportes y notificaciones todavía no están conectados.

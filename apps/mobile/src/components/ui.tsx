@@ -2,6 +2,16 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ReactNode } from 'react';
 import { colors } from '../theme';
+import { useOptionalVigia } from '../state/AppProvider';
+
+/** Header badge: says whether the screen shows synthetic examples or the Damas engine. */
+function SourceBadge() {
+  const app = useOptionalVigia();
+  if (!app || app.dataMode === 'bundled') return <Tag text="DEMOSTRACIÓN" color={colors.ink} background={colors.accent} />;
+  if (app.riskSource === 'replay') return <Tag text="DATOS REALES · PILOTO DAMAS" color={colors.paper} background={colors.ink} />;
+  if (app.riskSource === 'demo-server') return <Tag text="DEMOSTRACIÓN · SERVIDOR" color={colors.ink} background={colors.accent} />;
+  return null;
+}
 
 export function Screen({ children, eyebrow, title, description }: {
   children: ReactNode; eyebrow: string; title: string; description?: string;
@@ -10,7 +20,7 @@ export function Screen({ children, eyebrow, title, description }: {
     <View style={s.brandBar}>
       <View><Text style={s.brand}>VIGÍA<Text style={s.brandDot}> ·</Text></Text>
         <Text style={s.region}>Santo Domingo de los Tsáchilas</Text></View>
-      <Tag text="DEMOSTRACIÓN" color={colors.ink} background={colors.accent} />
+      <SourceBadge />
     </View>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 7 }}>
