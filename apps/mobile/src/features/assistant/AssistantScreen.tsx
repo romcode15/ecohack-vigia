@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Body, Button, Card, Empty, Label, Loading, Screen, Tag } from '../../components/ui';
 import { explainSelection } from '../../domain/assistant.ts';
 import type { Explanation, GuidedQuestion } from '../../domain/assistant.ts';
 import { contextKey, formatTime } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
 import { CellCard } from '../risk/CellCard';
+import { colors } from '../../theme';
 
 export default function AssistantScreen() {
   const { load, selected, asOf } = useVigia();
@@ -19,17 +21,24 @@ export default function AssistantScreen() {
     {load.status === 'loading' ? <Loading /> : null}
     {data && selected ? <>
       <CellCard data={data} cell={selected} asOf={asOf} compact />
-      <Button label="¿Qué muestra esta zona?" onPress={() => ask('status')} />
-      <Button label="Ver fuentes y vigencia" secondary onPress={() => ask('sources')} />
+      <Button label="¿Qué muestra esta zona?" onPress={() => ask('status')}
+        hint="Recibe una explicación del nivel de riesgo estimado para la celda seleccionada" />
+      <Button label="Ver fuentes y vigencia" secondary onPress={() => ask('sources')}
+        hint="Recibe información sobre las fuentes de datos y hasta cuándo es válida la estimación" />
+    </> : data ? <>
+      <Empty title="No hay una selección disponible.">Vuelve al Mapa y toca una celda para consultarla aquí.</Empty>
+      <Button label="Ir al Mapa" secondary onPress={() => router.navigate('/')} />
     </> : load.status !== 'loading' ? <Empty title="No hay una selección disponible.">{load.error || 'Elige una celda en el mapa.'}</Empty> : null}
-    {history.map((answer, index) => <Card key={answer.context + ':' + index}>
-      <Tag text={answer.context === currentContext ? 'RESPUESTA GUARDADA' : 'OTRA SELECCIÓN · RESPUESTA ANTERIOR'} />
+    {history.length > 0 ? <Button label="Limpiar conversación local" secondary onPress={() => setHistory([])} /> : null}
+    {history.map((answer, index) => <Card key={answer.context + ':' + index}
+      style={index === 0 ? { borderColor: colors.ink, borderWidth: 2 } : undefined}>
+      {answer.context === currentContext ? <Tag text="RESPUESTA GUARDADA" />
+        : <Tag text="OTRA SELECCIÓN · RESPUESTA ANTERIOR" color={colors.error} />}
       <Label>{answer.zone} · {answer.hazard} · {answer.horizon} h</Label>
       <Body muted>Referencia: {formatTime(answer.referenceTime)}{'\n'}Cálculo: {formatTime(answer.calculatedAt)}{'\n'}Vigente hasta: {formatTime(answer.validUntil)}{'\n'}Consultado al: {formatTime(answer.asOf)}</Body>
       <Body>{answer.text}</Body>
       <Body muted>La respuesta conserva los datos de esa consulta. La ficha superior muestra la selección actual.</Body>
     </Card>)}
-    {history.length ? <Button label="Limpiar conversación local" secondary onPress={() => setHistory([])} /> : null}
     <Body muted>Vigía no evalúa rutas ni decide si un viaje es seguro. El piloto cubre Santo Domingo de los Tsáchilas; fuera de esa cobertura no ofrece estimaciones.</Body>
   </Screen>;
 }
