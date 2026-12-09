@@ -16,13 +16,13 @@ El público sigue viendo solo metadatos; las descripciones permanecen privadas p
 
 ## Evidencia
 
-- Backend completo: **142 pruebas aprobadas, 0 fallos, 0 omitidas**, con SQLite y PostgreSQL en una base exclusiva `vigia_test_moderation_*`.
-- La regresión final de gobernanza volvió a aprobar sus 13 casos tras aclarar el estado de prioridad humana; no se usan pruebas de acceso omitidas para cerrar la entrega técnica.
+- Backend completo final: **143 pruebas aprobadas, 0 fallos, 0 omitidas**, con SQLite y PostgreSQL en una base exclusiva `vigia_test_moderation_*`. Incluye los 14 casos de gobernanza y protección de contraseñas; no se usan pruebas de acceso omitidas para cerrar la entrega técnica.
 - Cliente/dominio existentes: **63 aprobadas**; red: **9 aprobadas**; ubicación y contrato de moderación: **4 aprobadas**.
 - Ruff y TypeScript aprobados. Integridad del dataset público conservada; no cambian fuentes, índices ni umbrales del motor.
 - Exportaciones web y Android aprobadas con `expo-location`. Android es un bundle Hermes; no una APK instalada ni una prueba de permiso físico.
 - [Recorrido HTTP](../../../data/evidence/local-integration/moderation-2026-12-09.json): repositorio móvil real contra API y SQLite temporal. Comprueba envío privado, sesión, aprobación, proyección pública, reintento, reinicio, retiro y cierre de sesión. Los datos son sintéticos en una base aislada; no se introducen como incidentes reales en desarrollo.
 - Gemini se probó con transporte HTTP controlado: respuesta válida, bloqueo/ausencia/incoherencia y ausencia de configuración. **No se llamó al proveedor real**, conforme a la elección del líder.
+- GitHub aprobó también cliente/dataset y backend de moderación con un PostgreSQL temporal, desde checkout limpio. [Ejecución sobre el código final](https://github.com/romcode15/ecohack-vigia/actions/runs/48410465457).
 - La base de desarrollo se respaldó con `pg_dump`, se comprobó el archivo y se aplicó 0002. Se conservaron sus conteos originales: 2 reportes de demostración, 3 ejecuciones, 12 capturas meteorológicas, 12 capas publicadas y 1 export. El respaldo y las credenciales permanecen privados en `data/runtime/`.
 
 ## Aceptación que debe registrar el equipo

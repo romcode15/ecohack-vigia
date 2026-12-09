@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09T21:09:15.764Z",
+  "checked_at": "2026-12-09T21:30:23.049Z",
   "scope": "API HTTP y repositorio móvil reales; base SQLite temporal, sin teléfonos físicos ni Gemini real.",
   "assertions": {
     "anonymous_submission": true,
@@ -13,7 +13,7 @@
   },
   "test_data": "synthetic_in_isolated_database",
   "automated_backend_tests": {
-    "passed": 142,
+    "passed": 143,
     "failed": 0,
     "skipped": 0,
     "engines": [
@@ -22,5 +22,6 @@
     ]
   },
   "gemini_live": "not_run_deferred_by_user",
-  "physical_acceptance": "pending_team_confirmation"
+  "physical_acceptance": "pending_team_confirmation",
+  "tested_code_commit": "8dc096e45d88139bebce65d3f1fd5cd680955ee8"
 }
