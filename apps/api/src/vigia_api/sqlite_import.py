@@ -1,4 +1,4 @@
-"""Importación explícita y reanudable desde SQLite v3/v4, sin modificar el origen."""
+"""Importación de declaraciones SQLite v3/v4/v5 sin transferir sesiones ni aprobaciones."""
 
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ def import_sqlite(store, source: Path, modes: list[str], *, apply: bool = False)
     with sqlite3.connect(source.as_uri() + "?mode=ro", uri=True) as db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN")
-        if db.execute("PRAGMA user_version").fetchone()[0] not in {3, 4}:
-            raise ValueError("El origen debe tener esquema SQLite v3 o v4.")
+        if db.execute("PRAGMA user_version").fetchone()[0] not in {3, 4, 5}:
+            raise ValueError("El origen debe tener esquema SQLite v3, v4 o v5.")
         reports = [
             dict(r) for r in db.execute("SELECT * FROM citizen_reports") if r["data_mode"] in modes
         ]

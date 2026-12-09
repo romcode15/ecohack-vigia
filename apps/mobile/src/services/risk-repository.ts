@@ -130,7 +130,8 @@ export async function loadReports(serverUrl: string, mode: ReportMode, territory
 }
 export async function sendReport(serverUrl: string, report: {
   hazard: ReportCategory; description: string; cell_id: string; reported_at: string; data_mode: ReportMode; submission_key?: string;
-}, signal: AbortSignal): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode }> {
+}, signal: AbortSignal): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode;
+  publication_status?: 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'demonstration' }> {
   let response: Response;
   try {
     response = await fetch(normalizeApiUrl(serverUrl) + '/api/v1/reports', {
@@ -142,9 +143,11 @@ export async function sendReport(serverUrl: string, report: {
   }
   if (response.status === 422) throw new Error('El servidor rechazó el reporte. Revisa la zona, la descripción y el modo. El servidor de demostración solo acepta pruebas.');
   if (response.status === 409) throw new Error('La clave de envío ya corresponde a otro reporte. Revisa el formulario antes de volver a enviar.');
+  if (response.status === 429) throw new Error('Se recibieron demasiados envíos desde esta conexión. Espera unos minutos y vuelve a intentar.');
   if (!response.ok) throw new Error('El servidor no pudo recibir el reporte (HTTP ' + response.status + ').');
   const body = await response.json();
   if (typeof body?.report_id !== 'string' || !/^rep_[a-f0-9]{32}$/.test(body.report_id)
-    || body.status !== 'received' || body.data_mode !== report.data_mode) throw new Error('La confirmación del servidor no es válida.');
+    || body.status !== 'received' || body.data_mode !== report.data_mode
+    || (body.publication_status !== undefined && !['pending', 'approved', 'rejected', 'withdrawn', 'demonstration'].includes(body.publication_status))) throw new Error('La confirmación del servidor no es válida.');
   return body;
 }

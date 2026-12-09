@@ -15,6 +15,7 @@ export type CitizenReport = {
   report_id: string; hazard: ReportCategory; cell_id: string;
   reported_at: string; received_at: string;
   review_status: 'pending'; data_mode: ReportMode;
+  publication_status?: 'approved'; moderation_source?: 'staff' | 'gemini';
 };
 export type ReportPage = {
   reports: CitizenReport[]; data_mode: ReportMode; next_cursor: string | null;
@@ -68,6 +69,8 @@ export function parseReportPage(value: unknown, mode: ReportMode, territory: Rep
       || seen.has(r.report_id) || r.data_mode !== mode || !Object.hasOwn(reportLabels, r.hazard)
       || !ids.has(r.cell_id) || r.review_status !== 'pending'
       || !date(r.reported_at) || !date(r.received_at)) throw new Error('Reporte fuera del contrato o del modo seleccionado.');
+    if (mode === 'real' && (r.publication_status !== 'approved'
+      || !['staff', 'gemini'].includes(r.moderation_source || ''))) throw new Error('Reporte sin publicación aprobada.');
     seen.add(r.report_id);
   }
   return v;

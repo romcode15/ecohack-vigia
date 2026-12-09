@@ -117,14 +117,23 @@ def test_status_declares_v1_capabilities(client):
 
 
 def test_modes_categories_and_pagination_never_mix(client):
+    from vigia_api.governance import Governance
+
+    controls = Governance(client.app.state.store)
+    admin = controls.create_user("admin", "test-only-long-password", NOW)
     for mode in ("real", "demonstration"):
         for hazard in ("flood", "landslide", "road"):
-            assert (
-                client.post(
-                    "/api/v1/reports", json=report(data_mode=mode, hazard=hazard)
-                ).status_code
-                == 201
-            )
+            response = client.post("/api/v1/reports", json=report(data_mode=mode, hazard=hazard))
+            assert response.status_code == 201
+            if mode == "real":
+                controls.decide(
+                    response.json()["report_id"],
+                    "approved",
+                    "Prueba de paginación",
+                    admin["user_id"],
+                    NOW,
+                    version=0,
+                )
     page = client.get("/api/v1/reports?data_mode=real&limit=2").json()
     assert len(page["reports"]) == 2 and page["next_cursor"]
     second = client.get(

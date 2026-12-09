@@ -2,6 +2,8 @@
 
 **Actualización:** la [decisión 0004](0004-h09-cierre-local.md) fija el cierre local de H09 por instrucción del líder. La arquitectura de nube descrita aquí se conserva como propuesta aplazada.
 
+**Moderación:** la [decisión 0006](0006-usuarios-moderacion.md) conserva el envío sin sesión e incorpora cuentas de gestión y filtro de publicación real. La proyección pública pasa a incluir únicamente aprobados; el estado de publicación se separa de la verificación del hecho.
+
 Fecha: 9 de diciembre de 2026. Estado: propuesta para H09, Subfase A. El proyecto de Supabase todavía no existe; su creación se definirá en otro hito. Esta decisión fija el diseño para que conectarlo sea configuración y no una reescritura.
 
 ## Contexto

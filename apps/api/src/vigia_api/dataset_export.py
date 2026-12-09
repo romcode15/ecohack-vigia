@@ -52,9 +52,11 @@ def export_dataset(
             (begin, end, execution_mode),
         ).fetchall()
         reports = db.execute(
-            "SELECT report_id, hazard, cell_id, reported_at, received_at, data_mode, "
-            "review_status FROM vigia.citizen_reports WHERE received_at >= %s AND "
-            "received_at < %s AND data_mode=%s ORDER BY received_at, report_id",
+            "SELECT r.report_id,r.hazard,r.cell_id,r.reported_at,r.received_at,r.data_mode, "
+            "r.review_status,COALESCE(p.status,'pending') AS publication_status "
+            "FROM vigia.citizen_reports r LEFT JOIN vigia.report_publications p "
+            "ON p.report_id=r.report_id WHERE r.received_at >= %s AND "
+            "r.received_at < %s AND r.data_mode=%s ORDER BY r.received_at,r.report_id",
             (begin, end, report_mode),
         ).fetchall()
     rows, rain, sources = [], [], {}
@@ -174,6 +176,7 @@ def export_dataset(
                 "received_at",
                 "data_mode",
                 "review_status",
+                "publication_status",
                 "nature",
             ],
         ),

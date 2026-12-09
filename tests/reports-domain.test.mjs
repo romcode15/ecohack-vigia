@@ -14,7 +14,8 @@ test('GestiÃ³n cubre La Concordia y Damas, y rechaza Quito y puntos fuera del lÃ
 });
 test('El cliente rechaza reportes de otro modo, zonas ajenas y duplicados', () => {
   const row = { report_id: 'rep_' + 'a'.repeat(32), hazard: 'road', cell_id: territory.features[0].id,
-    reported_at: now, received_at: now, review_status: 'pending', data_mode: 'real' };
+    reported_at: now, received_at: now, review_status: 'pending', data_mode: 'real',
+    publication_status: 'approved', moderation_source: 'staff' };
   const page = { reports: [row], data_mode: 'real', generated_at: now, next_cursor: null, review_available: false };
   assert.equal(parseReportPage(page, 'real', territory), page);
   assert.throws(() => parseReportPage(page, 'demonstration', territory));

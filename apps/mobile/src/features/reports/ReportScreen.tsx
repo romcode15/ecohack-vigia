@@ -1,9 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as Location from 'expo-location';
 import { ActivityIndicator, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import {
   announceImportant, Body, Button, Card, FieldError, Label, ScreenFootnote,
   ScreenFrame, ScreenHeader, Segmented, SwitchRow, Tag, s, useReducedMotion,
 } from '../../components/ui';
+import { proposeReportZone } from '../../domain/report-location';
 import { loadReports, sendReport } from '../../services/risk-repository';
 import { prepareReport } from '../../domain/report-submission.ts';
 import type { PendingReport } from '../../domain/report-submission.ts';
@@ -20,7 +22,7 @@ const territory = reportingTerritory as ReportTerritory;
 const zoneById = new Map<string, ReportZone>(territory.features.map(z => [z.id, z]));
 const MAX_ACCESSIBLE_ZONES = 25;
 
-type SendState = { status: 'idle' | 'sending' } | { status: 'sent'; id: string; mode: ReportMode; zone: string }
+type SendState = { status: 'idle' | 'sending' } | { status: 'sent'; id: string; mode: ReportMode; zone: string; publication?: string }
   | { status: 'error'; error: string };
 type Listing = { key: string; page: ReportPage | null; loading: boolean; error: string | null };
 
@@ -30,10 +32,11 @@ const ReportCardItem = memo(function ReportCardItem({ report }: { report: Citize
   const reported = formatTime(report.reported_at);
   const received = formatTime(report.received_at);
   return <Card style={{ marginBottom: 12 }}>
-    <View accessible accessibilityLabel={`${reportLabels[report.hazard]}, modo ${modeLabel.toLowerCase()}, ${zoneLabel}, sin revisar, sin atención ni coordinación registrada, reportado ${reported}, recibido ${received}`}
+    <View accessible accessibilityLabel={`${reportLabels[report.hazard]}, modo ${modeLabel.toLowerCase()}, ${zoneLabel}, sin verificación del hecho, reportado ${reported}, recibido ${received}`}
       style={{ gap: 8 }}>
       <Tag text={reportLabels[report.hazard] + ' · ' + modeLabel} color={reportColors[report.hazard]} />
-      <Body>{zoneLabel} · Sin revisar (código H3 {report.cell_id})</Body>
+      <Body>{zoneLabel} · {report.publication_status === 'approved' ? 'Contenido aprobado para publicar' : 'Demostración sin revisión'} (código H3 {report.cell_id})</Body>
+      <Body muted>El hecho no ha sido verificado. {report.moderation_source === 'gemini' ? 'Moderación automática de texto.' : report.moderation_source === 'staff' ? 'Contenido revisado por el equipo.' : ''}</Body>
       <Body muted>Atención/coordinación: no registrada en el piloto.{'\n'}Reportado: {reported}{'\n'}Recibido: {received}</Body>
     </View>
   </Card>;
@@ -51,6 +54,10 @@ export default function ReportScreen() {
   const [description, setDescription] = useState('');
   const [zone, setZone] = useState<ReportZone | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [proposed, setProposed] = useState<{ zone: ReportZone; accuracy: number | null } | null>(null);
+  const locationRequest = useRef(0);
+  useEffect(() => () => { locationRequest.current += 1; }, []);
   const [coordinates, setCoordinates] = useState(false);
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
@@ -114,6 +121,9 @@ export default function ReportScreen() {
   useEffect(() => () => sendController.current?.abort(), []);
 
   const choose = useCallback((selected: ReportZone | null, announce = true) => {
+    locationRequest.current += 1;
+    setLocating(false);
+    setProposed(null);
     setZone(selected);
     if (selected) {
       setLocationError(null);
@@ -129,8 +139,30 @@ export default function ReportScreen() {
     choose(zoneFromMessage(value, territory), true);
   }, [choose]);
 
+  async function useLocation() {
+    const current = ++locationRequest.current;
+    setLocating(true);
+    setProposed(null);
+    setLocationError(null);
+    try {
+      const proposal = await proposeReportZone(territory, {
+        permission: async () => (await Location.requestForegroundPermissionsAsync()).granted,
+        position: async () => {
+          if (current !== locationRequest.current) throw new Error('Solicitud de ubicación cancelada.');
+          const result = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+          return result.coords;
+        },
+      });
+      if (current !== locationRequest.current) return;
+      setProposed(proposal);
+      announceImportant('Ubicación propuesta. Confirma si el incidente ocurrió allí antes de enviar.');
+    } catch (error) {
+      if (current === locationRequest.current) setLocationError(error instanceof Error ? error.message : 'No se pudo obtener la ubicación. Elige el lugar manualmente.');
+    } finally { if (current === locationRequest.current) setLocating(false); }
+  }
+
   async function submit() {
-    if (!server || !zone || !description.trim() || send.status === 'sending') return;
+    if (!server || !zone || !description.trim() || proposed || locating || send.status === 'sending') return;
     const controller = new AbortController();
     sendController.current = controller;
     const timeout = setTimeout(() => controller.abort(), 12_000);
@@ -142,9 +174,9 @@ export default function ReportScreen() {
       });
       const result = await sendReport(server, pendingReport.current.body, controller.signal);
       pendingReport.current = null;
-      setSend({ status: 'sent', id: result.report_id, mode: result.data_mode, zone: zone.id });
+      setSend({ status: 'sent', id: result.report_id, mode: result.data_mode, zone: zone.id, publication: result.publication_status });
       setDescription('');
-      announceImportant(`${result.data_mode === 'demonstration' ? 'Demostración recibida' : 'Reporte real recibido'}, pendiente de revisión humana. Zona ${zone.properties.label}.`);
+      announceImportant(`${result.data_mode === 'demonstration' ? 'Demostración recibida' : 'Reporte recibido para moderación'}. Zona ${zone.properties.label}.`);
       refresh(false);
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'No se pudo enviar.';
@@ -176,7 +208,7 @@ export default function ReportScreen() {
     return list;
   }, [zoneQuery, onlyZonesWithReports, reportCountsByZone]);
 
-  const missingForSubmit = !server
+  const missingForSubmit = proposed || locating ? 'Confirma la ubicación propuesta o elige el lugar manualmente.' : !server
     ? 'Activa Servidor Vigía en Favoritas para poder enviar.'
     : !zone
       ? 'Selecciona una zona dentro de la provincia.'
@@ -206,7 +238,7 @@ export default function ReportScreen() {
           { value: 'demonstration', label: 'Demostración' }, { value: 'real', label: 'Reportes reales' },
         ]} />
       <Body muted>{mode === 'demonstration' ? 'Las pruebas se guardan y consultan separadas de los reportes reales.'
-        : 'Reportes recibidos sin revisión humana. No confirman un incidente ni indican seguridad.'}</Body>
+        : 'Solo publicaciones aprobadas. La moderación revisa el contenido; no confirma que el incidente ocurrió.'}</Body>
       <Label>Acción de reportes</Label>
       <Segmented<'map' | 'new'> label="Acción de reportes" value={view}
         onChange={value => {
@@ -262,6 +294,15 @@ export default function ReportScreen() {
 
     <Card>
       <Label>Zona aproximada seleccionada</Label>
+      <Button label={locating ? 'Buscando ubicación…' : 'Usar mi ubicación actual'} secondary disabled={locating} onPress={useLocation}
+        hint="Solicita permiso de ubicación en primer plano y propone una zona para confirmar. Puedes elegir manualmente." />
+      <Body muted>Tu ubicación puede ser distinta del lugar del incidente. Solo se envía la zona aproximada, sin coordenadas exactas.</Body>
+      {proposed ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+        <Label>¿El incidente ocurrió aquí?</Label><Body>{proposed.zone.properties.label}</Body>
+        {proposed.accuracy !== null ? <Body muted>Precisión indicada por el teléfono: aproximadamente {Math.round(proposed.accuracy)} m. Revisa la zona.</Body> : null}
+        <Button label="Confirmar esta zona" onPress={() => { choose(proposed.zone, true); setProposed(null); }} />
+        <Button label="Elegir otro lugar" secondary onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
+      </View> : null}
       <View accessibilityLiveRegion="polite">
         <Body>{zone ? `${zone.properties.label} (hexágono H3 ${zone.id}, referencia aproximada en la provincia)` : 'Ninguna. Elige un lugar en el mapa o en el selector accesible.'}</Body>
       </View>
@@ -342,7 +383,10 @@ export default function ReportScreen() {
         disabled={Boolean(missingForSubmit) || send.status === 'sending'} onPress={submit} />
       {send.status === 'sent' ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
         <Tag text={send.mode === 'demonstration' ? 'DEMOSTRACIÓN RECIBIDA' : 'REPORTE REAL RECIBIDO'} />
-        <Body>Pendiente de revisión humana. Código: {send.id}. Zona: {zoneById.get(send.zone)?.properties.label || send.zone}.</Body>
+        <Body>{send.mode === 'demonstration' ? 'Prueba guardada por separado.'
+          : send.publication === 'approved' ? 'Contenido aprobado para publicar; el hecho sigue sin verificar.'
+            : send.publication === 'rejected' || send.publication === 'withdrawn' ? 'Recibido. Su publicación no está habilitada.'
+              : 'Recibido para moderación. Aún no aparece públicamente.'} Código: {send.id}. Zona: {zoneById.get(send.zone)?.properties.label || send.zone}.</Body>
       </View> : send.status === 'error' ? <FieldError message={send.error} /> : null}
     </Card> : <Card>
       <Label>Filtrar por categoría</Label>
@@ -353,8 +397,8 @@ export default function ReportScreen() {
         options={[{ value: 'all', label: 'Todos' }, ...Object.entries(reportLabels).map(([value, label]) => ({ value: value as ReportCategory, label }))]} />
       {state.loading && server ? <View accessibilityLiveRegion="polite"><ActivityIndicator color={colors.ink} accessibilityLabel="Cargando reportes" /></View> : null}
       <FieldError message={state.error ? `${state.error} Los datos anteriores, si aparecen, conservan su fecha.` : null} />
-      {server && !state.loading && !state.error && visibleReports.length === 0 ? <Body>No hay reportes recibidos para este modo, categoría y zona.</Body> : null}
-      {state.page ? <Body muted>{visibleReports.length} de {reports.length} reportes mostrados. Consultado: {formatTime(state.page.generated_at)}. Revisión humana no disponible.</Body> : null}
+      {server && !state.loading && !state.error && visibleReports.length === 0 ? <Body>No hay publicaciones para este modo, categoría y zona. Eso no indica ausencia de incidentes.</Body> : null}
+      {state.page ? <Body muted>{visibleReports.length} de {reports.length} reportes mostrados. Consultado: {formatTime(state.page.generated_at)}. Contenido moderado no equivale a hecho verificado.</Body> : null}
       <Button label="Actualizar reportes" secondary disabled={!server || state.loading} onPress={() => refresh(true)} />
     </Card>}
   </View>;

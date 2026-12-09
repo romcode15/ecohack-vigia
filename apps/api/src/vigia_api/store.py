@@ -10,7 +10,7 @@ from .contracts import validate_risk_cells
 from .storage_errors import SubmissionConflict, same_report
 from .timeutil import canonical, iso, load_json, utc_now
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 _MIGRATION = """
 CREATE TABLE IF NOT EXISTS risk_snapshots (
   run_id TEXT PRIMARY KEY,
@@ -95,6 +95,9 @@ class SQLiteStore:
                 "(data_mode, received_at DESC, report_id DESC)"
             )
             db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        from .governance import Governance
+
+        Governance(self).initialize_sqlite()
 
     def import_risk(self, document: dict) -> str:
         validate_risk_cells(document)

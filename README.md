@@ -1,5 +1,7 @@
 # Vigía
 
+**Gestión y moderación local.** El equipo podrá habilitar cuentas de Administrador/Moderador y probar publicaciones controladas siguiendo la [guía del hito](docs/team/MODERATION_LOCAL.md). Antes de iniciar el backend actualizado se aplicará la migración indicada; los reportes reales pendientes permanecerán privados. Gemini quedará listo para configurar posteriormente.
+
 **Datos compartidos del piloto.** El equipo podrá consultar el [dataset y la guía de aportes](data/datasets/pilot/README.md), con fuentes conservadas, resultados por celda y comprobaciones de integridad. Las ejecuciones repetidas se agruparán sin contarlas como observaciones nuevas.
 
 **Entrega de front disponible.** Se podrá abrir la demo de las cinco pantallas en el navegador del celular con los datos de ejemplo incluidos. Cada integrante seguirá la [guía de arranque y prueba en el celular](docs/team/MOBILE_DEMO.md). La instalación se preparará con los comandos siguientes desde la raíz.
