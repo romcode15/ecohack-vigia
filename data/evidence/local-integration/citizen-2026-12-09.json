@@ -95,7 +95,8 @@
         "DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y horizonte",
         "DAT-02/03 captura parcial que vence durante un fallo queda gris y conserva su fecha",
         "A11Y-01 web estrecha: teclado, encabezados, zoom y lista alternativa"
-      ]
+      ],
+      "local_execution_before_web_only_type_fix": true
     }
   },
   "public_http": {
@@ -143,6 +144,7 @@
   ],
   "scope": "Technical checks; synthetic citizen reports only in isolated databases/browser interception. No change to main database, model inputs or thresholds.",
   "source_hash_normalization": "UTF-8 bytes, CRLF normalized to LF",
-  "tested_code_commit": "77c6e76d06ca8284603eaffde88162570d0da135",
-  "ci_note": "Initial clean-checkout typecheck found Text tabIndex; corrected to web-only spread. Final CI is recorded in PR #34."
+  "tested_code_commit": "3f10bfb7c0ad7b726e7ea0c9377833db90380a1c",
+  "ci_note": "Initial clean-checkout typecheck found Text tabIndex; corrected to web-only spread. Final CI is recorded in PR #34.",
+  "ci_for_type_fix": "https://github.com/romcode15/ecohack-vigia/actions/runs/48424513177"
 }
