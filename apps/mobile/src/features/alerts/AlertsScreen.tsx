@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
-import { Body, Button, Card, Empty, Label, Screen, Tag } from '../../components/ui';
-import { formatTime, hazardLabels, levelColors, levelLabels } from '../../domain/risk.ts';
+import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { announceImportant, Body, Button, Card, Empty, FieldError, Label, Loading, Screen, Tag } from '../../components/ui';
+import { formatTime, hazardLabels, levelLabels, levelTagBackgrounds, levelTextColors } from '../../domain/risk.ts';
 import type { Hazard, Level } from '../../domain/risk.ts';
 import { loadActiveAlerts } from '../../services/risk-repository';
 import type { ActiveAlerts } from '../../services/risk-repository';
 import { useVigia } from '../../state/AppProvider';
-import { colors } from '../../theme';
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
 
 type AlertsState =
@@ -17,6 +16,7 @@ export default function AlertsScreen() {
   const server = app.dataMode === 'api' ? app.serverUrl ?? app.apiUrl : null;
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState<AlertsState>({ status: 'loading' });
+  const manualRefresh = useRef(false);
   useForegroundRefresh(() => setRevision(value => value + 1), !!server);
 
   useEffect(() => {
@@ -24,37 +24,51 @@ export default function AlertsScreen() {
     let active = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
+    const announce = manualRefresh.current;
+    manualRefresh.current = false;
     setState({ status: 'loading' });
     loadActiveAlerts(server, controller.signal)
-      .then(result => { if (active) setState({ status: 'ready', result }); })
+      .then(result => {
+        if (!active) return;
+        setState({ status: 'ready', result });
+        if (announce) announceImportant('Avisos actualizados. Emisión no habilitada.');
+      })
       .catch(error => {
         if (!active) return;
-        setState({ status: 'error', error: controller.signal.aborted
+        const msg = controller.signal.aborted
           ? 'La consulta de avisos tardó demasiado. Revisa la conexión y vuelve a intentar.'
-          : error instanceof Error ? error.message : 'No se pudieron consultar los avisos.' });
+          : error instanceof Error ? error.message : 'No se pudieron consultar los avisos.';
+        setState({ status: 'error', error: msg });
+        if (announce) announceImportant('Error al consultar avisos: ' + msg);
       })
       .finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
   }, [server, revision]);
 
+  function refresh() {
+    manualRefresh.current = true;
+    setRevision(value => value + 1);
+  }
+
   return <Screen eyebrow="COMUNICACIÓN · SEGUIMIENTO" title="Avisos con trazabilidad."
     description="Los avisos del modelo y los reportes revisados tendrán historiales separados.">
     {!server ? <Empty title="Los avisos necesitan el servidor.">
       Con ejemplos incluidos no hay un servicio de avisos. Elige Servidor Vigía en Favoritas para consultar el estado real.
-    </Empty> : state.status === 'loading' ? <Card>
-      <ActivityIndicator color={colors.ink} /><Body muted>Consultando avisos activos…</Body>
-    </Card> : state.status === 'error' ? <Card>
-      <Label>No se pudo consultar</Label><Body>{state.error}</Body>
-      <Button label="Volver a intentar" onPress={() => setRevision(value => value + 1)} />
+    </Empty> : state.status === 'loading' ? <Loading label="Consultando avisos activos…" /> : state.status === 'error' ? <Card>
+      <Label>No se pudo consultar</Label>
+      <FieldError message={state.error} />
+      <Button label="Volver a intentar" onPress={refresh} />
     </Card> : state.result.alerts.length === 0 ? <Card>
-      <Tag text="EMISIÓN DE AVISOS NO HABILITADA" />
-      <Body>{state.result.notice}</Body>
-      <Body muted>Consultado: {formatTime(state.result.generatedAt)}{'\n'}La ausencia de avisos no indica ausencia de peligro.</Body>
-      <Button label="Actualizar" secondary onPress={() => setRevision(value => value + 1)} />
+      <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
+        <Tag text="EMISIÓN DE AVISOS NO HABILITADA" />
+        <Body>{state.result.notice}</Body>
+        <Body muted>Consultado: {formatTime(state.result.generatedAt)}{'\n'}La ausencia de avisos no indica ausencia de peligro.</Body>
+      </View>
+      <Button label="Actualizar" secondary onPress={refresh} />
     </Card> : state.result.alerts.map((alert, index) => {
       const level = (alert.level in levelLabels ? alert.level : 'unknown') as Level;
       return <Card key={index}>
-        <Tag text={levelLabels[level].toUpperCase()} background={levelColors[level] + '20'} color={levelColors[level]} />
+        <Tag text={levelLabels[level].toUpperCase()} background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
         <Label>{hazardLabels[alert.hazard as Hazard] || alert.hazard} · {alert.zone}</Label>
         <Body muted>Emitido: {formatTime(alert.issued_at)}</Body>
       </Card>;

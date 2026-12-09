@@ -57,6 +57,13 @@ export const levelLabels: Record<Level, string> = {
 export const levelColors: Record<Level, string> = {
   low: '#2C805B', moderate: '#D6A229', high: '#C95445', unknown: '#8A9690',
 };
+/** Accessible foreground colors (>= 4.5:1 on paper and on matching badge backgrounds). */
+export const levelTextColors: Record<Level, string> = {
+  low: '#1F5E42', moderate: '#7A5C1E', high: '#9A3227', unknown: '#4A5E55',
+};
+export const levelTagBackgrounds: Record<Level, string> = {
+  low: '#E4F2EC', moderate: '#FBF0D6', high: '#FCEAE8', unknown: '#E8F0E4',
+};
 export const reasonLabels: Record<string, string> = {
   unresolved_drainage: 'Drenaje sin resolver',
   incomplete_upstream_basin: 'Cuenca aportante incompleta',
@@ -187,9 +194,11 @@ export function isExpired(cell: RiskCell, asOf: string): boolean {
 export function contextKey(data: RiskCollection, cellId: string): string {
   return [data.metadata.run_id, data.metadata.hazard, data.metadata.horizon_hours, cellId].join(':');
 }
+const timeFormatter = new Intl.DateTimeFormat('es-EC', {
+  timeZone: 'America/Guayaquil', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
 export function formatTime(value: string | null): string {
   if (!value || !date(value)) return 'No disponible';
-  return new Intl.DateTimeFormat('es-EC', {
-    timeZone: 'America/Guayaquil', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  }).format(new Date(value));
+  return timeFormatter.format(new Date(value));
 }

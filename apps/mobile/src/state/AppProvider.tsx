@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { ClockMode, DataMode, Hazard, Horizon, RiskCell, RiskCollection } from '../domain/risk.ts';
 import { effectiveClock } from '../domain/risk.ts';
@@ -40,8 +40,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [horizon, setHorizon] = useState<Horizon>(24);
   const [dataMode, setDataMode] = useState<DataMode>(process.env.EXPO_PUBLIC_VIGIA_DATA_MODE === 'bundled' ? 'bundled' : 'api');
   const [apiUrl, setApiUrl] = useState(defaultApiUrl);
-  const [clockMode, setClockMode] = useState<ClockMode>('reference');
-  const [now, setNow] = useState(new Date().toISOString());
+  const [clockMode, setClockModeState] = useState<ClockMode>('reference');
+  const [now, setNow] = useState(() => new Date().toISOString());
   const [revision, setRevision] = useState(0);
   const [load, setLoad] = useState<LoadState>(pending(''));
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -51,15 +51,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const sequence = useRef(0);
   const busy = useRef(false);
   const requestKey = JSON.stringify([dataMode, apiUrl, hazard, horizon]);
+  const setClockMode = useCallback((value: ClockMode) => {
+    setNow(new Date().toISOString());
+    setClockModeState(value);
+  }, []);
   useForegroundRefresh(() => {
     setNow(new Date().toISOString());
     if (!busy.current) setRevision(value => value + 1);
   }, dataMode === 'api');
 
+  // Never trigger periodic whole-tree re-renders when the effective clock is fixed to the synthetic reference time.
+  const currentLoad: LoadState = load.key !== requestKey ? pending(requestKey) : load;
+  const syntheticFixedClock = clockMode === 'reference' && currentLoad.data?.metadata.execution_mode === 'demo'
+    && currentLoad.data.metadata.sources.every(source => source.nature === 'synthetic');
   useEffect(() => {
+    if (syntheticFixedClock) return;
     const timer = setInterval(() => setNow(new Date().toISOString()), 30_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [syntheticFixedClock]);
+
   useEffect(() => {
     let active = true;
     AsyncStorage.getItem(STORAGE_KEY).then(raw => {
@@ -102,29 +112,45 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { ++sequence.current; clearTimeout(timeout); controller.abort(); };
   }, [apiUrl, dataMode, hazard, horizon, revision, requestKey]);
 
-  // Never display the previous combination under the newly selected heading.
-  const currentLoad: LoadState = load.key !== requestKey ? pending(requestKey) : load;
-  const selected = currentLoad.data?.features.find(cell => cell.id === selectedId) || null;
+  const selected = useMemo(
+    () => currentLoad.data?.features.find(cell => cell.id === selectedId) || null,
+    [currentLoad.data, selectedId],
+  );
   const asOf = currentLoad.data ? effectiveClock(currentLoad.data, clockMode, now) : now;
-  const value: AppState = {
+  const reload = useCallback(() => setRevision(value => value + 1), []);
+  const saveFavorite = useCallback((id: string, label: string) => {
+    setFavorites(current => {
+      try {
+        const result = upsertFavorite(current, { id, label: label.trim(), createdAt: new Date().toISOString() });
+        setFavoriteError(null);
+        return result;
+      } catch (error) {
+        setFavoriteError(error instanceof Error ? error.message : 'No se pudo guardar la zona.');
+        return current;
+      }
+    });
+  }, []);
+  const removeFavorite = useCallback((id: string) => {
+    setFavorites(items => items.filter(item => item.id !== id));
+    setFavoriteError(null);
+  }, []);
+  const focusFavorite = useCallback((id: string) => {
+    const cell = currentLoad.data?.features.find(item => item.properties.subscription_cell === id);
+    if (!cell) return false;
+    setSelectedId(cell.id);
+    return true;
+  }, [currentLoad.data]);
+
+  const value = useMemo<AppState>(() => ({
     hazard, setHazard, horizon, setHorizon, dataMode, setDataMode, apiUrl, setApiUrl,
     clockMode, setClockMode, now, asOf, load: currentLoad,
     riskSource: currentLoad.source, serverUrl: currentLoad.serverUrl,
-    reload: () => setRevision(value => value + 1),
-    selected, selectCell: setSelectedId, favorites, favoriteError,
-    saveFavorite: (id, label) => {
-      try {
-        const result = upsertFavorite(favorites, { id, label: label.trim(), createdAt: new Date().toISOString() });
-        setFavorites(result); setFavoriteError(null);
-      } catch (error) { setFavoriteError(error instanceof Error ? error.message : 'No se pudo guardar la zona.'); }
-    },
-    removeFavorite: id => { setFavorites(items => items.filter(item => item.id !== id)); setFavoriteError(null); },
-    focusFavorite: id => {
-      const cell = currentLoad.data?.features.find(item => item.properties.subscription_cell === id);
-      if (!cell) return false;
-      setSelectedId(cell.id); return true;
-    },
-  };
+    reload, selected, selectCell: setSelectedId, favorites, favoriteError,
+    saveFavorite, removeFavorite, focusFavorite,
+  }), [
+    hazard, horizon, dataMode, apiUrl, clockMode, setClockMode, now, asOf, currentLoad,
+    reload, selected, favorites, favoriteError, saveFavorite, removeFavorite, focusFavorite,
+  ]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

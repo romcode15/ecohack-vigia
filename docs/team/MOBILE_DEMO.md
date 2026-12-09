@@ -53,12 +53,12 @@ En un iPhone físico, Expo CLI y Expo Go deberán utilizar la misma cuenta de Ex
 
 Si Expo Go indica que el SDK es incompatible, se comprobará la versión de la aplicación instalada frente al SDK 58. Si se pierde la conexión, se revisarán la Wi-Fi, la dirección de red y el permiso de Node en la computadora.
 
-**Estado de comprobación.** La compilación web y el acceso por la red local están verificados. El usuario confirmó la parte visual y los recorridos de reportes, filtros, separación de modos, desconexión, recuperación y regreso de segundo plano en Android e iPhone. [H07 registra la aceptación reportada](../project/milestones/H07-aceptacion-funcional-local.md). Lectores de pantalla, texto ampliado y rendimiento con carga conservan su revisión pendiente.
+**Estado de comprobación.** La compilación web, el bundle Android y el acceso por la red local están verificados. El usuario confirmó la parte visual y los recorridos de reportes, filtros, separación de modos, desconexión, recuperación y regreso de segundo plano en Android e iPhone. [H07 registra la aceptación reportada](../project/milestones/H07-aceptacion-funcional-local.md). H08 añadió controles accesibles de lista de zonas, escape del mapa WebView, mejoras de contraste/tamaño táctil y virtualización del listado; la prueba física con TalkBack, VoiceOver y texto al 200 % sigue pendiente en teléfonos reales. [Registro H08](../project/milestones/H08-accesibilidad-rendimiento.md).
 
 ## Recorrido de prueba
 
 1. En **Mapa**, alternar Inundación y Deslizamiento, y ventanas de 6 y 24 horas.
-2. Tocar hexágonos de distintos colores y revisar sus fichas. Un contorno discontinuo indica estimación parcial.
+2. Tocar hexágonos de distintos colores o usar **Elegir zona en lista** / **Zona anterior** / **Siguiente zona** para revisar sus fichas sin depender del mapa táctil. Un contorno discontinuo indica estimación parcial.
 3. Guardar una zona y abrir **Favoritas**. Renombrarla y volver al mapa.
 4. En **Consultar**, usar las dos preguntas guiadas y cambiar de zona para comprobar el contexto de las respuestas.
 5. En **Reportar**, elegir **Demostración**, seleccionar una zona provincial, enviar el reporte y comprobar su categoría en mapa y listado. Verificar que no aparezca en **Reportes reales**. En **Avisos**, comprobar que se informa que la emisión no está habilitada.
