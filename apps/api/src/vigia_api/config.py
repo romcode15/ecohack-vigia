@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -13,6 +13,8 @@ class Settings:
     risk_mode: str = "operational"
     allowed_origins: tuple[str, ...] = ("http://localhost:8081", "http://127.0.0.1:8081")
     weather_max_age_minutes: int = 120  # Provisional data freshness, not an alert threshold.
+    # PostgreSQL compartido (H09). Contiene credenciales: fuera de repr, logs y mensajes de error.
+    database_url: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if self.risk_mode not in {"demo", "operational"}:
@@ -21,6 +23,11 @@ class Settings:
             raise ValueError("La antigüedad máxima de meteorología debe ser positiva.")
         if any(not origin.startswith(("http://", "https://")) for origin in self.allowed_origins):
             raise ValueError("Los orígenes CORS deben ser direcciones HTTP o HTTPS explícitas.")
+        if self.database_url is not None and not self.database_url.startswith(
+            ("postgresql://", "postgres://")
+        ):
+            # No se repite el valor: podría incluir una contraseña.
+            raise ValueError("VIGIA_DATABASE_URL debe ser una cadena de conexión PostgreSQL.")
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -39,4 +46,5 @@ class Settings:
             if origins is not None
             else cls.allowed_origins,
             weather_max_age_minutes=int(os.environ.get("VIGIA_WEATHER_MAX_AGE_MINUTES", "120")),
+            database_url=os.environ.get("VIGIA_DATABASE_URL") or None,
         )

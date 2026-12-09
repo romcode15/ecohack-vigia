@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 
 from .config import REPO_ROOT, Settings
-from .store import Store
+from .storage import open_storage
 from .timeutil import canonical, load_json
 
 
@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
 
             print(canonical(inspect_drainage()))
             return 0
-        store = Store(config.database)
+        store = open_storage(config)
         store.initialize()
         if args.command == "status":
             result = {"risk_mode": config.risk_mode, **store.counts()}

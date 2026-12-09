@@ -116,6 +116,7 @@ Variables del proceso; esta entrega no carga automáticamente un archivo `.env`:
 | --- | --- | --- |
 | `VIGIA_DB_PATH` | `data/runtime/vigia.sqlite3` | SQLite local; rutas relativas a la raíz |
 | `VIGIA_RISK_MODE` | `operational` | `operational` o `demo`; `api:demo` selecciona este último explícitamente |
+| `VIGIA_DATABASE_URL` | vacía | PostgreSQL compartido (H09). Vacía usa SQLite; con valor, la API exige el adaptador PostgreSQL y no cae a SQLite. Ver [decisión 0003](../../docs/decisions/0003-persistencia-compartida.md) |
 | `VIGIA_DEV_ORIGINS` | `http://localhost:8081,http://127.0.0.1:8081` | Orígenes CORS permitidos, separados por comas |
 | `VIGIA_WEATHER_MAX_AGE_MINUTES` | `120` | Parámetro provisional de frescura de captura |
 | `VIGIA_UV_BIN` | uv local o en PATH | Ubicación opcional del ejecutable uv |
@@ -166,6 +167,14 @@ Las capturas completas para reproducir el motor y el caso histórico están fija
 npm.cmd run api:test
 npm.cmd run api:lint
 npm.cmd test
+```
+
+Integración con PostgreSQL (H09), contra una base vacía cuyo nombre empiece por `vigia_test`:
+
+```powershell
+npm.cmd run api:setup -- --group geo --group postgres
+$env:VIGIA_TEST_DATABASE_URL = "postgresql://postgres@localhost:5432/vigia_test_local"
+npm.cmd run api:test:postgres
 ```
 
 Con los dos servidores anteriores levantados:
