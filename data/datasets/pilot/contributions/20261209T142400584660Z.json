@@ -1,0 +1,33 @@
+{
+  "capture_path": "data/evidence/basin-weather/20261209T142354615999Z",
+  "design_sha256": "83c8caae3fd50a42feb33e47c5967e025d131b234ce5425f954cf0abb08500d5",
+  "execution_mode": "historical_replay",
+  "files": {
+    "data/evidence/basin-weather/20261209T142354615999Z/batch-0.json": "0c899fcdf23e038502687802f02314d0ebf066ed12cf6e50442688574a232a18",
+    "data/evidence/basin-weather/20261209T142354615999Z/batch-24.json": "6212d8ce3a1ee0f229820b5f1191e6e8f556586da81dd35fa4aa9b79f7b5eb70",
+    "data/evidence/basin-weather/20261209T142354615999Z/batch-48.json": "7954db0c3aa1b112652c5e619741f1290745bd5447c5e5ef9e0cee5d4cf330cf",
+    "data/evidence/basin-weather/20261209T142354615999Z/batch-72.json": "a37edf9b9d648792e2865c0d7aba5bbb3001c4756cabd170c7b135a71b3fb820",
+    "data/evidence/basin-weather/20261209T142354615999Z/capture.json": "68fd06f70164eac9526694c49fbfd999d0c1736fe8b63858211190501cc51264",
+    "data/evidence/basin-weather/20261209T142354615999Z/inputs.json": "875a622bd568aa0b1fe1c6048f55b25f1c4c2452fc4423f4931055f10ec4ce23",
+    "data/evidence/hydrology/2026-12-07T01-22-56-244358Z/manifest.json": "3b68360ad10cbe011647af692d9871977b8b13f0add97d7b2497bbd49a2604b0",
+    "data/evidence/preventive/20261209T142400584660Z/design.json": "83c8caae3fd50a42feb33e47c5967e025d131b234ce5425f954cf0abb08500d5",
+    "data/evidence/preventive/20261209T142400584660Z/flood-24h.geojson": "8a0f95bb104986a3ad1b45dfa54ed0045687196bbf0652c9be6904166954159f",
+    "data/evidence/preventive/20261209T142400584660Z/flood-24h.trace.json": "bed500e77e9739304a67b75b2a8340d1468afe2f7a8efac56e73904d436254fb",
+    "data/evidence/preventive/20261209T142400584660Z/flood-6h.geojson": "be7a36b69141635501d6f94785296341ec2d075f9f396847556f85789c9b420a",
+    "data/evidence/preventive/20261209T142400584660Z/flood-6h.trace.json": "d2179a7894875137a61a2677a2e925af8dc894dea61cef0e533b15889bbe80b4",
+    "data/evidence/preventive/20261209T142400584660Z/landslide-24h.geojson": "a5a0920b945327e6009734cc00a322a0a464c54a410fac32e17f659d8edf3aa0",
+    "data/evidence/preventive/20261209T142400584660Z/landslide-24h.trace.json": "8f29f04ef70e88cb2fb9fc9806e5ec18448cbff0d30379728bd65c782c81d914",
+    "data/evidence/preventive/20261209T142400584660Z/landslide-6h.geojson": "7a35c09687371959eb51623539b02ae74f3032f140f230bc783aaaf8d337ddb6",
+    "data/evidence/preventive/20261209T142400584660Z/landslide-6h.trace.json": "e4f60cc90f3aab0a5d374d26851f050dd951d403759b43b37f70b16d83f1ed19",
+    "data/evidence/preventive/20261209T142400584660Z/manifest.json": "f2a88868a1f52586dc96449f19f8f774c5c2b5075a667761ac5a13f5a9b3bc7f"
+  },
+  "input_capture_link": "capture_sha256",
+  "inputs_sha256": "875a622bd568aa0b1fe1c6048f55b25f1c4c2452fc4423f4931055f10ec4ce23",
+  "original_code_version": null,
+  "protocol_path": null,
+  "reference_time": "2026-12-09T14:00:00.000Z",
+  "run_id": "20261209T142400584660Z",
+  "run_path": "data/evidence/preventive/20261209T142400584660Z",
+  "sample_id": "c5ad64eb43ddf4679fb832a0873148bc6ac86a3f1a1e925b1e49953909fde47d",
+  "schema_version": 1
+}

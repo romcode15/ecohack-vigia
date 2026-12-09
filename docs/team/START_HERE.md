@@ -22,6 +22,8 @@ Las carpetas `components/` y `constants/` de la raíz móvil conservan auxiliare
 
 ## Datos de demostración
 
+Para compartir capturas y resultados reales del motor entre integrantes, utilizar el [dataset público del piloto](../../data/datasets/pilot/README.md). `dataset:add` actualiza sus tablas locales y agrupa repeticiones; el PR debe incluir también los originales seleccionados. GitHub comprueba la integridad, pero no sincroniza archivos que solo existan en otra computadora.
+
 Los cuatro archivos de `fixtures/risk-cells/` representan inundación y deslizamiento con horizontes de 6 y 24 horas. Cada combinación contiene seis hexágonos para explorar niveles, cobertura parcial y vencimiento. Sus fuentes e índices están marcados como sintéticos.
 
 `npm run mobile:sync` valida los originales y genera las copias de uso interno y los recursos de Leaflet. Los archivos en `apps/mobile/src/generated/` se reemplazan en cada sincronización. Cualquier modificación de los mocks se realizará en sus archivos originales y respetará el contrato. [Contrato GeoJSON](../contracts/risk-cells-v0.1.md)

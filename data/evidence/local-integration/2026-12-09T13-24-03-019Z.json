@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-09T13:24:03.019Z",
+  "purpose": "Integración HTTP local con repositorio móvil de producción.",
+  "test_clock": "2026-12-09T01:00:00.000Z",
+  "reference_catalog": "data/pilot/reproducible-inputs.json",
+  "scope": "Saved real layers, isolated test databases; no live forecast or physical device certification.",
+  "combinations": [
+    {
+      "hazard": "flood",
+      "horizon": 6,
+      "cells": 78
+    },
+    {
+      "hazard": "flood",
+      "horizon": 24,
+      "cells": 78
+    },
+    {
+      "hazard": "landslide",
+      "horizon": 6,
+      "cells": 78
+    },
+    {
+      "hazard": "landslide",
+      "horizon": 24,
+      "cells": 78
+    }
+  ],
+  "assertions": {
+    "layers_parsed": 4,
+    "fallback_labeled_demo": true,
+    "report_modes_isolated": true,
+    "report_receipts_and_map_metadata": true,
+    "demo_rejects_real": true,
+    "private_description_not_republished": true,
+    "alert_emission_explicitly_disabled": true
+  }
+}
