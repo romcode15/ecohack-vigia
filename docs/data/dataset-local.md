@@ -8,7 +8,7 @@ Desde el 9 de diciembre también existe una [selección pública compartida en G
 | --- | --- | --- |
 | `risk-cells.csv` | Ejecución / celda H3 r8 / amenaza / horizonte | Índice 0–100 (no probabilidad), nivel, calidad, referencia UTC, horizonte en horas, modo, versión de código, hash del diseño y fuentes |
 | `model-rainfall.csv` | Ejecución / cuadrícula efectiva del modelo / ventana | Lluvia acumulada en mm, calidad de la ventana, referencia y hash de entradas. La misma cuadrícula no se repite como medición independiente por cada hexágono |
-| `citizen-declarations.csv` | Reporte recibido, sin verificar | ID, categoría, zona H3 r7, fechas declarada y de recepción UTC, modo y revisión. Sin descripción privada, clave de envío, identidad ni coordenadas exactas |
+| `citizen-declarations.csv` | Reporte recibido, sin verificar | ID, categoría, zona H3 r7, fechas declarada y de recepción UTC, modo, revisión y `publication_status`. Aprobar contenido no etiqueta un incidente como verdadero. Sin descripción privada, clave de envío, identidad ni coordenadas exactas |
 
 `manifest.json` registra versión, selección, hashes, conteos y fuentes. `sources/` copia los originales meteorológicos y archivos de ejecución por hash: incluye diseño, insumos, capas, trazas y manifiesto del terreno. Los raster del terreno permanecen en `data/terrain/` con el procedimiento de obtención y hashes de H03; el export no los duplica. Para recalcular píxeles desde cero sigue siendo necesario preparar esos derivados según H03/H04B. Verificar los hashes del export no acredita por sí solo esa reconstrucción ni precisión predictiva.
 

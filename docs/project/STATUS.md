@@ -1,5 +1,7 @@
 # Estado del proyecto · integración local v1
 
+**Usuarios y moderación:** implementados Administrador/Moderador, panel `/admin`, publicación privada hasta aprobación y auditoría con prioridad humana. Gemini de texto está listo para configurar después por elección del líder; no hay prueba real de su API ni fotos. El cliente propone ubicación con permiso y confirmación, enviando solo la zona aproximada. [Guía y aceptación](../team/MODERATION_LOCAL.md) · [Decisión 0006](../decisions/0006-usuarios-moderacion.md).
+
 **Datos compartidos:** el [dataset público del piloto](../../data/datasets/pilot/README.md) permite aportar ejecuciones completas mediante `dataset:add`, regenerar tablas y comprobar fuentes en Git. Publicación inicial: 9 ejecuciones, 5 muestras distintas, 4 repeticiones agrupadas, 1560 filas de resultados y 80 de lluvia de modelo. No incluye incidentes verificados ni declaraciones privadas; el export PostgreSQL continúa separado.
 
 ## Consolidación actual H08/H09/H10
@@ -18,7 +20,7 @@ Actualizado el 9 de diciembre de 2026. La app integra FastAPI, el motor explorat
 | --- | --- | --- |
 | Prevención | Cuatro capas del Damas, 78 hexágonos, fuentes, fechas y cobertura | Reconstrucción exploratoria con parámetros provisionales; no avisos operativos |
 | Actualización | Worker horario en el backend; consulta móvil cada minuto en primer plano y al regresar | Requiere los servicios locales activos y conexión; conserva la vigencia original ante errores |
-| Gestión | Mapa provincial con categorías, listado paginado, selección de zona y envío confirmado | Ubicación aproximada; recepción no equivale a revisión ni atención |
+| Gestión | Envío anónimo, mapa de publicaciones reales aprobadas, moderación con roles y propuesta de ubicación | Aprobar contenido no verifica hechos, vigencia ni atención. GPS físico pendiente |
 | Datos de prueba | Modo obligatorio por reporte, filtros separados y base demo distinta por defecto | Filas antiguas sin marca quedan sin clasificar y fuera de ambos listados |
 | Avisos | La API y la pantalla informan que la emisión no está habilitada | Sin reglas de emisión implementadas ni push |
 | Consulta y favoritas | Explicaciones con plantillas y favoritas locales | Sin API de IA; no evalúa rutas ni garantiza seguridad |
@@ -29,7 +31,7 @@ En H06, la suite geográfica obtuvo 77 pruebas aprobadas. Las comprobaciones de 
 
 La herramienta de revisión visual automática no pudo iniciarse. Posteriormente, el usuario confirmó la visualización y los recorridos de reportes, filtros, separación de modos, desconexión, recuperación y regreso de segundo plano en Android e iPhone. La aceptación física es reportada, sin observación directa del asistente ni modelos o versiones registrados. La comprobación técnica de cierre obtuvo 12 pruebas del cliente y 21 del backend aprobadas. Accesibilidad y rendimiento siguen pendientes.
 
-Supabase, despliegue, APIs de IA, simulador, fotos, revisión humana y notificaciones tienen fases posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
+Supabase, despliegue, simulador, fotos y notificaciones tienen fases posteriores. La revisión humana de contenido está implementada; Gemini requiere configuración y evaluación real posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
 
 **H08:** las mejoras iniciales de contraste, objetivos táctiles, encabezados, alternativas al mapa y virtualización se conservan. La consolidación parte de `dev` con H09 y añade regresiones de cobertura y recarga, manteniendo formulario y reintentos. La rama anterior no se fusiona íntegra porque introducía imports inexistentes y un backend duplicado. El benchmark sigue siendo Node; TalkBack, VoiceOver, texto ampliado y rendimiento físicos requieren confirmación. [Registro H08](milestones/H08-accesibilidad-rendimiento.md).
 

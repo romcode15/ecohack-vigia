@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-12-09T21:09:15.764Z",
+  "scope": "API HTTP y repositorio móvil reales; base SQLite temporal, sin teléfonos físicos ni Gemini real.",
+  "assertions": {
+    "anonymous_submission": true,
+    "pending_private": true,
+    "authenticated_review": true,
+    "public_projection": true,
+    "idempotent_retry": true,
+    "persists_after_restart": true,
+    "withdrawal_hides": true,
+    "logout_revokes": true
+  },
+  "test_data": "synthetic_in_isolated_database",
+  "automated_backend_tests": {
+    "passed": 142,
+    "failed": 0,
+    "skipped": 0,
+    "engines": [
+      "sqlite",
+      "postgresql"
+    ]
+  },
+  "gemini_live": "not_run_deferred_by_user",
+  "physical_acceptance": "pending_team_confirmation"
+}

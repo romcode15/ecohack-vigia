@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { TextInput, View } from 'react-native';
+import { Linking, TextInput, View } from 'react-native';
 import {
   announceImportant, Body, Button, Card, Divider, Empty, FieldError, Label, Screen, Segmented, Tag, s,
 } from '../../components/ui';
@@ -107,6 +107,11 @@ export default function FavoritesScreen() {
     <FieldError message={app.favoriteError} />
     <Body muted>Guardar favoritas aún no crea suscripciones a avisos. No se solicita ubicación ni seguimiento en segundo plano.</Body>
     <Divider label="Configuración de conexión" />
+    {app.dataMode === 'api' ? <Button label="Abrir gestión de reportes" secondary
+      hint="Abre el panel privado en el navegador. Requiere una cuenta de Administrador o Moderador."
+      onPress={() => { Linking.openURL(normalizeApiUrl(app.apiUrl) + '/admin').catch(() => {
+        setUrlError('No se pudo abrir el panel. Revisa la conexión con el servidor.');
+      }); }} /> : null}
     <Card>
       <Label>Origen de los datos</Label>
       <Segmented<DataMode> label="Origen de los datos" value={app.dataMode}

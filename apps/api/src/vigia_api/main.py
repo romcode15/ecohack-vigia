@@ -16,8 +16,10 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
+from .governance import ControlError, Governance
 from .objects import ObjectIntegrityError
 from .report_territory import reporting_cells, reporting_territory
+from .staff_routes import router as staff_router
 from .storage import Storage, open_storage
 from .storage_errors import StorageUnavailable, SubmissionConflict
 from .terrain_routes import router as terrain_router
@@ -38,7 +40,7 @@ def seed_demo(store: Storage) -> list[str]:
 
 
 class CitizenReport(BaseModel):
-    """Reporte mínimo de la v1: sin fotos, sin datos personales y sin revisión automática."""
+    """Reporte anónimo de texto; publicación moderada separada de verificación, sin fotos."""
 
     model_config = ConfigDict(extra="forbid")
     hazard: Literal["flood", "landslide", "road"]
@@ -103,6 +105,11 @@ def create_app(
     )
     app.state.store = store
     app.state.settings = config
+    app.state.clock = clock
+
+    @app.exception_handler(ControlError)
+    async def control_error(request: Request, error: ControlError):
+        return JSONResponse(status_code=error.status, content={"detail": {"code": error.code}})
 
     @app.exception_handler(StorageUnavailable)
     @app.exception_handler(ObjectIntegrityError)
@@ -122,6 +129,7 @@ def create_app(
         return JSONResponse(status_code=409, content={"detail": {"code": "submission_conflict"}})
 
     app.include_router(terrain_router)
+    app.include_router(staff_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.allowed_origins),
@@ -132,6 +140,16 @@ def create_app(
 
     @app.middleware("http")
     async def response_headers(request: Request, call_next):
+        if request.method == "POST":
+            # Rechazar también cuerpos chunked; no registrar su contenido.
+            raw = bytearray()
+            async for chunk in request.stream():
+                raw.extend(chunk)
+                if len(raw) > 8192:
+                    return JSONResponse(
+                        status_code=413, content={"detail": {"code": "body_too_large"}}
+                    )
+            request._body = bytes(raw)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -161,6 +179,8 @@ def create_app(
                 "exploratory_risk_replay": True,
                 "notifications": False,
                 "citizen_reports": True,
+                "staff_moderation": True,
+                "report_photos": False,
                 "active_alerts": False,
                 "report_map": True,
                 "scheduled_updates": False,
@@ -170,7 +190,7 @@ def create_app(
         }
 
     @app.post("/api/v1/reports", status_code=201)
-    def create_report(report: CitizenReport):
+    def create_report(report: CitizenReport, request: Request):
         now = clock()
         if config.risk_mode == "demo" and report.data_mode != "demonstration":
             raise HTTPException(
@@ -185,6 +205,11 @@ def create_app(
                 422,
                 detail={"code": "report_in_future", "message": "La fecha del reporte es futura."},
             )
+        governance = Governance(store)
+        if report.data_mode == "real":
+            governance.limit(
+                "report:" + (request.client.host if request.client else "unknown"), iso(now), 30
+            )
         stored = store.add_report(
             {
                 "hazard": report.hazard,
@@ -196,10 +221,14 @@ def create_app(
             },
             received_at=iso(now),
         )
+        governance.ensure(stored["report_id"])
         return {
             "report_id": stored["report_id"],
             "status": "received",
             "data_mode": stored["data_mode"],
+            "publication_status": governance.publication_state(stored["report_id"])
+            if stored["data_mode"] == "real"
+            else "demonstration",
         }
 
     @app.get("/api/v1/report-zones")
@@ -216,7 +245,7 @@ def create_app(
         if config.risk_mode == "demo" and data_mode != "demonstration":
             raise HTTPException(422, detail={"code": "demo_reports_only"})
         try:
-            rows, next_cursor = store.reports(data_mode, limit=limit, cursor=cursor, hazard=hazard)
+            rows, next_cursor = Governance(store).public_reports(data_mode, limit, cursor, hazard)
         except ValueError as error:
             raise HTTPException(400, detail={"code": "invalid_report_cursor"}) from error
         return {
@@ -224,7 +253,7 @@ def create_app(
             "next_cursor": next_cursor,
             "data_mode": data_mode,
             "generated_at": iso(clock()),
-            "review_available": False,
+            "review_available": True,
         }
 
     @app.get("/api/v1/alerts/active")

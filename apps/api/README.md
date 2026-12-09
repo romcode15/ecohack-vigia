@@ -1,5 +1,7 @@
 # Vigía · Backend FastAPI
 
+**Usuarios y moderación:** los reportes reales nuevos quedan privados hasta aprobar su contenido. El panel `/admin` requiere Administrador o Moderador; el primer administrador se crea por CLI. Gemini está preparado para configuración posterior, sin clave ni llamadas reales de prueba. [Arranque, migración y aceptación](../../docs/team/MODERATION_LOCAL.md). La descripción sigue privada y una aprobación no verifica el hecho.
+
 API de lectura, persistencia SQLite/PostgreSQL local, validación GeoJSON, captura meteorológica y cálculo territorial exploratorio para el Damas. La API responde 503 cuando falta una estimación utilizable.
 
 **H09 local:** incluye PostgreSQL, importación controlada de SQLite v3/v4, reintentos de reportes sin duplicados, fuentes/resultados en objetos y exportación versionada del dataset. Empezar por [la guía H09_LOCAL](../../docs/team/H09_LOCAL.md). La nube queda aplazada por la [decisión 0004](../../docs/decisions/0004-h09-cierre-local.md).

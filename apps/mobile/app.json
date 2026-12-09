@@ -8,7 +8,10 @@
     "scheme": "vigiademo",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Vigía usa tu ubicación solo al solicitarla para proponer una zona aproximada del reporte. Puedes elegir el lugar manualmente."
+      }
     },
     "android": {
       "package": "com.vigia.demo",

@@ -142,7 +142,7 @@ html,body,#map{height:100%;width:100%;margin:0}
           bubblingMouseEvents:false,fillColor:colors[r.hazard]||'#246BA0'
         }).addTo(marks);
         var text=document.createElement('span');
-        text.textContent=(labels[r.hazard]||r.hazard)+' · sin revisar · '+(r.data_mode==='demonstration'?'Demostración · ':'')+r.reported_at;
+        text.textContent=(labels[r.hazard]||r.hazard)+' · hecho sin verificar · '+(r.data_mode==='demonstration'?'Demostración · ':'Contenido aprobado · ')+r.reported_at;
         marker.bindTooltip(text);
         marker.on('click',function(){send({type:'vigia:report-zone',cellId:r.cell_id});});
       });

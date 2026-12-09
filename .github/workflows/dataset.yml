@@ -19,4 +19,36 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run test:dataset
+      - run: npm run test:moderation-mobile
+      - run: node --check apps/api/src/vigia_api/admin_ui/app.js
       - run: npm run dataset:check -- --tracked
+  moderation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-test-only
+          POSTGRES_DB: vigia_test_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vigia_test_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      VIGIA_TEST_DATABASE_URL: postgresql://postgres:ci-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/vigia_test_ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install uv==0.13.13
+      - run: uv run --project apps/api --locked --group postgres ruff check apps/api/src apps/api/tests
+      - run: >-
+          uv run --project apps/api --locked --group postgres pytest
+          apps/api/tests/test_governance.py apps/api/tests/test_reports_alerts.py
+          apps/api/tests/test_storage.py apps/api/tests/test_storage_parity.py
+          -c apps/api/pyproject.toml

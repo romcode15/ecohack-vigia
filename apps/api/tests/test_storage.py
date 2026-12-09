@@ -88,8 +88,10 @@ def test_migraciones_numeradas_y_transaccionales():
 def test_migraciones_sin_secretos_ni_tablas_publicas():
     for name, sql in migration_sql():
         lowered = sql.lower()
+        # Un nombre de columna para un hash no es una contraseña incrustada.
+        without_identifiers = re.sub(r"\bpassword_hash\b", "", lowered)
         for forbidden in ("password", "service_role_key", "supabase.co", "pooler.supabase.com"):
-            assert forbidden not in lowered, f"{name} contiene {forbidden}"
+            assert forbidden not in without_identifiers, f"{name} contiene {forbidden}"
         assert "public." not in lowered, f"{name} crea objetos en el esquema expuesto public"
         assert "force row level security" not in lowered, (
             f"{name}: FORCE bloquearía también al backend propietario"

@@ -8,7 +8,7 @@ import httpx
 
 from .config import REPO_ROOT, Settings
 from .storage import open_storage
-from .timeutil import canonical, load_json
+from .timeutil import canonical, iso, load_json, utc_now
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,6 +19,8 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--port", type=int, default=8000)
     sub.add_parser("status")
     sub.add_parser("seed-demo")
+    bootstrap = sub.add_parser("create-admin")
+    bootstrap.add_argument("--username", required=True)
     risk_import = sub.add_parser("import-risk")
     risk_import.add_argument("path", type=Path)
     evidence = sub.add_parser("import-weather-evidence")
@@ -145,6 +147,16 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         store = open_storage(config)
         store.initialize()
+        if args.command == "create-admin":
+            import getpass
+
+            from .governance import Governance
+
+            first = getpass.getpass("Contraseña del administrador (12–128 caracteres): ")
+            if first != getpass.getpass("Repetir contraseña: "):
+                raise ValueError("Las contraseñas no coinciden.")
+            print(canonical(Governance(store).create_user(args.username, first, iso(utc_now()))))
+            return 0
         if args.command in {"publish-replay", "export-dataset"}:
             if config.database_url is None:
                 raise ValueError("Este comando requiere PostgreSQL como destino.")
