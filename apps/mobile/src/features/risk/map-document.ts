@@ -104,6 +104,17 @@ html,body,#map{height:100%;width:100%;margin:0}
       if(layer&&layer.feature)layer.setStyle(style(layer.feature,levels));
     });
   }
+  function refreshFeatures(collection,levels){
+    collection.features.forEach(function(feature){
+      var layer=layersById[feature.id];
+      if(!layer)return;
+      layer.feature=feature;
+      var label=document.createElement('span');label.textContent=feature.properties.label;
+      var tip=layer.getTooltip&&layer.getTooltip();
+      if(tip&&tip.setContent)tip.setContent(label);
+      layer.setStyle(style(feature,levels));
+    });
+  }
   window.vigiaRender=function(payload){
     if(!payload||(payload.type!=='vigia:render'&&payload.type!=='vigia:update'))return;
     selected=payload.selectedId;
@@ -111,7 +122,7 @@ html,body,#map{height:100%;width:100%;margin:0}
     if(payload.type==='vigia:render'&&payload.collection){
       var next=payload.collection.features.map(function(f){return f.id;}).join(',');
       if(next===signature&&cells){
-        applyStyles(payload.levels);
+        refreshFeatures(payload.collection,payload.levels);
       }else{
         if(cells)map.removeLayer(cells);
         layersById={};

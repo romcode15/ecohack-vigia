@@ -4,6 +4,9 @@ data/** -text
 contracts/** -text
 fixtures/** -text
 
+# El plan previo H10 tiene una huella registrada en la aceptación local.
+docs/validation/h10-local-plan.md text eol=lf
+
 # Artefactos generados con Python en Windows: sus manifiestos registran los hashes con CRLF.
 data/evidence/hydrology/** text eol=crlf
 data/evidence/basin-weather/*/capture.json text eol=crlf
