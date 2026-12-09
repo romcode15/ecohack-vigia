@@ -1,0 +1,42 @@
+{
+  "milestone": "H07",
+  "recorded_on": "2026-12-08",
+  "timezone": "America/Guayaquil",
+  "application_revision": "79ead45",
+  "status": "accepted_for_local_v1",
+  "scope": ["functional_reports", "connection_and_updates"],
+  "physical_acceptance": {
+    "method": "explicit_user_report",
+    "directly_observed_by_assistant": false,
+    "platforms": ["Android", "iOS"],
+    "device_models": null,
+    "os_versions": null,
+    "expo_go_version": null,
+    "user_confirmation": "Probé los cuatro recorridos en ambos y funcionan",
+    "confirmed_scenarios": [
+      "Send a demonstration report, find it on map and list, filter by category, and verify it does not appear among real reports.",
+      "Disconnect the phone and refresh; show an error without a false submission confirmation.",
+      "Reconnect and refresh; recover the consultation.",
+      "Return from background; update the consultation without mixing hazard or horizon."
+    ]
+  },
+  "automated_checks": [
+    {
+      "command": "node --experimental-strip-types --test tests/reports-domain.test.mjs tests/foreground-refresh.test.mjs tests/mobile-network.test.mjs",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm.cmd run api:test -- -k \"report or failure_expiry or overlapping_workers\"",
+      "exit_code": 0,
+      "passed": 21,
+      "failed": 0,
+      "deselected": 56,
+      "scope": "Targeted backend acceptance checks, not a new full-suite run."
+    }
+  ],
+  "expiry_evidence": "Controlled-clock assertions verify that an expired real layer becomes unknown and a retry preserves its original valid_until.",
+  "limitations": "Basic local acceptance only. Accessibility, performance under load, forecast accuracy, official alerting, external deployment and production readiness are separate milestones."
+}

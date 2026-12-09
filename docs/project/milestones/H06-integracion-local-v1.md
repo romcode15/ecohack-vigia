@@ -55,9 +55,9 @@ Las pruebas también verifican migración de filas antiguas sin reclasificarlas,
 
 Las exportaciones web y Android finalizaron correctamente. Android produjo un bundle Hermes de la app; esta comprobación no genera ni instala un APK. Se verificaron también los hashes de las fuentes sobre una copia de los archivos preparados para Git, sin depender de capturas locales ignoradas.
 
-## Revisión UX/UI y recorrido manual pendiente
+## Revisión UX/UI y recorrido manual
 
-La herramienta de navegador y la de escritorio fallaron al inicializarse. No se declara una revisión visual aprobada. Plataforma comprobada automáticamente, exportación web y contratos; dispositivo físico comprobado, ninguno en este hito.
+Al cerrar H06, las herramientas de navegador y escritorio fallaron al inicializarse y la revisión física quedó pendiente. Posteriormente, el usuario confirmó la parte visual y los recorridos funcionales y de conexión en Android e iPhone. [H07 cierra esa aceptación básica](H07-aceptacion-funcional-local.md) con evidencia reportada por el usuario y comprobaciones automáticas. Accesibilidad y rendimiento conservan las tareas de la tabla siguiente.
 
 | Criterio del checklist móvil | Estado y evidencia |
 | --- | --- |
@@ -70,16 +70,16 @@ La herramienta de navegador y la de escritorio fallaron al inicializarse. No se 
 | Accesibilidad | Etiquetas, texto además de color y selección por coordenadas implementados; contraste, lectores y texto ampliado pendientes |
 | Errores comprensibles | Estados de red, zona, rechazo y confirmación implementados; lectura con personas pendiente |
 | Pasos innecesarios | No se exige GPS, cuenta ni tutorial; usabilidad pendiente |
-| Diferentes dispositivos | Exportación web comprobada; Android/iOS físicos pendientes |
+| Diferentes dispositivos | Recorridos básicos Android/iPhone confirmados por el usuario en H07; variedad de modelos, accesibilidad y rendimiento pendientes |
 | Retroalimentación | Confirmaciones solo tras respuesta válida del servidor; pruebas de transporte e integración HTTP |
 | Rendimiento | Paginación y consulta por minuto implementadas; medición en teléfonos pendiente |
 
-La persona que continúe deberá registrar modelo de teléfono, sistema, Expo Go o compilación y versión del commit. Preparará los servicios según `apps/api/README.md`, con IP local y CORS del puerto de Expo. Recorrerá las cuatro combinaciones preventivas, hará un reporte de **demostración** en La Concordia y otro en Alluriquín y comprobará que aparecen en el listado y mapa correctos. No usará la bandera real para prácticas fuera de las bases temporales del verificador.
+Para repetir la aceptación tras cambios, la persona que continúe deberá registrar modelo de teléfono, sistema, Expo Go o compilación y versión del commit. Preparará los servicios según `apps/api/README.md`, con IP local y CORS del puerto de Expo. Recorrerá las cuatro combinaciones preventivas, hará un reporte de **demostración** en La Concordia y otro en Alluriquín y comprobará que aparecen en el listado y mapa correctos. No usará la bandera real para prácticas fuera de las bases temporales del verificador.
 
 También comprobará pérdida de red, reintento, datos vencidos, regreso de segundo plano, cambio de modo durante consultas, selección fuera de la provincia, listado vacío, paginación, texto ampliado y lectura de los estados. Verificará que Avisos no sugiera que está emitiendo notificaciones. Guardará hallazgos y capturas con la plantilla de traspaso del equipo.
 
 ## Próximas fases
 
-1. Aceptación en Android/iOS físicos y correcciones de interacción, accesibilidad y rendimiento.
+1. Continuar accesibilidad y rendimiento en Android/iOS. La aceptación funcional y de conexión básica quedó cerrada en H07.
 2. Revisión humana de reportes, vigencia y reglas de avisos con sus plantillas y pruebas independientes.
 3. Elegir persistencia y despliegue externos; evaluar después una API de IA para explicación y coherencia, sin trasladarle el cálculo del índice.

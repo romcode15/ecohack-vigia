@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { mobileRepository } from '../scripts/load-mobile-repository.mjs';
 import { buildFixture } from '../scripts/generate-fixtures.mjs';
+import { viewLevel } from '../apps/mobile/src/domain/risk.ts';
 
 // Exercise the production repository with a controlled fixture module and mocked transport.
 // Transpilation resolves the Expo-only generated import without changing the app's bundler.
@@ -85,4 +86,46 @@ test('Un listado de otro modo se rechaza sin mezclarlo ni buscar otro servidor',
     data_mode: 'demonstration', next_cursor: null, generated_at: '2026-12-08T18:00:00Z', review_available: false }));
   await assert.rejects(loadReports(options.apiUrl, 'real', territory, new AbortController().signal));
   assert.equal(calls.mock.callCount(), 1);
+});
+
+test('Sin red falla la consulta; al reconectar recupera el motor sin renovar la vigencia de la captura', async t => {
+  const catalog = JSON.parse(await readFile(new URL('../data/pilot/reproducible-inputs.json', import.meta.url), 'utf8'));
+  const data = JSON.parse(await readFile(new URL('../data/evidence/preventive/' + catalog.basin_run + '/flood-24h.geojson', import.meta.url), 'utf8'));
+  let online = false;
+  const calls = t.mock.method(globalThis, 'fetch', async url => {
+    if (!online) throw new TypeError('Network request failed');
+    return Response.json(url.includes('latest-replay')
+      ? { risk_cells_path: '/api/v1/replays/' + catalog.basin_run + '/risk-cells' } : data);
+  });
+  await assert.rejects(loadRiskCollection({ ...options, signal: new AbortController().signal }), /tampoco respondió/);
+  assert.equal(calls.mock.callCount(), 2);
+  online = true;
+  const result = await loadRiskCollection({ ...options, signal: new AbortController().signal });
+  assert.equal(result.source, 'replay');
+  assert.deepEqual(result.data, data);
+  const cell = result.data.features.find(row => row.properties.level !== 'unknown');
+  assert.ok(cell);
+  const expiry = cell.properties.valid_until;
+  assert.notEqual(viewLevel(cell, new Date(Date.parse(expiry) - 1).toISOString()), 'unknown');
+  assert.equal(viewLevel(cell, expiry), 'unknown');
+  assert.equal(cell.properties.valid_until, expiry);
+  assert.equal(calls.mock.callCount(), 4);
+});
+
+test('Un envío sin conexión no confirma recepción ni se redirige; un reintento explícito sí recibe confirmación', async t => {
+  const body = { hazard: 'flood', description: 'Prueba de desconexión', cell_id: territory.features[0].id,
+    data_mode: 'demonstration', reported_at: '2026-12-08T18:00:00Z' };
+  let online = false;
+  const calls = t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(url, options.apiUrl + '/api/v1/reports');
+    if (!online) throw new TypeError('Network request failed');
+    return Response.json({ report_id: 'rep_' + 'b'.repeat(32), status: 'received', data_mode: body.data_mode }, { status: 201 });
+  });
+  await assert.rejects(sendReport(options.apiUrl, body, new AbortController().signal), /No se pudo conectar/);
+  assert.equal(calls.mock.callCount(), 1);
+  online = true;
+  const receipt = await sendReport(options.apiUrl, body, new AbortController().signal);
+  assert.equal(receipt.status, 'received');
+  assert.equal(receipt.data_mode, 'demonstration');
+  assert.equal(calls.mock.callCount(), 2);
 });

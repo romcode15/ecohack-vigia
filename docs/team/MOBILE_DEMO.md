@@ -45,7 +45,7 @@ npm --prefix apps/mobile run start -- --go --lan --port 8082
 ```
 
 3. Mantener la terminal abierta y conectar el celular a la misma Wi-Fi. En Android, abrir Expo Go y escanear el QR de la terminal. En iPhone se utilizará la cámara para abrir el enlace en Expo Go.
-4. En Favoritas, mantener **Ejemplos incluidos** para explorar las pantallas con los mocks.
+4. En Favoritas, usar **Ejemplos incluidos** para explorar sin backend, o **Servidor Vigía** para probar el motor y enviar y consultar reportes. Para la integración completa, mantener abiertos el servidor principal, el worker horario y el respaldo demo según [la guía del backend](../../apps/api/README.md#versión-1-conectada-a-la-app). Las prácticas de reportes se hacen en modo **Demostración**.
 
 La opción `--go` seleccionará Expo Go incluso con `expo-dev-client` instalado. El puerto 8082 permitirá conservar la demo web en 8081 si ambas se están probando. Al editar las pantallas se utilizará el servidor de desarrollo para recibir las actualizaciones. [Opciones de Expo CLI](https://docs.expo.dev/more/expo-cli/#launch-target)
 
@@ -53,7 +53,7 @@ En un iPhone físico, Expo CLI y Expo Go deberán utilizar la misma cuenta de Ex
 
 Si Expo Go indica que el SDK es incompatible, se comprobará la versión de la aplicación instalada frente al SDK 58. Si se pierde la conexión, se revisarán la Wi-Fi, la dirección de red y el permiso de Node en la computadora.
 
-**Estado de comprobación.** La compilación web y el acceso por la red local están verificados. La apertura, el mapa nativo y los gestos en Expo Go desde un teléfono físico quedan pendientes de comprobar.
+**Estado de comprobación.** La compilación web y el acceso por la red local están verificados. El usuario confirmó la parte visual y los recorridos de reportes, filtros, separación de modos, desconexión, recuperación y regreso de segundo plano en Android e iPhone. [H07 registra la aceptación reportada](../project/milestones/H07-aceptacion-funcional-local.md). Lectores de pantalla, texto ampliado y rendimiento con carga conservan su revisión pendiente.
 
 ## Recorrido de prueba
 
@@ -61,13 +61,13 @@ Si Expo Go indica que el SDK es incompatible, se comprobará la versión de la a
 2. Tocar hexágonos de distintos colores y revisar sus fichas. Un contorno discontinuo indica estimación parcial.
 3. Guardar una zona y abrir **Favoritas**. Renombrarla y volver al mapa.
 4. En **Consultar**, usar las dos preguntas guiadas y cambiar de zona para comprobar el contexto de las respuestas.
-5. Abrir **Reportar** para probar los campos y **Avisos** para revisar la pantalla preparada.
+5. En **Reportar**, elegir **Demostración**, seleccionar una zona provincial, enviar el reporte y comprobar su categoría en mapa y listado. Verificar que no aparezca en **Reportes reales**. En **Avisos**, comprobar que se informa que la emisión no está habilitada.
 
-El mapa contiene seis hexágonos sintéticos por combinación. El reloj del ejemplo permite explorar los colores de esa instantánea. En Favoritas se puede elegir la hora actual y observar el vencimiento. La selección inicial usa los ejemplos incluidos.
+Los ejemplos incluidos y el respaldo demo contienen seis hexágonos sintéticos por combinación. El motor del Damas publica 78 zonas. El encabezado identifica la procedencia y el modo. El reloj del ejemplo permite explorar su instantánea sintética; las capas reales conservan su fecha y vigencia. Por defecto la app consulta **Servidor Vigía**, salvo que se arranque con el modo de ejemplos indicado por `npm run demo`.
 
 El formulario conservará el texto mientras esté montada la pantalla y el historial de consulta se mantendrá durante la sesión de la app. En la versión web, las favoritas se guardarán en el navegador, asociadas a la dirección utilizada. Cambiar de computadora, dirección o navegador podrá mostrar otro almacenamiento. Expo Go utilizará el almacenamiento local de la aplicación.
 
-Los botones de envío de reportes están identificados como pendientes. Las notificaciones, la carga de fotos y el simulador de lluvia corresponden a entregas posteriores. Esta demostración servirá para revisar el front y sus estados.
+La recepción y consulta de reportes están conectadas a FastAPI. Reportar usa el servidor configurado en Favoritas, independientemente del respaldo preventivo. Sin backend no se confirman envíos. Las notificaciones, las fotos, la revisión humana y el simulador conservan entregas posteriores.
 
 ## Cuando se modifiquen las pantallas
 

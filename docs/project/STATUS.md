@@ -1,6 +1,6 @@
 # Estado del proyecto · integración local v1
 
-Actualizado el 8 de diciembre de 2026. La app integra FastAPI, el motor exploratorio del Damas y la recepción y consulta de reportes provinciales. Este es un hito de integración local; la aceptación visual en teléfonos sigue pendiente. [Traspaso y comprobaciones de H06](milestones/H06-integracion-local-v1.md).
+Actualizado el 8 de diciembre de 2026. La app integra FastAPI, el motor exploratorio del Damas y la recepción y consulta de reportes provinciales. **Los puntos 1 y 2, pruebas funcionales y conexión/actualización, están cerrados para la v1 local.** El usuario confirmó los recorridos en Android e iPhone. [Aceptación H07 y alcance de la evidencia](milestones/H07-aceptacion-funcional-local.md) · [Implementación H06](milestones/H06-integracion-local-v1.md).
 
 | Área | Disponible | Límite actual |
 | --- | --- | --- |
@@ -13,9 +13,9 @@ Actualizado el 8 de diciembre de 2026. La app integra FastAPI, el motor explorat
 
 Se mantienen 12 respuestas nuevas de Open-Meteo para reproducir el motor y el caso histórico. Los 16 originales anteriores siguen ausentes y su auditoría permanece documentada. [H05B](milestones/H05B-recaptura-reproducible.md) · [Política de datos](../data/repository-data.md).
 
-La suite geográfica obtuvo 77 pruebas aprobadas. Las comprobaciones de dominio y ciclo de primer plano obtuvieron 52 aprobadas y las de transporte 6, también ejecutadas con Node 22.21.0. TypeScript, Ruff, integridad de evidencia y exportaciones web y Android se comprobaron. La exportación Android genera el bundle; no es un APK instalado. El recorrido HTTP utilizó el repositorio real del front contra FastAPI con bases temporales y reloj de prueba; no certifica operación meteorológica en vivo.
+En H06, la suite geográfica obtuvo 77 pruebas aprobadas. Las comprobaciones de dominio y ciclo de primer plano obtuvieron 52 aprobadas y las de transporte 6, también ejecutadas con Node 22.21.0. TypeScript, Ruff, integridad de evidencia y exportaciones web y Android se comprobaron. La exportación Android genera el bundle; no es un APK instalado. El recorrido HTTP utilizó el repositorio real del front contra FastAPI con bases temporales y reloj de prueba; no certifica operación meteorológica en vivo. H07 añadió dos regresiones de desconexión y recuperación y ejecutó la selección técnica de aceptación descrita a continuación.
 
-La revisión visual automática no pudo iniciarse por un fallo del entorno de navegador/escritorio. No se declara aprobada la interacción en Android o iPhone, Expo Go, lectores de pantalla ni rendimiento en un teléfono. H06 incluye el recorrido manual pendiente.
+La herramienta de revisión visual automática no pudo iniciarse. Posteriormente, el usuario confirmó la visualización y los recorridos de reportes, filtros, separación de modos, desconexión, recuperación y regreso de segundo plano en Android e iPhone. La aceptación física es reportada, sin observación directa del asistente ni modelos o versiones registrados. La comprobación técnica de cierre obtuvo 12 pruebas del cliente y 21 del backend aprobadas. Accesibilidad y rendimiento siguen pendientes.
 
 Supabase, despliegue, APIs de IA, simulador, fotos, revisión humana y notificaciones tienen fases posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
 

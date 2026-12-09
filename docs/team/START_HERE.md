@@ -2,7 +2,7 @@
 
 La app tiene cinco pestañas y permite trabajar con ejemplos incluidos o con FastAPI local. Para modificar estilos sin backend se puede mantener **Ejemplos incluidos** en Favoritas. Para comprobar recepción y consulta de reportes o el motor, seguir los comandos del [backend](../../apps/api/README.md) y el [traspaso de integración H06](../project/milestones/H06-integracion-local-v1.md). Para abrir en un celular, seguir [MOBILE_DEMO.md](MOBILE_DEMO.md).
 
-La guía contempla navegador móvil y [Expo Go con SDK 58](MOBILE_DEMO.md#abrir-con-expo-go). La primera modalidad está comprobada por compilación y HTTP. La revisión de interacción en Expo Go desde un teléfono sigue pendiente.
+La guía contempla navegador móvil y [Expo Go con SDK 58](MOBILE_DEMO.md#abrir-con-expo-go). El usuario confirmó visualización, reportes, filtros, desconexión, recuperación y regreso de segundo plano en Android e iPhone. [H07](../project/milestones/H07-aceptacion-funcional-local.md) registra esa aceptación básica. Lectores de pantalla, texto ampliado y rendimiento con carga conservan su revisión pendiente.
 
 ## Dónde trabajar
 
