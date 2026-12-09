@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,8 +16,10 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
+from .objects import ObjectIntegrityError
 from .report_territory import reporting_cells, reporting_territory
 from .storage import Storage, open_storage
+from .storage_errors import StorageUnavailable, SubmissionConflict
 from .terrain_routes import router as terrain_router
 from .timeutil import iso, load_json, utc_now
 from .weather import capture_view, get_point, points
@@ -43,6 +46,7 @@ class CitizenReport(BaseModel):
     cell_id: str = Field(pattern=r"^[0-9a-f]{15}$")
     data_mode: Literal["real", "demonstration"]
     reported_at: AwareDatetime
+    submission_key: UUID | None = None
 
     @field_validator("cell_id")
     @classmethod
@@ -99,6 +103,24 @@ def create_app(
     )
     app.state.store = store
     app.state.settings = config
+
+    @app.exception_handler(StorageUnavailable)
+    @app.exception_handler(ObjectIntegrityError)
+    async def storage_unavailable(request: Request, error: StorageUnavailable):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": {
+                    "code": "storage_unavailable",
+                    "message": "El almacenamiento no está disponible. Intenta nuevamente.",
+                }
+            },
+        )
+
+    @app.exception_handler(SubmissionConflict)
+    async def submission_conflict(request: Request, error: SubmissionConflict):
+        return JSONResponse(status_code=409, content={"detail": {"code": "submission_conflict"}})
+
     app.include_router(terrain_router)
     app.add_middleware(
         CORSMiddleware,
@@ -170,6 +192,7 @@ def create_app(
                 "cell_id": report.cell_id,
                 "reported_at": iso(report.reported_at),
                 "data_mode": report.data_mode,
+                "submission_key": str(report.submission_key) if report.submission_key else None,
             },
             received_at=iso(now),
         )
@@ -226,7 +249,12 @@ def create_app(
     def latest_pilot_replay():
         from .refresh import latest
 
-        result = latest(config.database, clock())
+        if config.database_url:
+            from .publication import latest_publication
+
+            result = latest_publication(store, clock())
+        else:
+            result = latest(config.database, clock())
         if result is None:
             raise HTTPException(503, detail={"code": "pilot_cycle_missing_or_expired"})
         return result
@@ -235,6 +263,17 @@ def create_app(
     def replay(run: str, query: Annotated[tuple[str, int], Depends(risk_query)]):
         if not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z", run):
             raise HTTPException(404, detail={"code": "replay_not_found"})
+        if config.database_url:
+            from .publication import read_layer
+
+            raw = read_layer(store, run, *query)
+            if raw is None:
+                raise HTTPException(404, detail={"code": "replay_not_found"})
+            return Response(
+                raw,
+                media_type="application/geo+json",
+                headers={"X-Vigia-Execution-Mode": "historical_replay"},
+            )
         folder = REPO_ROOT / "data/evidence/preventive" / run
         if not (folder / "manifest.json").is_file():
             raise HTTPException(404, detail={"code": "replay_not_found"})

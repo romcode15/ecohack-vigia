@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-12-09T14:25:36.892Z",
+  "purpose": "H09 local: PostgreSQL, objetos locales y repositorio móvil real.",
+  "scope": "Clientes HTTP simulados; no teléfonos físicos, Supabase ni API HTTPS.",
+  "layers": [
+    {
+      "hazard": "flood",
+      "horizon": 6,
+      "reference": "2026-12-09T14:00:00.000Z"
+    },
+    {
+      "hazard": "flood",
+      "horizon": 24,
+      "reference": "2026-12-09T14:00:00.000Z"
+    },
+    {
+      "hazard": "landslide",
+      "horizon": 6,
+      "reference": "2026-12-09T14:00:00.000Z"
+    },
+    {
+      "hazard": "landslide",
+      "horizon": 24,
+      "reference": "2026-12-09T14:00:00.000Z"
+    }
+  ],
+  "assertions": {
+    "four_real_source_layers": true,
+    "report_idempotency": true,
+    "persisted_after_restart": true,
+    "modes_separated": true,
+    "private_description_excluded": true,
+    "outage_and_recovery": true
+  },
+  "report_mode": "demonstration"
+}

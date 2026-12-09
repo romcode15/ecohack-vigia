@@ -4,6 +4,8 @@ Responsable: Sebastián Lanche. Issue: #22. Rama: `feat/h09-persistencia-compart
 
 ## Objetivo
 
+**Alcance actualizado por el líder el 9 de diciembre:** «todavía no usemos Supabase, todo local por ahora». Esta entrega cierra **H09 local** conforme a la [decisión 0004](../../decisions/0004-h09-cierre-local.md). El objetivo de nube que sigue se conserva como antecedente aplazado; no se considera comprobado.
+
 Pasar de la persistencia local a una base compartida con historial trazable. Al cerrar, dos teléfonos en redes independientes envían y consultan reportes de demostración en la misma API HTTPS y leen resultados del motor guardados fuera de la computadora del desarrollador. No se entrena ningún modelo y un reporte recibido sigue siendo una declaración sin verificar.
 
 ## Estado por subfase
@@ -11,13 +13,14 @@ Pasar de la persistencia local a una base compartida con historial trazable. Al 
 | Subfase | Contenido | Estado |
 | --- | --- | --- |
 | A | Diseño, contrato de almacenamiento, esquema y permisos | Integrada (PR #25) |
-| B1 | Adaptador PostgreSQL, almacén de objetos local, comando de migraciones, paridad con SQLite | **Preparada en este PR** |
-| B2 | Importación controlada desde SQLite v3 con simulación; clave de envío ante reintentos | Pendiente |
-| C | Originales en Storage, dataset y exportación reproducible | Pendiente |
-| D | Ciclo del worker en la base compartida, GitHub Actions, vigencia | Pendiente |
-| E | FastAPI HTTPS, cliente público y aceptación física | Pendiente |
+| B1 | Adaptador PostgreSQL, objetos locales, migraciones, paridad y conflictos concurrentes | Implementada; PR #27 más corrección de concurrencia |
+| B2 | Importación SQLite v3/v4 con simulación; clave de envío ante reintentos | Implementada y comprobada localmente |
+| C local | Originales, capas, trazas, dataset y exportación reproducible | Implementada; objetos locales con SHA-256 |
+| D local | Ciclo PostgreSQL, exclusión entre workers, publicación completa y vigencia | Implementada; ciclo real y fallos/recuperación controlados |
+| E local | Integración HTTP y repositorio móvil | Comprobada con clientes HTTP simulados y reinicio; sin certificación física |
+| C/D/E nube | Supabase, Storage remoto, Actions, HTTPS, redes independientes | Aplazado por decisión del líder |
 
-El proyecto de Supabase **todavía no existe**; su creación se define en otro hito. Por acuerdo con el líder, H09 se desarrolla y prueba primero con **PostgreSQL local** (la misma migración que usará Supabase) y se migra después, transfiriendo solo los datos seleccionados con comprobación de conteos y hashes.
+H09 utiliza **PostgreSQL local** y conserva la migración SQL reutilizable para un proveedor posterior. No se conectó ni modificó Supabase. La guía de continuación es [H09_LOCAL](../../team/H09_LOCAL.md); el dataset tiene [diccionario, filtros y retención](../../data/dataset-local.md).
 
 ## Subfase A · Qué se hizo
 
@@ -100,8 +103,30 @@ Sin la variable, la integración se omite con el motivo a la vista y el resto de
 ## Límites
 
 - Sin `VIGIA_DATABASE_URL` la API sigue usando SQLite, igual que en la v1.
-- Los originales se guardan en disco local hasta la Subfase C; un servidor sin disco persistente necesitará Supabase Storage.
-- Todavía no hay importación desde SQLite ni clave de envío (B2).
-- El ciclo horario mantiene su SQLite propio hasta la Subfase D.
-- No se probó contra Supabase porque el proyecto no existe. PostgreSQL 16 local valida sintaxis, restricciones y permisos, pero no los roles ni la configuración propios de Supabase.
+- Los originales están en objetos locales. Un servidor sin disco persistente necesitará la integración remota aplazada.
+- La importación es explícita y reanudable por ID, no una transacción global. Su origen no se modifica.
+- La clave de envío evita duplicados al reintentar el mismo formulario; no autentica a una persona. El front conserva clave y fecha mientras el envío permanece en memoria; un formulario nuevo es otro envío.
+- Con PostgreSQL configurado, worker y API usan ciclos y resultados de esa base y del almacén de objetos. Sin URL, el recorrido SQLite anterior permanece disponible.
+- Las pruebas PostgreSQL 16 del PR inicial son evidencia del autor. La revisión y el cierre local se comprobaron con PostgreSQL 18.1 en Windows; no certifican Supabase.
+- `publish-replay` admite entradas H04B con vínculo hash a la captura; el caso histórico H05/H10 conserva su recorrido propio.
 - La vigencia de `latest-replay` frente a un cron queda documentada como pendiente en la decisión 0003.
+
+## Entrega local de cierre
+
+- Una importación simultánea de instantáneas con el mismo ID y distinto contenido recibe `SnapshotConflict`; el contenido igual es idempotente.
+- Reportes con `submission_key` opcional, aislada por modo. Reintentar conserva ID; cambiar contenido con esa clave devuelve 409. Descripciones y claves quedan fuera de la proyección pública.
+- SQLite pasa de esquema 3 a 4 conservando registros. El importador abre SQLite v3/v4 en lectura y comprueba fechas, IDs y hashes. No convierte filas sin clasificar en reales.
+- `publication.py` conserva originales de Open-Meteo, manifiestos, entradas, diseño, cuatro capas y trazas. Registra capturas y ejecución con versión Git y huella del código fuente. Comprueba los objetos antes de publicar.
+- Un bloqueo de sesión en PostgreSQL impide workers simultáneos de la misma hora. Los fallos se registran sin copiar mensajes externos ni secretos. Publicar las cuatro capas y cerrar el ciclo es transaccional.
+- La API PostgreSQL lee capas desde objetos locales, sin buscar resultados en el checkout. Un objeto ausente/corrupto produce 503. Los errores de base no confirman recepción.
+- La exportación conserva CSV, fuentes por hash y manifiesto. La versión de contenido es reproducible. El modo predeterminado excluye declaraciones de demostración y antiguas sin clasificar.
+- `db:local:init/start/stop/status` administra solo el cluster del proyecto, con contraseña generada y conexión privada ignorada por Git.
+- El respaldo ficticio se conserva identificado en desarrollo HTTP local. HTTPS o `EXPO_PUBLIC_VIGIA_PUBLIC_MODE=true` desactivan esa sustitución automática.
+
+### Evidencia local
+
+`api:check:h09` aprobó cuatro capas del ciclo real de referencia `2026-12-09T14:00:00.000Z`, reporte de demostración idempotente, persistencia al reiniciar, separación de modos, proyección pública y recuperación. El ciclo `20261209T142400584660Z` mantiene `historical_replay`; no se reclasifica como predicción validada.
+
+La primera exportación contiene 312 resultados celda/amenaza/horizonte, 16 filas cuadrícula/ventana y cero declaraciones reales. Queda fuera de Git en `data/processed/h09-local-export-1`, con fechas de la ejecución seleccionada.
+
+Los comandos y la aceptación automática final se registran en la revisión de cierre. La aceptación física H07 anterior no se presenta como prueba nueva de PostgreSQL ni cierre de H08/H10.

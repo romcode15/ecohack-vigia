@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from contextlib import contextmanager
 from datetime import datetime
 
 from .contracts import validate_risk_cells
 from .migrations import available
 from .objects import ObjectStore
+from .storage_errors import StorageUnavailable, SubmissionConflict, same_report
 from .store import SnapshotConflict
 from .timeutil import canonical, instant, iso
 
@@ -34,11 +36,18 @@ class PostgresStore:
     def __repr__(self) -> str:
         return "PostgresStore(<url oculta>)"
 
+    @contextmanager
     def _connect(self):
         import psycopg
         from psycopg.rows import dict_row
 
-        return psycopg.connect(self._url, row_factory=dict_row, prepare_threshold=None)
+        try:
+            with psycopg.connect(
+                self._url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10
+            ) as connection:
+                yield connection
+        except psycopg.Error:
+            raise StorageUnavailable("El almacenamiento PostgreSQL no está disponible.") from None
 
     def initialize(self) -> None:
         """Comprueba el esquema; no lo modifica. Migrar es una acción explícita."""
@@ -78,10 +87,10 @@ class PostgresStore:
                         "El run_id ya existe con otros datos; usa una ejecución nueva."
                     )
                 return m["run_id"]
-            db.execute(
+            inserted = db.execute(
                 "INSERT INTO vigia.risk_snapshots (run_id, execution_mode, hazard, horizon_hours,"
                 " reference_time, payload_sha256, payload) VALUES (%s, %s, %s, %s, %s, %s, %s)"
-                " ON CONFLICT (run_id) DO NOTHING",
+                " ON CONFLICT (run_id) DO NOTHING RETURNING run_id",
                 (
                     m["run_id"],
                     m["execution_mode"],
@@ -91,7 +100,16 @@ class PostgresStore:
                     digest,
                     payload,
                 ),
-            )
+            ).fetchone()
+            if inserted is None:
+                # Un SELECT sobre una fila ausente no bloquea otra inserción. Tras esperar
+                # el conflicto de la clave única, comprobar lo que realmente quedó guardado.
+                row = db.execute(
+                    "SELECT payload_sha256 FROM vigia.risk_snapshots WHERE run_id = %s",
+                    (m["run_id"],),
+                ).fetchone()
+                if row["payload_sha256"] != digest:
+                    raise SnapshotConflict("El run_id ya existe con otros datos.")
         return m["run_id"]
 
     def latest_risk(self, mode: str, hazard: str, horizon: int, as_of: str) -> dict | None:
@@ -128,12 +146,13 @@ class PostgresStore:
                     raise SnapshotConflict("La captura ya existe con otros metadatos.")
                 return metadata["capture_id"]
             uri = self.objects.put(raw)  # antes de registrar: nunca una fila sin su original
-            db.execute(
+            inserted = db.execute(
                 "INSERT INTO vigia.weather_captures (capture_id, point_id, provider, product,"
                 " model, nature, spatial, windows, reference_time, retrieved_at, issued_at,"
                 " quality, raw_uri, raw_sha256, raw_bytes, metadata) VALUES (%s, %s, %s, %s, %s,"
                 " %s, %s,"
-                " %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                " %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT (capture_id) DO NOTHING RETURNING capture_id",
                 (
                     metadata["capture_id"],
                     metadata["point"]["id"],
@@ -156,7 +175,14 @@ class PostgresStore:
                     len(raw),
                     payload,
                 ),
-            )
+            ).fetchone()
+            if inserted is None:
+                row = db.execute(
+                    "SELECT metadata FROM vigia.weather_captures WHERE capture_id = %s",
+                    (metadata["capture_id"],),
+                ).fetchone()
+                if canonical(row["metadata"]) != payload:
+                    raise SnapshotConflict("La captura ya existe con otros metadatos.")
         return metadata["capture_id"]
 
     def weather_capture(self, capture_id: str) -> tuple[dict, bytes] | None:
@@ -188,11 +214,17 @@ class PostgresStore:
     # Reportes ---------------------------------------------------------------------------------
 
     def add_report(self, report: dict, *, received_at: str) -> dict:
-        stored = {"report_id": "rep_" + uuid.uuid4().hex, "received_at": received_at, **report}
+        stored = {
+            "report_id": "rep_" + uuid.uuid4().hex,
+            "received_at": received_at,
+            **report,
+        }
         with self._connect() as db:
-            db.execute(
+            inserted = db.execute(
                 "INSERT INTO vigia.citizen_reports (report_id, hazard, description, cell_id,"
-                " reported_at, received_at, data_mode) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                " reported_at, received_at, data_mode, submission_key)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT (data_mode, submission_key) DO NOTHING RETURNING report_id",
                 (
                     stored["report_id"],
                     stored["hazard"],
@@ -201,8 +233,20 @@ class PostgresStore:
                     instant(stored["reported_at"]),
                     instant(received_at),
                     stored["data_mode"],
+                    stored.get("submission_key"),
                 ),
-            )
+            ).fetchone()
+            if inserted is None:
+                existing = db.execute(
+                    "SELECT * FROM vigia.citizen_reports"
+                    " WHERE data_mode = %s AND submission_key = %s",
+                    (stored["data_mode"], stored["submission_key"]),
+                ).fetchone()
+                existing["reported_at"] = _iso(existing["reported_at"])
+                existing["received_at"] = _iso(existing["received_at"])
+                if not same_report(existing, stored):
+                    raise SubmissionConflict("La clave de envío ya corresponde a otro reporte.")
+                return existing
         return stored  # se devuelve solo tras el COMMIT del bloque anterior
 
     def reports(
@@ -257,6 +301,10 @@ class PostgresStore:
                 },
                 "risk_snapshots": scalar("SELECT count(*) AS n FROM vigia.risk_snapshots"),
                 "weather_captures": scalar("SELECT count(*) AS n FROM vigia.weather_captures"),
+                "engine_runs": scalar("SELECT count(*) AS n FROM vigia.engine_runs"),
+                "published_layers": scalar("SELECT count(*) AS n FROM vigia.run_outputs"),
+                "pipeline_failures": scalar("SELECT count(*) AS n FROM vigia.pipeline_failures"),
+                "dataset_exports": scalar("SELECT count(*) AS n FROM vigia.dataset_exports"),
                 "citizen_reports": scalar("SELECT count(*) AS n FROM vigia.citizen_reports"),
                 "citizen_reports_by_mode": {
                     r["data_mode"]: r["n"]

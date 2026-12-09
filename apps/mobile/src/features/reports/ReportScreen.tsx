@@ -5,6 +5,8 @@ import {
   ScreenFrame, ScreenHeader, Segmented, SwitchRow, Tag, s, useReducedMotion,
 } from '../../components/ui';
 import { loadReports, sendReport } from '../../services/risk-repository';
+import { prepareReport } from '../../domain/report-submission.ts';
+import type { PendingReport } from '../../domain/report-submission.ts';
 import { reportColors, reportLabels, zoneAt, zoneFromMessage } from '../../domain/reports.ts';
 import type { CitizenReport, ReportCategory, ReportMode, ReportPage, ReportTerritory, ReportZone } from '../../domain/reports.ts';
 import { reportingTerritory } from '../../generated/report-territory';
@@ -64,6 +66,7 @@ export default function ReportScreen() {
   const [listing, setListing] = useState<Listing>({ key: '', page: null, loading: false, error: null });
   const state = listing.key === key ? listing : { key, page: null, loading: true, error: null };
   const sendController = useRef<AbortController | null>(null);
+  const pendingReport = useRef<PendingReport | null>(null);
   const lastKey = useRef(key);
   const manualRefresh = useRef(false);
 
@@ -133,10 +136,12 @@ export default function ReportScreen() {
     const timeout = setTimeout(() => controller.abort(), 12_000);
     setSend({ status: 'sending' });
     try {
-      const result = await sendReport(server, {
+      pendingReport.current = prepareReport(pendingReport.current, server, {
         hazard: category, description: description.trim(),
-        cell_id: zone.id, data_mode: mode, reported_at: new Date().toISOString(),
-      }, controller.signal);
+        cell_id: zone.id, data_mode: mode,
+      });
+      const result = await sendReport(server, pendingReport.current.body, controller.signal);
+      pendingReport.current = null;
       setSend({ status: 'sent', id: result.report_id, mode: result.data_mode, zone: zone.id });
       setDescription('');
       announceImportant(`${result.data_mode === 'demonstration' ? 'Demostración recibida' : 'Reporte real recibido'}, pendiente de revisión humana. Zona ${zone.properties.label}.`);
