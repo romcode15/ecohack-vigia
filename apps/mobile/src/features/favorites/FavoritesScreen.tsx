@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Linking, TextInput, View } from 'react-native';
 import {
-  announceImportant, Body, Button, Card, Divider, Empty, FieldError, Label, Screen, Segmented, Tag, s,
+  announceImportant, Body, Button, Card, Empty, FieldError, Label, Screen, Segmented, Tag, s,
 } from '../../components/ui';
 import { MAX_FAVORITES } from '../../domain/favorites.ts';
 import type { Favorite } from '../../domain/favorites.ts';
-import { levelLabels, levelTagBackgrounds, levelTextColors, viewLevel } from '../../domain/risk.ts';
+import { hazardLabels, levelLabels, levelTagBackgrounds, levelTextColors, viewLevel } from '../../domain/risk.ts';
 import type { ClockMode, DataMode } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
@@ -44,7 +44,8 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
         color={highest ? levelTextColors[highest] : colors.muted} />
       <Body muted>{known.length} de {cells.length} celdas con estimación.</Body>
     </View> : <Tag text="SIN DATOS EN ESTA CARGA" />}
-    <Body muted>Este resumen corresponde solo a la amenaza y al horizonte elegidos en Mapa. No representa todas las celdas de la favorita.</Body>
+    <Body>{hazardLabels[app.hazard]} · {app.horizon} h desde la referencia del cálculo.</Body>
+    <Body muted>{levels.length - known.length} celdas sin estimación vigente. Este resumen solo representa la muestra cargada, no toda la favorita ni condiciones actuales si es una reconstrucción histórica.</Body>
     <Button label="Ver una celda en el mapa"
       hint="Abre la pestaña Mapa y selecciona una celda dentro de esta zona"
       onPress={() => {
@@ -77,7 +78,7 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
   </Card>;
 }
 
-export default function FavoritesScreen() {
+export function InternalSettings() {
   const app = useVigia();
   const [url, setUrl] = useState(app.apiUrl);
   const [urlError, setUrlError] = useState<string | null>(null);
@@ -100,13 +101,9 @@ export default function FavoritesScreen() {
     }
   }
 
-  return <Screen eyebrow="TUS ZONAS · CONFIGURACIÓN" title="Lugares que te importan."
-    description={'Guarda hasta ' + MAX_FAVORITES + ' zonas desde el mapa. Los nombres personales no se envían al servidor.'}>
-    {!app.favorites.length ? <Empty title="Aún no hay favoritas.">Elige una celda en Mapa y pulsa Guardar zona. Se conservará su celda territorial más amplia, sin coordenadas exactas.</Empty> : null}
-    {app.favorites.map(favorite => <FavoriteCard key={favorite.id} favorite={favorite} />)}
-    <FieldError message={app.favoriteError} />
-    <Body muted>Guardar favoritas aún no crea suscripciones a avisos. No se solicita ubicación ni seguimiento en segundo plano.</Body>
-    <Divider label="Configuración de conexión" />
+  return <Screen eyebrow="EQUIPO · CANAL INTERNO" title="Herramientas de desarrollo.">
+    <Button label="Volver a Mis zonas" secondary onPress={() => router.replace('/favorites')} />
+    <Tag text="INTERNO · DEMOSTRACIONES IDENTIFICADAS" />
     {app.dataMode === 'api' ? <Button label="Abrir gestión de reportes" secondary
       hint="Abre el panel privado en el navegador. Requiere una cuenta de Administrador o Moderador."
       onPress={() => { Linking.openURL(normalizeApiUrl(app.apiUrl) + '/admin').catch(() => {
@@ -156,5 +153,18 @@ export default function FavoritesScreen() {
         ]} />
       <Body muted>La hora del ejemplo conserva su instantánea para explorar colores. La hora actual permite comprobar el vencimiento. Los datos operativos nunca usan el reloj fijo.</Body>
     </Card>
+  </Screen>;
+}
+
+export default function FavoritesScreen() {
+  const app = useVigia();
+  return <Screen eyebrow="MIS ZONAS" title="Lugares que te importan."
+    description={'Guarda hasta ' + MAX_FAVORITES + ' zonas desde Inicio. Los nombres personales solo quedan en este dispositivo.'}>
+    {!app.favorites.length ? <Empty title="Aún no hay zonas guardadas.">Elige una zona en Inicio y pulsa Guardar zona.</Empty> : null}
+    {app.favorites.map(favorite => <FavoriteCard key={favorite.id} favorite={favorite} />)}
+    <FieldError message={app.favoriteError} />
+    <Body muted>Guardar zonas aún no activa avisos ni seguimiento de ubicación.</Body>
+    <Button label="Acceso para personal de moderación" secondary onPress={() => router.navigate('../management')} />
+    {app.channel === 'interno' ? <Button label="Herramientas internas" secondary onPress={() => router.navigate('../internal')} /> : null}
   </Screen>;
 }

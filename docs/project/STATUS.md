@@ -1,5 +1,7 @@
 # Estado del proyecto · integración local v1
 
+**Issue 33 · experiencia ciudadana:** implementación de tres pestañas, formulario por pasos y separación de canales interno/público. El público exige API explícita y no carga respaldos sintéticos; la API pública rechaza demostraciones. La reconstrucción sigue siendo exploratoria y la moderación no verifica hechos. [Continuar y probar](../team/CITIZEN_LOCAL.md) · [Entrega y evidencias](milestones/33-experiencia-ciudadana-entrega.md). Aceptación física y usabilidad con participantes externos pendientes; no se cierran H08/H10 ni #33 por pruebas automáticas solamente.
+
 **Usuarios y moderación:** implementados Administrador/Moderador, panel `/admin`, publicación privada hasta aprobación y auditoría con prioridad humana. Gemini de texto está listo para configurar después por elección del líder; no hay prueba real de su API ni fotos. El cliente propone ubicación con permiso y confirmación, enviando solo la zona aproximada. [Guía y aceptación](../team/MODERATION_LOCAL.md) · [Decisión 0006](../decisions/0006-usuarios-moderacion.md).
 
 **Datos compartidos:** el [dataset público del piloto](../../data/datasets/pilot/README.md) permite aportar ejecuciones completas mediante `dataset:add`, regenerar tablas y comprobar fuentes en Git. Publicación inicial: 9 ejecuciones, 5 muestras distintas, 4 repeticiones agrupadas, 1560 filas de resultados y 80 de lluvia de modelo. No incluye incidentes verificados ni declaraciones privadas; el export PostgreSQL continúa separado.

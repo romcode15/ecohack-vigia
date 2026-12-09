@@ -153,6 +153,7 @@ def create_app(
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Vigia-Channel"] = config.channel
         return response
 
     @app.get("/health")
@@ -161,6 +162,7 @@ def create_app(
             "status": "ok",
             "service": "vigia-fastapi",
             "risk_mode": config.risk_mode,
+            "channel": config.channel,
             "risk_engine_implemented": False,
             **store.counts(),
         }
@@ -170,6 +172,7 @@ def create_app(
         return {
             "service": "vigia-fastapi",
             "checked_at": iso(clock()),
+            "channel": config.channel,
             "risk_mode": config.risk_mode,
             "storage": store.counts(),
             "capabilities": {
@@ -192,6 +195,8 @@ def create_app(
     @app.post("/api/v1/reports", status_code=201)
     def create_report(report: CitizenReport, request: Request):
         now = clock()
+        if config.channel == "publico" and report.data_mode != "real":
+            raise HTTPException(422, detail={"code": "public_real_reports_only"})
         if config.risk_mode == "demo" and report.data_mode != "demonstration":
             raise HTTPException(
                 422,
@@ -242,6 +247,8 @@ def create_app(
         cursor: str | None = None,
         hazard: Literal["flood", "landslide", "road"] | None = None,
     ):
+        if config.channel == "publico" and data_mode != "real":
+            raise HTTPException(422, detail={"code": "public_real_reports_only"})
         if config.risk_mode == "demo" and data_mode != "demonstration":
             raise HTTPException(422, detail={"code": "demo_reports_only"})
         try:

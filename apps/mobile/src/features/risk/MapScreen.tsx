@@ -12,6 +12,8 @@ import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
 import RiskMap from './RiskMap';
 import { CellCard } from './CellCard';
+import { ExplanationPanel } from '../assistant/AssistantScreen';
+import { router } from 'expo-router';
 
 const LEVEL_ORDER: Record<Level, number> = { high: 0, moderate: 1, low: 2, unknown: 3 };
 
@@ -26,6 +28,12 @@ export default function MapScreen() {
   const [levelFilter, setLevelFilter] = useState<Level | 'all'>('all');
   const [centerSelected, setCenterSelected] = useState(false);
   const data = app.load.data;
+  const labelFor = useCallback((id: string) => app.channel === 'interno'
+    ? data?.features.find(cell => cell.id === id)?.properties.label || 'Zona seleccionada'
+    : `Zona del piloto ${(data?.features.findIndex(cell => cell.id === id) ?? -1) + 1}`, [app.channel, data]);
+  const mapData = useMemo(() => !data || app.channel === 'interno' ? data : {
+    ...data, features: data.features.map(cell => ({ ...cell, properties: { ...cell.properties, label: labelFor(cell.id) } })),
+  }, [data, app.channel, labelFor]);
   const saved = app.favorites.some(item => item.id === app.selected?.properties.subscription_cell);
 
   const selectWithFeedback = useCallback((id: string, center = false) => {
@@ -35,9 +43,9 @@ export default function MapScreen() {
     if (cell && data) {
       const lv = viewLevel(cell, app.asOf);
       const score = lv !== 'unknown' && cell.properties.index !== null ? `, índice ${cell.properties.index} de 100` : '';
-      announceImportant(`Zona seleccionada: ${cell.properties.label}, nivel ${levelLabels[lv].toLowerCase()}${score}.`);
+      announceImportant(`Zona seleccionada: ${labelFor(cell.id)}, nivel ${levelLabels[lv].toLowerCase()}${app.channel === 'interno' ? score : ''}.`);
     }
-  }, [app, data]);
+  }, [app, data, labelFor]);
 
   const sortedCells = useMemo(() => {
     if (!data) return [];
@@ -47,10 +55,10 @@ export default function MapScreen() {
       .filter(({ cell, level }) => {
         if (levelFilter !== 'all' && level !== levelFilter) return false;
         if (!q) return true;
-        return cell.properties.label.toLowerCase().includes(q) || cell.id.toLowerCase().includes(q);
+        return labelFor(cell.id).toLowerCase().includes(q) || (app.channel === 'interno' && cell.id.toLowerCase().includes(q));
       })
       .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.cell.properties.label.localeCompare(b.cell.properties.label));
-  }, [data, app.asOf, zoneQuery, levelFilter]);
+  }, [data, app.asOf, app.channel, labelFor, zoneQuery, levelFilter]);
 
   const currentIdx = useMemo(
     () => (data && app.selected ? data.features.findIndex(c => c.id === app.selected?.id) : -1),
@@ -64,7 +72,7 @@ export default function MapScreen() {
     selectWithFeedback(data.features[next].id, true);
   }
 
-  return <Screen eyebrow="PREVENCIÓN · TERRITORIO" title="Tu zona, con contexto."
+  return <Screen eyebrow="PREVENCIÓN · PILOTO DAMAS" title="Conoce tu zona."
     description={app.dataMode === 'bundled' ? 'Explora las condiciones con ejemplos incluidos.'
       : app.riskSource === 'demo-server' ? 'Sin reconstrucción vigente del motor: se muestran los ejemplos sintéticos del servidor.'
         : 'Datos calculados por el motor preventivo del Damas.'}>
@@ -76,19 +84,23 @@ export default function MapScreen() {
           announceImportant(value === 'flood' ? 'Amenaza cambiada a Inundación.' : 'Amenaza cambiada a Deslizamiento.');
         }}
         options={[{ value: 'flood', label: 'Inundación' }, { value: 'landslide', label: 'Deslizamiento' }]} />
-      <Label>Horizonte de pronóstico</Label>
-      <Segmented<Horizon> label="Horizonte de pronóstico" value={app.horizon}
+      <Label>Periodo evaluado desde la referencia del cálculo</Label>
+      <Segmented<Horizon> label="Periodo de la estimación" value={app.horizon}
         onChange={value => {
           app.setHorizon(value);
-          announceImportant(`Horizonte cambiado a próximas ${value} horas.`);
+          announceImportant(`Periodo cambiado a ${value} horas desde la referencia del cálculo.`);
         }}
-        options={[{ value: 24, label: 'Próximas 24 h' }, { value: 6, label: 'Próximas 6 h' }]} />
-      {data ? <View style={s.row}>
+        options={[{ value: 24, label: '24 horas' }, { value: 6, label: '6 horas' }]} />
+      {data && app.channel === 'interno' ? <View style={s.row}>
         <Tag text={app.riskSource === 'replay' ? 'RECONSTRUCCIÓN DEL MOTOR'
           : app.riskSource === 'demo-server' ? 'RESPALDO · DEMO DEL SERVIDOR' : 'EJEMPLOS INCLUIDOS'} />
         <Body muted>{app.asOf === data.metadata.reference_time ? 'Reloj del ejemplo: ' : 'Hora de consulta: '}{formatTime(app.asOf)}</Body>
       </View> : null}
     </Card>
+    {data && app.selected ? <>
+      <CellCard data={data} cell={app.selected} asOf={app.asOf} />
+    </> : null}
+    <ExplanationPanel />
     {app.dataMode === 'api' ? <Card>
       <Body muted>{app.load.refreshing ? 'Buscando una actualización…' : 'Consulta automática cada minuto mientras la app está activa.'}
         {app.load.updatedAt ? '\nÚltima consulta completada: ' + formatTime(app.load.updatedAt) : ''}</Body>
@@ -96,7 +108,7 @@ export default function MapScreen() {
         onPress={() => { app.reload(); announceImportant('Actualizando mapa preventivo.'); }} />
       {data && app.load.error ? <FieldError message={`${app.load.error} Se conserva la captura anterior con su vigencia original.`} /> : null}
     </Card> : null}
-    {app.riskSource === 'demo-server' && app.load.fallbackReason ? <Body muted>
+    {app.channel === 'interno' && app.riskSource === 'demo-server' && app.load.fallbackReason ? <Body muted>
       Motivo del respaldo: {app.load.fallbackReason}. Para datos reales, deja corriendo api:serve y api:refresh -- --watch.
     </Body> : null}
     {app.load.status === 'loading' ? <Loading /> : null}
@@ -120,7 +132,7 @@ export default function MapScreen() {
         </View>
         {showMap ? <>
           <RiskMap
-            data={data} asOf={app.asOf} selectedId={app.selected?.id || null}
+            data={mapData || data} asOf={app.asOf} selectedId={app.selected?.id || null}
             onSelect={id => selectWithFeedback(id, false)}
             showTiles={showTiles}
             onTileStatus={setTileError}
@@ -157,11 +169,11 @@ export default function MapScreen() {
 
       {showZoneList ? <Card>
         <Label>Selector accesible de zonas ({sortedCells.length} de {data.features.length})</Label>
-        <Body muted>Selecciona una celda sin usar el mapa. Los códigos H3 identifican hexágonos territoriales del piloto Damas.</Body>
+        <Body muted>Selecciona una zona sin usar el mapa. La numeración identifica zonas aproximadas del piloto, no barrios.</Body>
         <TextInput
           style={s.input}
-          accessibilityLabel="Buscar zona por nombre o código H3"
-          placeholder="Buscar por nombre o código, ej. Alluriquín"
+          accessibilityLabel="Buscar zona por referencia"
+          placeholder="Buscar zona del piloto"
           placeholderTextColor={colors.muted}
           value={zoneQuery}
           onChangeText={setZoneQuery}
@@ -184,7 +196,7 @@ export default function MapScreen() {
               key={cell.id}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${cell.properties.label}, nivel ${levelLabels[level]}${scoreText}${partialText}`}
+              accessibilityLabel={`${labelFor(cell.id)}, nivel ${levelLabels[level]}${app.channel === 'interno' ? scoreText : ''}${partialText}`}
               onPress={() => selectWithFeedback(cell.id, true)}
               style={({ pressed }) => [{
                 minHeight: 52, padding: 12, borderRadius: 12, borderWidth: isSelected ? 2 : 1,
@@ -193,10 +205,10 @@ export default function MapScreen() {
                 gap: 4, opacity: pressed ? 0.8 : 1,
               }]}>
               <View style={s.between}>
-                <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', flexShrink: 1 }}>{cell.properties.label}</Text>
+                <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', flexShrink: 1 }}>{labelFor(cell.id)}</Text>
                 <Tag text={levelLabels[level].toUpperCase()} background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
               </View>
-              <Body muted>Código H3 {cell.id}{scoreText}{partialText}</Body>
+              {app.channel === 'interno' ? <Body muted>Código H3 {cell.id}{scoreText}{partialText}</Body> : partialText ? <Body muted>Cobertura parcial</Body> : null}
             </Pressable>;
           })}
         </View>
@@ -204,7 +216,6 @@ export default function MapScreen() {
 
       <Body muted>{data.metadata.notice}</Body>
       {app.selected ? <>
-        <CellCard data={data} cell={app.selected} asOf={app.asOf} />
         {app.selected.properties.subscription_cell ? (
           saved
             ? <Button label="Zona guardada en Favoritas" secondary disabled />
@@ -222,5 +233,7 @@ export default function MapScreen() {
       </> : null}
     </> : null}
     <FieldError message={app.favoriteError} />
+    <Button label="Ver reportes de toda la provincia" secondary onPress={() => router.navigate('/report')} />
+    <Body muted>Los avisos automáticos no están habilitados. La ausencia de avisos no indica ausencia de peligro.</Body>
   </Screen>;
 }

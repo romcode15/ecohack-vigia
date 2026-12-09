@@ -1,1 +1,2 @@
-export { default } from '../../src/features/alerts/AlertsScreen';
+import { Redirect } from 'expo-router';
+export default function LegacyAlerts() { return <Redirect href="/" />; }

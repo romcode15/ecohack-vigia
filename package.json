@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Contrato GeoJSON y muestras sint\u00c3\u00a9ticas para integrar Vig\u00c3\u00ada.",
+  "description": "Contrato GeoJSON y muestras sintÃ©ticas para integrar VigÃ­a.",
   "engines": {
     "node": ">=22.8.0"
   },
@@ -31,6 +31,9 @@
     "dataset:check": "node scripts/shared-dataset.mjs check",
     "test:dataset": "node --test tests/shared-dataset.test.mjs",
     "test:moderation-mobile": "node --experimental-strip-types --test tests/report-location.test.mjs",
+    "test:citizen": "node --experimental-strip-types --test tests/citizen-channel.test.mjs",
+    "test:citizen:build": "node scripts/build-citizen-test.mjs",
+    "test:citizen:web": "playwright test",
     "api:setup": "node scripts/backend.mjs setup",
     "api:serve": "node scripts/backend.mjs serve",
     "api:demo": "node scripts/backend.mjs demo",
@@ -38,6 +41,7 @@
     "api:admin:create": "node scripts/backend.mjs create-admin",
     "api:moderate": "node scripts/backend.mjs moderate",
     "api:check:moderation": "node --experimental-strip-types scripts/check-moderation-local.mjs",
+    "api:check:citizen": "node --experimental-strip-types scripts/check-moderation-local.mjs --public",
     "api:test": "node scripts/backend.mjs test",
     "api:test:geo": "node scripts/backend.mjs test-geo",
     "api:test:postgres": "node scripts/backend.mjs test-postgres",
@@ -63,6 +67,7 @@
     "test": "node --experimental-strip-types --test tests/mobile-domain.test.mjs tests/risk-cells.test.mjs tests/rainfall-windows.test.mjs tests/fixture-server.test.mjs tests/reports-domain.test.mjs tests/foreground-refresh.test.mjs tests/h08-accessibility-perf.test.mjs tests/map-lifecycle.test.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "h3-js": "4.5.0"

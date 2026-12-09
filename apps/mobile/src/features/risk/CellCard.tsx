@@ -1,10 +1,9 @@
 import { memo } from 'react';
-import { Text, View } from 'react-native';
-import { Body, Card, Divider, Label, SectionTitle, Tag, s } from '../../components/ui';
-import {
-  formatTime, hazardLabels, isExpired, levelLabels,
-  levelTagBackgrounds, levelTextColors, reasonLabels, viewLevel,
-} from '../../domain/risk.ts';
+import { View } from 'react-native';
+import { Body, Card, Disclosure, Label, SectionTitle, Tag, s } from '../../components/ui';
+import { formatTime, hazardLabels, isExpired, levelLabels, levelTagBackgrounds,
+  levelTextColors, reasonLabels, viewLevel } from '../../domain/risk.ts';
+import { dataAge, horizonText, selectedZoneLabel } from '../../domain/presentation.ts';
 import type { RiskCell, RiskCollection } from '../../domain/risk.ts';
 import { colors } from '../../theme';
 
@@ -13,32 +12,30 @@ export const CellCard = memo(function CellCard({ data, cell, asOf, compact = fal
 }) {
   const level = viewLevel(cell, asOf);
   const p = cell.properties;
+  const sources = data.metadata.sources.filter(source => p.source_ids.includes(source.id));
+  const modelRain = sources.some(source => ['forecast', 'archived_forecast', 'reanalysis', 'captured_model_series'].includes(source.nature));
   return <Card>
-    <View style={s.between}><Label>ZONA CONSULTADA</Label>
-      <Tag text={levelLabels[level].toUpperCase()}
-        background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
+    <View style={s.between}><Label>ESTIMACIÓN DE LA ZONA</Label>
+      <Tag text={levelLabels[level].toUpperCase()} background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
     </View>
-    <SectionTitle>{p.label}</SectionTitle>
-    <Body muted>{hazardLabels[data.metadata.hazard]} · próximas {data.metadata.horizon_hours} horas</Body>
-    {level !== 'unknown' ? <>
-      <View accessible accessibilityLabel={`Índice orientativo ${p.index} de 100`} style={s.row}>
-        <Text style={{ fontFamily: 'SpaceMono', fontSize: 36, color: levelTextColors[level] }}>{p.index}</Text>
-        <Body muted>/ 100 · índice orientativo</Body>
-      </View>
-      <Body muted>A mayor valor, mayor exposición estimada. No indica probabilidad de ocurrencia.</Body>
-    </> : <>
-      {isExpired(cell, asOf)
-        ? <Tag text="ESTIMACIÓN VENCIDA" background={colors.amber} color={colors.amberText} />
-        : <Body>{p.quality.reason_codes.map(code => reasonLabels[code] || code).join('. ')}</Body>}
-    </>}
-    {p.quality.status === 'partial' ? <Tag text="ESTIMACIÓN PARCIAL" /> : null}
-    <Divider />
-    <Body muted>Cálculo: {formatTime(p.calculated_at)}{p.valid_until ? '\nVigente hasta: ' + formatTime(p.valid_until) : ''}</Body>
-    {!compact ? <>
-      {p.last_known ? <Body muted>Contexto anterior: nivel {levelLabels[p.last_known.level].toLowerCase()}, vencido el {formatTime(p.last_known.valid_until)}. No es la estimación actual.</Body> : null}
-      {p.hydrology ? <Body muted>Tramo de referencia: {p.hydrology.reach_ids.join(', ')}.</Body> : null}
-      <Body muted>{data.metadata.sources.filter(source => p.source_ids.includes(source.id)).map(source => source.provider).join(' · ')}</Body>
-      {data.metadata.parameters.provisional ? <Tag text="PARÁMETROS PROVISIONALES" /> : null}
-    </> : null}
+    <SectionTitle>{selectedZoneLabel(data.features.findIndex(item => item.id === cell.id))}</SectionTitle>
+    <Body>{hazardLabels[data.metadata.hazard]} · {horizonText(data)}</Body>
+    <Tag text={data.metadata.execution_mode === 'historical_replay' ? 'RECONSTRUCCIÓN EXPLORATORIA'
+      : data.metadata.execution_mode === 'demo' ? 'DEMOSTRACIÓN · DATOS SINTÉTICOS' : 'ESTIMACIÓN DEL SISTEMA'} />
+    {isExpired(cell, asOf) ? <Tag text="ESTIMACIÓN VENCIDA · NO ES UN NIVEL ACTUAL" background={colors.amber} color={colors.amberText} /> : null}
+    {level === 'unknown' ? <Body>No hay estimación vigente suficiente. {p.quality.reason_codes.map(code => reasonLabels[code] || code).join('. ')}</Body> : null}
+    {p.quality.status === 'partial' ? <><Tag text="ESTIMACIÓN PARCIAL" /><Body>Solo parte de esta zona tiene estimación; el resto no se considera de nivel bajo.</Body></> : null}
+    {data.metadata.parameters.provisional ? <Tag text="PARÁMETROS PROVISIONALES" /> : null}
+    <Body muted>{dataAge(p.calculated_at, asOf)}{p.valid_until ? '\nVigencia del cálculo hasta: ' + formatTime(p.valid_until) + ' (Ecuador)' : ''}</Body>
+    <Body muted>{modelRain ? 'Lluvia estimada por modelos, no medición local de estación. ' : ''}{sources.length ? 'Fuentes: ' + sources.map(source => source.provider).join(' · ') : 'Sin fuentes suficientes para esta zona.'}</Body>
+    <Body muted>El piloto representa sectores del Damas. El nivel estima condiciones; no garantiza seguridad.</Body>
+    {!compact ? <Disclosure title="Ver datos del cálculo">
+      <Body>Índice orientativo: {level === 'unknown' ? 'no disponible' : `${p.index} de 100`}. No es una probabilidad de ocurrencia.</Body>
+      <Body muted>Referencia: {formatTime(data.metadata.reference_time)} (Ecuador){'\n'}Cálculo: {formatTime(p.calculated_at)}{'\n'}Ventana hasta: {formatTime(data.metadata.forecast_window.end)}</Body>
+      <Body muted>Celda: {cell.id}. Ejecución: {data.metadata.run_id}.</Body>
+      {p.last_known ? <Body muted>Contexto anterior: {levelLabels[p.last_known.level]}, vencido el {formatTime(p.last_known.valid_until)}. No es la estimación actual.</Body> : null}
+      {p.hydrology ? <Body muted>Tramos: {p.hydrology.reach_ids.join(', ')}. Cuencas: {p.hydrology.catchment_ids.join(', ')}.</Body> : null}
+      <Body muted>{data.metadata.notice}</Body>
+    </Disclosure> : null}
   </Card>;
 });

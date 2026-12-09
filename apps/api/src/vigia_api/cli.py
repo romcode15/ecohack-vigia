@@ -72,6 +72,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = Settings.from_env()
+        if config.channel == "publico" and args.command == "seed-demo":
+            raise ValueError("El canal público no permite sembrar demostraciones.")
         if args.command == "migrate-db":
             if config.database_url is None:
                 raise ValueError("Define VIGIA_DATABASE_URL con la base PostgreSQL que se migrará.")
@@ -190,7 +192,12 @@ def main(argv: list[str] | None = None) -> int:
 
             result = {"execution_mode": "demo", "run_ids": seed_demo(store)}
         elif args.command == "import-risk":
-            result = {"run_id": store.import_risk(load_json(args.path.read_bytes()))}
+            from .contracts import validate_risk_cells
+
+            document = validate_risk_cells(load_json(args.path.read_bytes()))
+            if config.channel == "publico" and document["metadata"]["execution_mode"] == "demo":
+                raise ValueError("El canal público no permite importar demostraciones.")
+            result = {"run_id": store.import_risk(document)}
         elif args.command == "import-weather-evidence":
             from .weather import import_weather_evidence
 

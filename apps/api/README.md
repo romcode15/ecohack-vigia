@@ -1,5 +1,7 @@
 # Vigía · Backend FastAPI
 
+**Canales (issue 33):** `VIGIA_CHANNEL=publico` exige riesgo `operational`, no siembra demos y rechaza su lectura/escritura. `interno` conserva las herramientas locales. El cliente público exige URL explícita y no hace fallback sintético. No son permisos: `/admin` y los endpoints de personal siguen autenticados. [Configuración y pruebas aisladas](../../docs/team/CITIZEN_LOCAL.md) · [Decisión 0007](../../docs/decisions/0007-canales-ciudadanos.md).
+
 **Usuarios y moderación:** los reportes reales nuevos quedan privados hasta aprobar su contenido. El panel `/admin` requiere Administrador o Moderador; el primer administrador se crea por CLI. Gemini está preparado para configuración posterior, sin clave ni llamadas reales de prueba. [Arranque, migración y aceptación](../../docs/team/MODERATION_LOCAL.md). La descripción sigue privada y una aprobación no verifica el hecho.
 
 API de lectura, persistencia SQLite/PostgreSQL local, validación GeoJSON, captura meteorológica y cálculo territorial exploratorio para el Damas. La API responde 503 cuando falta una estimación utilizable.

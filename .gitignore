@@ -16,6 +16,7 @@ __pycache__/
 # Resultados de compilación y comprobación
 dist/
 dist-android/
+dist-citizen-test/
 build/
 coverage/
 .pytest_cache/

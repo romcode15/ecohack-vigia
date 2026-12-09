@@ -17,8 +17,13 @@ class Settings:
     database_url: str | None = field(default=None, repr=False)
     # Originales (respuestas meteorológicas) cuando se usa PostgreSQL; local hasta la Subfase C.
     objects_path: Path = REPO_ROOT / "data/runtime/objects"
+    channel: str = "interno"
 
     def __post_init__(self) -> None:
+        if self.channel not in {"interno", "publico"}:
+            raise ValueError("VIGIA_CHANNEL debe ser interno o publico.")
+        if self.channel == "publico" and self.risk_mode == "demo":
+            raise ValueError("El canal público no permite un motor de demostración.")
         if self.risk_mode not in {"demo", "operational"}:
             raise ValueError("VIGIA_RISK_MODE debe ser demo u operational.")
         if self.weather_max_age_minutes <= 0:
@@ -50,6 +55,7 @@ class Settings:
             weather_max_age_minutes=int(os.environ.get("VIGIA_WEATHER_MAX_AGE_MINUTES", "120")),
             database_url=os.environ.get("VIGIA_DATABASE_URL") or None,
             objects_path=resolve(os.environ.get("VIGIA_OBJECTS_PATH", "data/runtime/objects")),
+            channel=os.environ.get("VIGIA_CHANNEL", "interno"),
         )
 
 
