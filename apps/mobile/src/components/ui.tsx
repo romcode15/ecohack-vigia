@@ -133,7 +133,8 @@ export function StepHeading({ children }: { children: string }) {
     }
     announceImportant(children);
   }, [children]);
-  return <Text ref={ref} accessibilityRole="header" tabIndex={-1} style={s.sectionTitle}>{children}</Text>;
+  return <Text ref={ref} accessibilityRole="header" {...(Platform.OS === 'web' ? { tabIndex: -1 } : {})}
+    style={s.sectionTitle}>{children}</Text>;
 }
 
 export function Segmented<T extends string | number>({ value, options, onChange, label, disabled = false }: {

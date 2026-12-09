@@ -23,7 +23,7 @@
     "apps/mobile/app/(tabs)/assistant.tsx": "6868cfcd7d8d5fd440ca9721f7fdd47dc39519b8949260a67ce3c6e7b5712209",
     "apps/mobile/app/internal.tsx": "f10c7c7669707c4ace19afe70fce5ffbec89579efb68bad351c02b1f5c1082e9",
     "apps/mobile/app/management.tsx": "68d1459d765e28b2a5e9416e944975719f39fcd741976baef0f438c612318caa",
-    "apps/mobile/src/components/ui.tsx": "f960dc479a18ce82489ba1fb626e41f27e2918bfef1baa955ad0357778c3aec9",
+    "apps/mobile/src/components/ui.tsx": "204d5a515eae0c3f2944f97cefa4e88f60d67fe78726834f894b6253b62bf6ab",
     "apps/mobile/src/domain/channel.ts": "4d5dbbe2c7fa387bfe8bc9c414c1b1a761494ae27e8b6f1ee88c5a8edf3e952e",
     "apps/mobile/src/domain/presentation.ts": "74aa7442784721fbc04d287140766211a977539f3281f5d2dbbec3e88e1cb4f6",
     "apps/mobile/src/features/assistant/AssistantScreen.tsx": "3a410f91b68a2128541316a07f1dab39250f88a6842037833f733febf262bc13",
@@ -143,5 +143,6 @@
   ],
   "scope": "Technical checks; synthetic citizen reports only in isolated databases/browser interception. No change to main database, model inputs or thresholds.",
   "source_hash_normalization": "UTF-8 bytes, CRLF normalized to LF",
-  "tested_code_commit": "77c6e76d06ca8284603eaffde88162570d0da135"
+  "tested_code_commit": "77c6e76d06ca8284603eaffde88162570d0da135",
+  "ci_note": "Initial clean-checkout typecheck found Text tabIndex; corrected to web-only spread. Final CI is recorded in PR #34."
 }

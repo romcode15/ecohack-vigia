@@ -22,6 +22,7 @@ Código comprobado: `77c6e76d06ca8284603eaffde88162570d0da135`, [PR #34 hacia de
 | Ocultar ejemplos no impediría recibir un demo servido como replay | Guardas de repositorio, API y empaquetado | CAN-01/02/03/04 |
 | Desplegable web no exponía expanded | Propiedad ARIA explícita además del estado nativo | NAV-01 navegador |
 | Selectores con rol radio no respondían a Espacio | Teclado web con Espacio/Enter/flechas y foco | A11Y-01 navegador |
+| Instalación limpia de CI no admitía tabIndex directo en Text | Propiedad aplicada solo en web, conservando foco nativo | TypeScript CI y A11Y-01 navegador |
 | Explicación anidada en carga se desmontaría al cambiar combinación | Panel persistente fuera del bloque de datos | DAT-04 navegador |
 | Actualizar podía esperar al timer para actualizar el reloj | Recarga toma la hora actual sin cambiar fechas del dato | DAT-02/03 navegador |
 | Selector provincial solo mostraba 25 zonas sin paginación | Páginas y búsqueda por referencia, manteniendo mapa | A11Y-01 navegador |
