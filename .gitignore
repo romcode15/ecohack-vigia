@@ -33,6 +33,40 @@ data/runtime/
 *.sqlite3-wal
 *.sqlite3-shm
 
+# Teselas originales grandes y derivados que se regeneran localmente
+data/terrain/raw/
+data/terrain/derived/
+
+# Capturas nuevas se conservan localmente; las referencias del piloto se versionan.
+# Una nueva descarga meteorológica puede diferir de la respuesta original.
+data/evidence/open-meteo/**/*.response.txt
+data/evidence/open-meteo/**/*.txt
+!data/evidence/open-meteo/2026-12-06T22-40-41-364Z/*.response.txt
+data/evidence/backend-weather/**/raw.json
+!data/evidence/backend-weather/weather-78d93b144676d96b370af2b1/raw.json
+data/evidence/basin-weather/**/batch-*.json
+!data/evidence/basin-weather/20261207T224525645332Z/batch-*.json
+!data/evidence/basin-weather/20261208T041033825828Z/batch-*.json
+data/evidence/historical-case/**/past-*.json
+data/evidence/historical-case/**/future-*.json
+!data/evidence/historical-case/20261208T040936711488Z/past-*.json
+!data/evidence/historical-case/20261208T040936711488Z/future-*.json
+data/evidence/drainage/**/response.txt
+
+# Documentos externos grandes
+data/evidence/territory-sources/*.pdf
+
+# Sondeos y entregas locales
+data/probes/
+entregas/
+
+# Configuración local de editor y npm
+apps/mobile/.vscode/
+apps/mobile/.npmrc
+
+# Informe apartado por decisión del equipo
+VIGIA_INFORME_V5.md
+
 # Archivos del sistema
 .DS_Store
 Thumbs.db

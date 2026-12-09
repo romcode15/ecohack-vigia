@@ -70,7 +70,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const request = ++sequence.current;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12_000);
+    const timeout = setTimeout(() => controller.abort(), 20_000);
     setLoad(pending(requestKey));
     loadRiskCollection({ mode: dataMode, apiUrl, hazard, horizon, signal: controller.signal })
       .then(({ data, source, serverUrl, fallbackReason }) => {

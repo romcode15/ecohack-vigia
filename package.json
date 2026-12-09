@@ -15,6 +15,7 @@
     "mobile:start": "npm run mobile:sync && npm --prefix apps/mobile start",
     "mobile:web": "npm run mobile:sync && npm --prefix apps/mobile run web",
     "mobile:typecheck": "npm run mobile:sync && npm --prefix apps/mobile run typecheck",
+    "test:mobile-network": "node --experimental-strip-types --test --test-isolation=none tests/mobile-network.test.mjs",
     "mobile:export:web": "npm run mobile:sync && npm --prefix apps/mobile run export:web",
     "mobile:export:android": "npm run mobile:sync && npm --prefix apps/mobile run export:android",
     "landing:dev": "npm --prefix apps/landing run dev",
