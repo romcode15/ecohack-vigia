@@ -2,6 +2,8 @@
 
 H09 conserva tres conjuntos separados. No es un conjunto de entrenamiento con etiquetas de incidentes verificados.
 
+Desde el 9 de diciembre también existe una [selección pública compartida en Git](../../data/datasets/pilot/README.md), con tablas JSONL deduplicadas y originales seleccionados. Los comandos `dataset:add`, `dataset:build` y `dataset:check` permiten incorporar ejecuciones de otros integrantes sin base de datos. Es un flujo distinto del export privado de PostgreSQL descrito aquí; no publica declaraciones ciudadanas.
+
 | Archivo | Unidad de fila | Campos y unidades |
 | --- | --- | --- |
 | `risk-cells.csv` | Ejecución / celda H3 r8 / amenaza / horizonte | Índice 0–100 (no probabilidad), nivel, calidad, referencia UTC, horizonte en horas, modo, versión de código, hash del diseño y fuentes |
@@ -34,4 +36,4 @@ Un vacío en índice o precipitación significa dato ausente; no se rellena con 
 - PostgreSQL conserva metadatos y referencias; `data/runtime/objects` conserva los bytes por SHA-256 y verifica su integridad al leer.
 - Cada descarga es una captura nueva; un nuevo hash no reemplaza el anterior. No hay borrado automático de objetos ni caducidad física de resultados en H09.
 - Antes de una limpieza manual, conservar todos los objetos referidos por capturas, ejecuciones y exports retenidos. Los archivos parciales de una ejecución fallida no se publican como capas vigentes.
-- El tamaño local se revisa con las herramientas del sistema; no se suben bases, credenciales, objetos, exports completos ni rasters a Git. Las políticas de cuota/retención de nube se definirán cuando se habilite ese entorno.
+- El tamaño local se revisa con las herramientas del sistema; no se suben bases, credenciales, almacenes de objetos completos, exports privados ni rásteres grandes a Git. La selección pública de `data/datasets/pilot` sí se versiona con sus fuentes explícitas y comprobadas. Las políticas de cuota/retención de nube se definirán cuando se habilite ese entorno.

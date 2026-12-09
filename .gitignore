@@ -48,6 +48,9 @@ data/evidence/basin-weather/**/batch-*.json
 !data/evidence/basin-weather/20261207T224525645332Z/batch-*.json
 !data/evidence/basin-weather/20261208T041033825828Z/batch-*.json
 !data/evidence/basin-weather/20261209T010843086422Z/batch-*.json
+!data/evidence/basin-weather/20261209T032350615582Z/batch-*.json
+!data/evidence/basin-weather/20261209T142354615999Z/batch-*.json
+!data/evidence/basin-weather/20261209T152129904199Z/batch-*.json
 data/evidence/historical-case/**/past-*.json
 data/evidence/historical-case/**/future-*.json
 !data/evidence/historical-case/20261208T040936711488Z/past-*.json

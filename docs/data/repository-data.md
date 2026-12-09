@@ -8,6 +8,7 @@ El repositorio conservará el código, los contratos, los parámetros, los ejemp
 | Recortes pequeños de D8, área aportante, elevación, pendiente, cauces y HAND | Se conservarán en las carpetas de evidencia del piloto utilizadas por las pruebas. |
 | Capturas meteorológicas de referencia | Se versionarán sus bytes originales junto con la procedencia. Las excepciones de `.gitignore` identificarán las carpetas seleccionadas. |
 | Capturas nuevas durante las pruebas de operación | Sus respuestas crudas permanecerán locales hasta seleccionar un caso reproducible y documentar su incorporación. |
+| Dataset público compartido | `data/datasets/pilot/` agrupa ejecuciones completas, conserva fuentes seleccionadas y genera tablas sin duplicar repeticiones. Se actualiza con `dataset:add`; `dataset:check -- --tracked` comprueba que las fuentes se incluyan en Git. No contiene declaraciones privadas. |
 | Bases SQLite, dependencias, archivos de configuración privada y exportaciones | Permanecerán locales conforme a `.gitignore`. |
 | `entregas/` | Se conservará como área local de preparación. El historial del repositorio representará las publicaciones por hitos. |
 

@@ -1,5 +1,7 @@
 # Estado del proyecto · integración local v1
 
+**Datos compartidos:** el [dataset público del piloto](../../data/datasets/pilot/README.md) permite aportar ejecuciones completas mediante `dataset:add`, regenerar tablas y comprobar fuentes en Git. Publicación inicial: 9 ejecuciones, 5 muestras distintas, 4 repeticiones agrupadas, 1560 filas de resultados y 80 de lluvia de modelo. No incluye incidentes verificados ni declaraciones privadas; el export PostgreSQL continúa separado.
+
 ## Consolidación actual H08/H09/H10
 
 | Hito | Estado actual | Requisito de cierre |
