@@ -252,3 +252,38 @@ def test_api_storage_failure_returns_503_not_receipt(tmp_path, monkeypatch):
         )
         assert response.status_code == 503
         assert "private details" not in response.text and "report_id" not in response.text
+
+
+def test_delayed_cycle_does_not_publish_or_extend_dates(pgstore, saved_bundle):
+    from datetime import timedelta
+
+    folder, source = saved_bundle
+    reference = instant(load_json(source.read_bytes())["reference_time"])
+    now = reference
+
+    def delayed():
+        nonlocal now
+        now += timedelta(hours=1)
+        return reference.isoformat(), folder.name, str(source)
+
+    with pytest.raises(ValueError, match="venció"):
+        refresh_shared(pgstore, clock=lambda: now, builder=delayed)
+    assert latest_publication(pgstore, reference) is None
+    with pgstore._connect() as db:
+        assert (
+            db.execute("SELECT status FROM vigia.pipeline_cycles").fetchone()["status"] == "failed"
+        )
+
+
+def test_failed_object_storage_never_publishes(pgstore, saved_bundle, monkeypatch):
+    folder, source = saved_bundle
+
+    def unavailable(raw):
+        raise OSError("controlled object storage failure")
+
+    monkeypatch.setattr(pgstore.objects, "put", unavailable)
+    with pytest.raises(OSError):
+        publish_bundle(pgstore, folder, source, version="test")
+    with pgstore._connect() as db:
+        assert db.execute("SELECT count(*) AS n FROM vigia.latest_publication").fetchone()["n"] == 0
+        assert db.execute("SELECT count(*) AS n FROM vigia.run_outputs").fetchone()["n"] == 0

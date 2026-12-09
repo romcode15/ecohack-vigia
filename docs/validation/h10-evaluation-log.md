@@ -1,12 +1,14 @@
 ﻿# H10 Evaluation Log
 
-## Identidad de la corrida
+El registro inicial que sigue corresponde al PR #26 y se distingue de la aceptación integrada descrita al final. La corrección r10 → r8 es documental: no cambia parámetros ni resultados.
+
+## Identidad de la corrida inicial
 
 - Fecha de registro: 2026-12-09
-- Repo: `C:\Users\User\Documents\ecohack-vigia`
+- Repo: `ecohack-vigia` (ruta local del autor inicial no usada como identidad de la evidencia).
 - Rama: `feat/h10-validacion-consolidacion`
 - Commit: `5b8e2d03703dcd1f8cdf16919d269b2d8cb3754a`
-- Base incluida: `61eec24` (H08 merge) + cambios H08 locales en rama fuente
+- Base inicial declarada: `61eec24` (cierre H07) y cambios H08 locales en la rama fuente. El merge H08 inicial es `bb88b9c`.
 - Sistema: Windows (win32)
 
 ## Inventario de episodios (tamizaje)
@@ -26,7 +28,7 @@ Conteo: candidatos=3, admisibles para métrica de acierto=0, excluidos=2, ambigu
 - Protocolo: `data/validation/damas-case-v2.json` (damas-case-v2)
 - Captura: `data/evidence/historical-case/20261209T010946854118Z`
 - Corrida preventiva comparada: `data/evidence/preventive/20261209T011300048329Z`
-- Comparación: `data/evidence/historical-case/20261208T040936711488Z/comparison.json`
+- Comparación del catálogo vigente: `data/evidence/historical-case/20261209T010946854118Z/comparison.json`.
 - Referencia temporal: 2025-03-10T12:00:00Z (una hora, diseño H04C)
 - Resultado: 0 incidentes admisibles; hits/lead_time/terrain_vs_rain_performance = null/no estimable.
 
@@ -71,3 +73,14 @@ Conteo: candidatos=3, admisibles para métrica de acierto=0, excluidos=2, ambigu
 ## Decisión
 
 Piloto exploratorio defendible solo como reconstrucción trazable con límites explícitos. No valida capacidad predictiva.
+
+## Aceptación integrada sobre H09 local · 9 de diciembre
+
+El registro anterior corresponde a la entrega inicial; esta sección añade la comprobación sobre `7a37327` sin atribuirle pruebas que no se habían ejecutado.
+
+- Plan previo: [h10-local-plan.md](h10-local-plan.md), con hash registrado en la [evidencia local](../../data/evidence/local-acceptance/h10-957a8c91ea.json).
+- Tres ejecuciones de reconstrucción, referencias UTC 01:00, 03:00 y 14:00 del 9 de diciembre. No son horas contiguas ni monitorización en vivo. Se comprobaron cuatro capas, hashes, calidad, publicación, duplicados, vencimiento, fallo de fuente y recuperación.
+- Caso descriptivo reproducido en `20261209T151145025574Z`, contra el reporte congelado. No se cambiaron fórmulas ni umbrales; siguen sin ser estimables precisión y anticipación.
+- Ciclo actual H09 con referencia 15:00 UTC y [recorrido HTTP](../../data/evidence/local-integration/h09-2026-12-09T15-22-07-083Z.json), con persistencia y recuperación comprobadas.
+- Resultado final: 129 pruebas backend, 63 front/dominio y 9 de red; TypeScript, Ruff, integridad y exportaciones aprobados. Detalle en la [revisión integrada](../project/reviews/2026-12-09-h08-h10-integracion.md).
+- Aceptación física: **pendiente del equipo**, incluidos TalkBack, VoiceOver, texto ampliado y carga. H08/H10 no se cierran con los resultados automáticos; H09 conserva su cierre local.

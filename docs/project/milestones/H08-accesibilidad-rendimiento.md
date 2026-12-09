@@ -1,10 +1,21 @@
 # H08 · Accesibilidad y rendimiento en Android e iOS
 
-- **Fecha:** 8 de diciembre de 2026.
+- **Fecha inicial:** 8 de diciembre de 2026. Correcciones integradas: 9 de diciembre de 2026.
 - **Responsable previsto:** Henry (`@HenryPaul11`).
-- **Rama de implementación:** `feat/h08-accesibilidad-rendimiento` (creada desde `dev` en `61eec24`).
+- **Rama inicial:** `feat/h08-accesibilidad-rendimiento`. Corrección sobre H09 local: `fix/h08-h10-local-acceptance`, base `7a37327`.
 - **Base y destino del PR:** `dev`.
-- **Estado:** Implementación y pruebas automatizadas/exportaciones completas; **pendiente de verificación física con TalkBack (Android), VoiceOver (iPhone) y escalado de texto en dispositivos reales** antes de cerrar el PR.
+- **Estado:** corrección técnica preparada; **pendiente de confirmación física del equipo antes del cierre**. El líder eligió incluir TalkBack, VoiceOver, texto ampliado y recorridos físicos ahora; no se aplazan automáticamente a H11.
+
+## Correcciones sobre el dev con H09
+
+- Se conserva el formulario real y su clave/fecha de reintento. Se reescriben los textos dañados en UTF-8, sin importar componentes inexistentes de otra estructura.
+- El mapa actualiza la feature, cobertura parcial, estilo y etiqueta aunque los IDs no cambien. La etiqueta sigue siendo un nodo con `textContent`, no HTML recibido del servidor.
+- Ambos mapas reenvían su geometría después de una nueva señal de documento listo, incluyendo recarga o cambio de movimiento reducido. La selección ordinaria sigue enviando payloads incrementales.
+- Cinco regresiones nuevas ejecutan la lógica del documento y los adaptadores nativos/web reales con hooks y puentes controlados. No certifican GPU, lector ni layout físico.
+- Se conserva íntegro el backend H09 y su lockfile. El `pg_store.py`, esquema alternativo e imports rotos de la rama anterior no se incorporan.
+- [Guion y registro físico](../../team/H08_H10_PHYSICAL.md). La línea base física anterior no está disponible; no se inventan tiempos antes/después. Los resultados Node de abajo conservan su alcance sintético.
+
+Lo siguiente conserva el registro inicial, con su matriz física pendiente; la evidencia técnica nueva se registra en la revisión integrada H08/H10.
 
 ---
 

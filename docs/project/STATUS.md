@@ -1,5 +1,15 @@
 # Estado del proyecto · integración local v1
 
+## Consolidación actual H08/H09/H10
+
+| Hito | Estado actual | Requisito de cierre |
+| --- | --- | --- |
+| H08 | Corrección técnica: cobertura parcial, recarga de mapas y UTF-8 | Confirmación física Android/iPhone con lector, texto ampliado y carga |
+| H09 | Cerrado local e integrado por PR #29 | Supabase/HTTPS aplazados por decisión 0004; no se reabre |
+| H10 | Caso histórico reproducido y tres ciclos locales secuenciales comprobados | Aceptación física del candidato, sin afirmar precisión predictiva |
+
+El líder eligió incluir la aceptación física ahora. [Guion y formulario](../team/H08_H10_PHYSICAL.md). Los ciclos de H10 usan fuentes reales y referencias no contiguas; no prueban observación horaria continua ni cron remoto. [Plan previo](../validation/h10-local-plan.md).
+
 Actualizado el 9 de diciembre de 2026. La app integra FastAPI, el motor exploratorio del Damas y la recepción y consulta de reportes provinciales. **Los puntos 1 y 2, pruebas funcionales y conexión/actualización, están cerrados para la v1 local.** El usuario confirmó los recorridos en Android e iPhone. [Aceptación H07 y alcance de la evidencia](milestones/H07-aceptacion-funcional-local.md) · [Implementación H06](milestones/H06-integracion-local-v1.md).
 
 | Área | Disponible | Límite actual |
@@ -19,9 +29,9 @@ La herramienta de revisión visual automática no pudo iniciarse. Posteriormente
 
 Supabase, despliegue, APIs de IA, simulador, fotos, revisión humana y notificaciones tienen fases posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
 
-El siguiente hito en curso es **H08, accesibilidad y rendimiento**, en la rama `feat/h08-accesibilidad-rendimiento` hacia `dev`. Se implementaron las correcciones de contraste WCAG (`>= 4.5:1` en niveles, categorías y errores), superficies táctiles `>= 48` en controles principales, encabezados/anuncios para lectores, alternativas nativas de selección de zonas en Mapa y Reportar, escape del visor WebView, virtualización con `FlatList`, payloads incrementales de Leaflet y `timeFormatter` cacheado. Las 57 pruebas de dominio/contrato/regresión H08, las 8 de red móvil, TypeScript, el benchmark `scripts/benchmark-h08.mjs` (hasta 1 000 reportes sintéticos) y las exportaciones web y Android se verificaron localmente; la comprobación física con TalkBack, VoiceOver y texto al 200 % en Android e iPhone permanece **pendiente**. [Registro y matriz H08](milestones/H08-accesibilidad-rendimiento.md).
+**H08:** las mejoras iniciales de contraste, objetivos táctiles, encabezados, alternativas al mapa y virtualización se conservan. La consolidación parte de `dev` con H09 y añade regresiones de cobertura y recarga, manteniendo formulario y reintentos. La rama anterior no se fusiona íntegra porque introducía imports inexistentes y un backend duplicado. El benchmark sigue siendo Node; TalkBack, VoiceOver, texto ampliado y rendimiento físicos requieren confirmación. [Registro H08](milestones/H08-accesibilidad-rendimiento.md).
 
-**H10, validaci?n del motor y consolidaci?n de la versi?n piloto** (rama `feat/h10-validacion-consolidacion`, base local con H08): se consolid? el alcance como piloto exploratorio del Damas, se version? el protocolo v1.0 sin reescribir protocolos previos, y se registr? la evaluaci?n con regla de salida honesta: no hay incidentes admisibles para acierto/anticipaci?n, por lo que no se valida capacidad predictiva. La comparaci?n lluvia-sola vs Vig?a y los manifiestos/hashes quedan como evidencia descriptiva reproducible; H09 (persistencia compartida/dataset) y la verificaci?n f?sica H08 siguen pendientes para aceptaci?n final/publicaci?n. [Registro H10](milestones/H10-validacion-consolidacion.md) ? [Protocolo v1.0](../validation/protocol-v1.0.md) ? [Bit?cora](../validation/h10-evaluation-log.md).
+**H10:** el piloto Damas utiliza 78 celdas H3 r8. El caso descriptivo se reprodujo con el reporte congelado; no hay incidentes admisibles ni episodios independientes para medir acierto/anticipación. Tres ciclos secuenciales de reconstrucción con fuentes reales comprobaron publicación, duplicados, vencimiento y recuperación en una base aislada. H09 local está integrado; la aceptación física final sigue pendiente. [Registro H10](milestones/H10-validacion-consolidacion.md) · [Protocolo](../validation/protocol-v1.0.md) · [Bitácora](../validation/h10-evaluation-log.md).
 
 - [Preparar el backend y los servicios locales](../../apps/api/README.md).
 - [Abrir la app en el celular](../team/MOBILE_DEMO.md).

@@ -19,7 +19,7 @@ export default memo(function ReportMap({
   territory, reports, selectedId, onMessage, showTiles = true, onTileStatus, reducedMotion = false,
 }: ReportMapProps) {
   const ref = useRef<WebView<Record<never, never>>>(null);
-  const [ready, setReady] = useState(false);
+  const [readyEpoch, setReadyEpoch] = useState(0);
   const initSent = useRef(false);
   const lastReports = useRef<CitizenReport[] | null>(null);
   const source = useMemo(() => ({ html: reportMapDocument(reducedMotion) }), [reducedMotion]);
@@ -34,15 +34,15 @@ export default memo(function ReportMap({
       selectedId,
       showTiles,
     });
-  }, [territory, reports, selectedId, showTiles]);
+  }, [territory, reports, selectedId, showTiles, readyEpoch]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!readyEpoch) return;
     initSent.current = true;
     lastReports.current = reports;
     const encoded = JSON.stringify(payload).replace(/</g, '\\u003c');
     ref.current?.injectJavaScript('window.vigiaReportRender(' + encoded + ');true;');
-  }, [payload, ready, reports]);
+  }, [payload, readyEpoch, reports]);
 
   return <View style={{ height: 330, overflow: 'hidden', borderRadius: 17 }}
     accessibilityLabel="Mapa provincial interactivo de reportes ciudadanos. Puedes usar el selector accesible de zonas debajo si usas lector de pantalla.">
@@ -58,7 +58,7 @@ export default memo(function ReportMap({
         if (value?.type === 'vigia:ready') {
           initSent.current = false;
           lastReports.current = null;
-          setReady(true);
+          setReadyEpoch(value => value + 1);
           return;
         }
         const tileErr = tileErrorFromMessage(value);

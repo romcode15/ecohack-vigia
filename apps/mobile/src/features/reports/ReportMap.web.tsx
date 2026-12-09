@@ -10,7 +10,7 @@ export default memo(function ReportMap({
   territory, reports, selectedId, onMessage, showTiles = true, onTileStatus, reducedMotion = false,
 }: ReportMapProps) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [ready, setReady] = useState(false);
+  const [readyEpoch, setReadyEpoch] = useState(0);
   const initSent = useRef(false);
   const lastReports = useRef<CitizenReport[] | null>(null);
   const document = useMemo(() => reportMapDocument(reducedMotion), [reducedMotion]);
@@ -25,7 +25,7 @@ export default memo(function ReportMap({
       selectedId,
       showTiles,
     });
-  }, [territory, reports, selectedId, showTiles]);
+  }, [territory, reports, selectedId, showTiles, readyEpoch]);
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -33,7 +33,7 @@ export default memo(function ReportMap({
       if (event.data?.type === 'vigia:ready') {
         initSent.current = false;
         lastReports.current = null;
-        setReady(true);
+        setReadyEpoch(value => value + 1);
         return;
       }
       const tileErr = tileErrorFromMessage(event.data);
@@ -45,13 +45,17 @@ export default memo(function ReportMap({
   }, [onMessage, onTileStatus]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!readyEpoch) return;
     initSent.current = true;
     lastReports.current = reports;
     frame.current?.contentWindow?.postMessage(payload, '*');
-  }, [ready, payload, reports]);
+  }, [readyEpoch, payload, reports]);
 
   return <iframe ref={frame} title="Mapa provincial de reportes ciudadanos" srcDoc={document}
-    onLoad={() => setReady(true)} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+    onLoad={() => {
+      initSent.current = false;
+      lastReports.current = null;
+      setReadyEpoch(value => value + 1);
+    }} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
     style={{ height: 330, width: '100%', border: 0, borderRadius: 17 }} />;
 });

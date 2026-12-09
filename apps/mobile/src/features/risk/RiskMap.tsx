@@ -19,7 +19,7 @@ export default memo(function RiskMap({
 }: RiskMapProps) {
   // WebView 14 defaults its extra-props generic to undefined, yielding never under strict TS.
   const webview = useRef<WebView<Record<never, never>>>(null);
-  const [ready, setReady] = useState(false);
+  const [readyEpoch, setReadyEpoch] = useState(0);
   const sentData = useRef<RiskCollection | null>(null);
   const source = useMemo(() => ({ html: mapDocument(reducedMotion) }), [reducedMotion]);
   useEffect(() => { sentData.current = null; }, [source]);
@@ -29,14 +29,14 @@ export default memo(function RiskMap({
     return needsFull
       ? mapPayload(data, asOf, selectedId, showTiles, { centerSelected })
       : mapUpdatePayload(data, asOf, selectedId, showTiles, { centerSelected });
-  }, [data, asOf, selectedId, showTiles, centerSelected]);
+  }, [data, asOf, selectedId, showTiles, centerSelected, readyEpoch]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!readyEpoch) return;
     sentData.current = data;
     const encoded = JSON.stringify(payload).replace(/</g, '\\u003c');
     webview.current?.injectJavaScript('window.vigiaRender(' + encoded + ');true;');
-  }, [payload, ready, data]);
+  }, [payload, readyEpoch, data]);
 
   return <View style={{ height: 320, overflow: 'hidden', borderRadius: 17 }}
     accessibilityLabel="Mapa interactivo preventivo por zonas. Si usas lector de pantalla, puedes utilizar la lista accesible de zonas debajo.">
@@ -53,7 +53,7 @@ export default memo(function RiskMap({
         try { value = JSON.parse(event.nativeEvent.data); } catch { return; }
         if (typeof value === 'object' && value !== null && (value as { type?: string }).type === 'vigia:ready') {
           sentData.current = null;
-          setReady(true);
+          setReadyEpoch(value => value + 1);
         }
         const tileErr = tileErrorFromMessage(value);
         if (tileErr !== null) onTileStatus?.(tileErr);

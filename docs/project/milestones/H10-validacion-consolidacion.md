@@ -1,19 +1,19 @@
 ﻿# H10 - Validación del motor y consolidación de la versión piloto
 
 - Fecha de registro: 2026-12-09
-- Responsable: por asignar (registro preparado en rama de trabajo)
-- Rama: `feat/h10-validacion-consolidacion`
-- Base de trabajo: `feat/h08-accesibilidad-rendimiento` (incluye H08 local; H09 no integrado en este repo)
-- Commit evaluado: `5b8e2d03703dcd1f8cdf16919d269b2d8cb3754a`
-- PR destino: `dev` (no creado en esta sesión)
-- Estado: consolidación documental/técnica de piloto exploratorio; **no valida capacidad predictiva**
+- Responsable del hito: Henry (`@HenryPaul11`); consolidación final solicitada por el líder.
+- Rama de consolidación: `fix/h08-h10-local-acceptance`.
+- Base de trabajo: `7a37327`, `dev` con H09 local integrado por PR #29.
+- Candidato: se identifica por el commit del PR integrado y el registro físico del equipo.
+- PR destino: `dev`.
+- Estado: consolidación técnica local; **pendiente de aceptación física antes del cierre**. No valida capacidad predictiva.
 
 ## A. Alcance congelado y plan de evaluación
 
 ### Qué promete la v1 (piloto exploratorio)
 
 - Estimaciones exploratorias de amenaza para la cuenca piloto Damas/Alluriquín (Santo Domingo de los Tsáchilas): desbordamiento y deslizamiento superficial por lluvia, horizontes 6 h y 24 h.
-- Consulta contextual por celda (nivel, índice 0-100, fuentes, fechas, vigencia, cobertura/calidad, causas de gris) sobre la malla H3 res. 10 del piloto (78 celdas).
+- Consulta contextual por celda (nivel, índice 0-100, fuentes, fechas, vigencia, cobertura/calidad, causas de gris) sobre la malla H3 r8 del piloto (78 celdas).
 - Recepción y consulta provincial de reportes ciudadanos (732 zonas H3 r7, incluida La Concordia), con separación real/demostración y paginación.
 - Visibilidad de límites: parámetros provisionales, reconstrucción exploratoria (`historical_replay`), avisos no habilitados, revisión humana pendiente.
 
@@ -23,7 +23,7 @@
 - No estima probabilidad calibrada de ocurrencia; el índice 0-100 es una escala de condiciones.
 - No evalúa rutas, seguridad de viaje, caudales, obras hidráulicas, socavación ni deslizamientos profundos.
 - No hay emisión/push de avisos, revisión humana operativa, fotos, IA generativa, simulador, entrenamiento automático ni expansión provincial del modelo preventivo.
-- No hay persistencia compartida Supabase/H09 integrada en este árbol; la publicación/aceptación final depende de integrar H08+H09.
+- H09 local está integrado: PostgreSQL, objetos y dataset. Supabase/HTTPS y automatización remota están aplazados por la decisión 0004; no se declaran probados.
 - No se declara compatibilidad CAP ni preparación para operación de emergencias.
 
 ### Versiones de protocolo (conservadas)
@@ -39,7 +39,7 @@
 
 - Inventario usado: `data/validation/episodes.screening.json` (tamizaje, no inventario de referencia aceptado).
 - Episodios completos de ajuste/prueba independientes: **no disponibles**. El caso Damas 2025-03-10 ya fue observado en H05/H05B y queda como **caso descriptivo/reconstrucción**, no como prueba independiente.
-- Dominio evaluable: 78 celdas H3 res. 10 del piloto Damas; solo celdas con calidad no gris para la capa/horizonte evaluado.
+- Dominio evaluable: 78 celdas H3 r8 del piloto Damas; solo celdas con calidad no gris para la capa/horizonte evaluado.
 - Fenómenos cubiertos: crecida/desbordamiento y deslizamiento superficial por lluvia. Caída de rocas, flujos de detritos y otros tipos quedan excluidos.
 - Precisión espacial/temporal: sin geometría de huella ni hora de inicio verificada no se calcula acierto por hexágono ni anticipación. Fecha diaria => evaluación diaria; si falta, `no_evaluable`.
 - Tolerancias: no se amplían después de ver resultados. No se infiere coordenada desde nombre de localidad.
@@ -57,6 +57,8 @@
 | 2026-12-08 | `data/validation/damas-case-v2.json` | Nueva versión de protocolo de caso | Recaptura por pérdida de originales; conserva alcance de una hora | Permite reconstrucción reproducible; no crea prueba independiente |
 | 2026-12-08 | `data/pilot/reproducible-inputs.json` | Catálogo de reemplazos completos | Seleccionar capturas con hashes completos | Fija insumos reproducibles; originales faltantes siguen auditados |
 | 2026-12-09 | `docs/validation/protocol-v1.0.md` | Consolidación H10 | Cerrar alcance y regla de salida | No cambia índices/umbrales; fija interpretación de piloto |
+| 2026-12-09 | Resolución declarada r10 → r8 | Corrección documental | La malla implementada ya era r8 | No cambia geometría, fórmulas, umbrales ni resultados |
+| 2026-12-09 | `docs/validation/h10-local-plan.md` | Aceptación integrada antes de ejecutarla | H09 se acepta local; prueba física confirmada por equipo antes del cierre | Tres reconstrucciones secuenciales, sin afirmar monitorización horaria continua |
 
 No se retocaron umbrales para mejorar coincidencias.
 
@@ -91,7 +93,7 @@ La fecha de publicación no se usa como hora de inicio. No se infieren coordenad
 
 ### Comparación reproducible (lluvia sola vs Vigía)
 
-Artefactos: `data/evidence/historical-case/20261208T040936711488Z/comparison.json` y corrida reproducible `20261209T011300048329Z`.
+Artefactos: `data/evidence/historical-case/20261209T010946854118Z/comparison.json` y corrida reproducible `20261209T011300048329Z`. La nueva ejecución local `20261209T151145025574Z` reprodujo el reporte congelado sin descarga ni cambio de parámetros.
 
 | Capa | Celdas evaluables / grises | Vigía (conteo) | Lluvia sola (conteo) | Área-tiempo Vigía (km²·h) | Área-tiempo lluvia sola (km²·h) | Aciertos | Anticipación |
 | --- | ---: | --- | --- | ---: | ---: | --- | --- |
@@ -115,17 +117,18 @@ Se aplica la regla de salida del issue/protocolo: se entrega reconstrucción his
 - `scripts/check-local-v1.mjs`: integración HTTP local con DBs temporales aisladas (`tmp/`), reloj de prueba, cuatro capas, fallback demo, segregación real/demostración, avisos explícitamente deshabilitados. No usa pronóstico en vivo ni dispositivo físico.
 - Contrato: `validate_risk_cells` rechaza fechas inconsistentes, fuentes futuras, celdas unknown mal formadas; `latest()` exige vigencia < referencia+1h.
 
-### No ejecutado en esta sesión / límite
+### Aceptación local integrada
 
-- No se ejecutaron 3 ciclos consecutivos contra servicios externos reales (Open-Meteo/API desplegada) porque H09/despliegue no está integrado y no se deben interrumpir servicios ajenos.
-- La verificación de programador/cron en entorno de despliegue queda pendiente de H09/operación.
-- La prueba E2E física Android/iPhone de H08 sigue pendiente (ver H08).
+- Se ejecutaron **tres ciclos secuenciales de reconstrucción** en PostgreSQL local aislado, con capturas reales de referencias 01:00, 03:00 y 14:00 UTC del 9 de diciembre. No son horas contiguas observadas en vivo. Se conservan reloj de reproducción, horas reales de cálculo/publicación, recuperaciones y calidad.
+- Evidencia: `data/evidence/local-acceptance/h10-957a8c91ea.json`. Incluye 12 capas, fuente caída controlada, recuperación, duplicados ignorados e indisponibilidad al vencer. La disponibilidad a la referencia histórica sigue sin verificar.
+- El caso histórico se reprodujo con el mismo reporte; las nuevas pruebas no crean incidentes admisibles ni métricas de precisión.
+- El programador remoto queda aplazado para el despliegue. La prueba física Android/iPhone es requisito vigente antes del cierre, a confirmar por el equipo en el [registro](../../team/H08_H10_PHYSICAL.md).
 
 ## D. Claridad de la información y seguimiento
 
 ### Integración H08
 
-La rama incluye H08 (commit `0a06b6b`). No se removieron funciones H07. Ver `docs/project/milestones/H08-accesibilidad-rendimiento.md`.
+La consolidación parte de H09 local y corrige H08 conservando el formulario y sus reintentos. No se integran el backend paralelo ni los imports inexistentes de la rama anterior. Ver `docs/project/milestones/H08-accesibilidad-rendimiento.md`.
 
 ### Revisión de estados visibles (código actual)
 
@@ -137,28 +140,28 @@ La rama incluye H08 (commit `0a06b6b`). No se removieron funciones H07. Ver `doc
 ### Brechas conocidas (no cerradas en H10 por dependencia)
 
 - No hay panel de revisión humana. El listado indica "Sin revisar" y la API responde `review_available:false`.
-- No se agregaron campos de revisión/atención/vigencia de reportes en backend (dependen de esquema/permiso H09).
+- La revisión/atención/vigencia humana no se habilita en este piloto local. El esquema y los permisos de recepción de H09 no acreditan atención institucional.
 - No se implementó geocodificación inversa automática; se mantienen etiquetas de zona/hexágono y H3 técnico para trazabilidad.
 
 ### Decisión sobre seguimiento humano mínimo
 
-**Aplazada para coordinación con H09.** Motivo: requiere esquema de estados separados (recibido/revisado/atención/vigencia), permisos, auditoría de quién/cuándo/evidencia/motivo y no debe simular atención institucional. Mientras tanto la UI/API mantiene visible `Sin revisar`/`review_available:false` y ausencia de atención/coordinación.
+**Aplazada explícitamente fuera de esta consolidación local.** Requiere estados separados, permisos y auditoría de evidencia/persona/fecha; no se simula atención institucional. La UI/API conserva `Sin revisar`, `review_available:false` y ausencia de atención/coordinación. H09 local ya está implementado; esta decisión no lo vuelve a abrir.
 
 ## E. Versión candidata y aceptación
 
 ### Candidato
 
-- Commit candidato para esta consolidación documental: `5b8e2d03703dcd1f8cdf16919d269b2d8cb3754a` (rama `feat/h10-validacion-consolidacion`).
-- Candidato publicable: **no fijado** hasta integrar H09 y completar aceptación física H08 + smoke de despliegue.
+- Candidato técnico local: commit del PR de `fix/h08-h10-local-acceptance`, registrado al publicar y en la ficha física. Base `7a37327`; H09 local está incluido.
+- Aceptación final: **pendiente de confirmación física H08/H10** sobre ese candidato. No se promueve una versión pública en esta entrega.
 
 ### Defectos/limitaciones abiertas
 
 | ID | Severidad | Descripción | Estado |
 | --- | --- | --- | --- |
 | H10-L1 | Alta | No hay episodios admisibles para validar acierto/anticipación | Limitación de evidencia; documentada |
-| H10-L2 | Alta | H09 no integrado (persistencia compartida/dataset/adaptador) | Bloquea aceptación final/publicación |
+| H10-L2 | Resuelta local | H09 integrado por PR #29: PostgreSQL, objetos y dataset | Nube aplazada, no declarada probada |
 | H10-L3 | Alta | Verificación física H08 Android/iPhone pendiente | Bloquea cierre H08 |
-| H10-L4 | Media | Ciclo horario no observado en despliegue real | Pendiente H09/operación |
+| H10-L4 | Media | Sin observación horaria continua ni cron remoto | Tres ciclos de reconstrucción comprobados; monitorización remota aplazada |
 | H10-L5 | Media | Sin revisión humana de reportes | Decisión aplazada |
 | H10-L6 | Baja | 16 respuestas Open-Meteo originales ausentes (reemplazos auditados) | Documentado; no presentar como recuperadas |
 
@@ -182,4 +185,4 @@ Ver sección final del registro y `docs/validation/h10-evaluation-log.md`.
 
 ## Decisión de versión
 
-**Aceptable como piloto exploratorio técnico-documental**, condicionado a: (a) integración H08+H09, (b) aceptación física H08, (c) smoke de despliegue/ciclo H09, (d) mantener mensajes sin afirmación predictiva. **No aceptable como validación de capacidad predictiva** por falta de incidentes admisibles y prueba independiente.
+**Candidato a piloto exploratorio local**, con H09 integrado, correcciones H08 y reconstrucción histórica reproducida. La aceptación física del equipo sigue pendiente antes del cierre, conforme a la elección del líder. Supabase, HTTPS y publicación pública permanecen aplazados. No se afirma capacidad predictiva validada: faltan incidentes admisibles y prueba independiente.

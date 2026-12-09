@@ -9,7 +9,7 @@ Consolidar una versión piloto exploratoria del Damas con evidencia reproducible
 ## 2. Congelamiento previo
 
 - Versión evaluada: commit/entorno registrados en `docs/project/milestones/H10-validacion-consolidacion.md`.
-- Alcance: Damas/Alluriquín, flood/landslide, 6h/24h, 78 celdas H3 r10. Reportes: provincia, capa separada.
+- Alcance: Damas/Alluriquín, flood/landslide, 6h/24h, 78 celdas H3 r8. Reportes: provincia, capa separada.
 - Diseño de índice: `data/pilot/index-design.v0.1.json` (provisional, no calibrado por eventos).
 - Caso histórico congelado: `data/validation/damas-case-v2.json` (sha256 en archivo).
 - Catálogo de insumos: `data/pilot/reproducible-inputs.json`.

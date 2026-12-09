@@ -10,7 +10,7 @@ const [command, ...extra] = process.argv.slice(2);
 // Las pruebas nunca cargan una base personal desde .env.local.
 const localEnv = process.env.VIGIA_ENV_FILE || join(root, 'apps/api/.env.local');
 if (process.env.VIGIA_ENV_FILE && !existsSync(localEnv)) throw new Error('No existe el archivo de configuración indicado.');
-if (!['setup', 'demo', 'lint', 'test', 'test-geo', 'test-postgres'].includes(command) && existsSync(localEnv)) {
+if (!['setup', 'demo', 'load-demo', 'lint', 'test', 'test-geo', 'test-postgres', 'acceptance'].includes(command) && existsSync(localEnv)) {
   process.loadEnvFile(localEnv);
 }
 const env = {
@@ -40,6 +40,9 @@ if (command === 'setup') {
     args = [...base, 'pytest', ...targets, '-c', 'apps/api/pyproject.toml',
       '--basetemp', temporary, '-p', 'no:cacheprovider', ...extra];
   }
+  else if (command === 'acceptance') args = [...base, '--group', 'geo', '--group', 'postgres',
+    'python', '-m', 'vigia_api.acceptance', ...extra];
+  else if (command === 'load-demo') args = [...base, 'python', '-m', 'vigia_api.load_demo', ...extra];
   else if (command === 'lint') args = [...base, 'ruff', 'check',
     'apps/api/src', 'apps/api/tests', '--no-cache', ...extra];
   else {
