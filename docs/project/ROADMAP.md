@@ -12,6 +12,7 @@ Cada hito debe dejar una demostración reproducible, evidencia de comprobación 
 | H06 · Gestión y comunicación | Reportes, revisión humana, vigencia, estados de avisos, envío y recibos | Pruebas del ciclo completo, separación real/demo, destinatarios y plantillas. Evidencia en un Android físico para push. |
 | H07 · Exploración | Simulador aislado y explicación opcional por IA | Los escenarios no modifican operación ni notifican; las explicaciones no inventan datos ni acciones. |
 | H08 · Provincia | Ampliar el proceso ya comprobado | Cobertura medida por amenaza; cuencas incompletas no publicadas como completas; carga y operación observadas. |
+| H10 - Validaci?n y consolidaci?n piloto | Congelar alcance/protocolo, revisar inventario, comparar con lluvia sola y registrar robustez/limitaciones. | Protocolo versionado, inventario con exclusiones, comparaci?n reproducible o caso descriptivo justificado, l?mites visibles y decisi?n expl?cita; sin afirmar capacidad predictiva sin base admisible. |
 
 H04A entrega FastAPI, persistencia y capturas meteorológicas. H03A añade la delimitación exploratoria del Damas, drenaje, pendiente y HAND, con revisión local pendiente. [Backend H04A](milestones/H04A-api-and-ingestion.md) · [Terreno H03A](milestones/H03A-terreno-damas.md)
 
