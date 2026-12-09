@@ -51,7 +51,9 @@ class SnapshotConflict(ValueError):
     pass
 
 
-class Store:
+class SQLiteStore:
+    """Almacenamiento SQLite local: desarrollo, pruebas y la v1 en una sola computadora."""
+
     def __init__(self, path: Path):
         self.path = path
 
@@ -250,6 +252,10 @@ class Store:
                 },
                 "database_schema_version": db.execute("PRAGMA user_version").fetchone()[0],
             }
+
+
+# Nombre anterior, conservado para scripts y pruebas existentes.
+Store = SQLiteStore
 
 
 def iso_from_text(value: str) -> str:

@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 
 from .config import REPO_ROOT
-from .store import Store
+from .storage import Storage
 from .timeutil import canonical, instant, iso, load_json, utc_now
 
 NATURES = {"forecast", "archived_forecast", "archived_forecast_stitched"}
@@ -215,7 +215,11 @@ def capture_view(metadata: dict, *, now: datetime, max_age_minutes: int) -> dict
 
 
 def fetch_weather(
-    store: Store, point_id: str, *, client: httpx.Client | None = None, now: datetime | None = None
+    store: Storage,
+    point_id: str,
+    *,
+    client: httpx.Client | None = None,
+    now: datetime | None = None,
 ) -> tuple[dict, bytes]:
     point = get_point(point_id)
     started = now or utc_now()
@@ -257,7 +261,7 @@ def fetch_weather(
     return metadata, response.content
 
 
-def import_weather_evidence(store: Store, directory) -> list[dict]:
+def import_weather_evidence(store: Storage, directory) -> list[dict]:
     summary = load_json((directory / "summary.json").read_bytes())
     point = get_point("alluriquin-anchor")
     if (summary["point"]["latitude"], summary["point"]["longitude"]) != (

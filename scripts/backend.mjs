@@ -19,13 +19,18 @@ if (command === 'setup') {
   args = ['sync', '--project', 'apps/api', '--locked', '--python', '3.13', ...extra];
 } else {
   const base = ['run', '--project', 'apps/api', '--locked', '--offline'];
-  if (command === 'test' || command === 'test-geo') {
+  if (command === 'test' || command === 'test-geo' || command === 'test-postgres') {
     if (command === 'test-geo') base.push('--group', 'geo');
+    // Integración PostgreSQL (H09): necesita VIGIA_TEST_DATABASE_URL hacia una base vigia_test*.
+    if (command === 'test-postgres') base.push('--group', 'postgres');
     const temporary = join(root, 'tmp', 'pytest-api-' + Date.now() + '-' + process.pid);
     if (!temporary.startsWith(join(root, 'tmp') + sep) || existsSync(temporary)) {
       throw new Error('La carpeta temporal de pruebas debe ser nueva y estar dentro de tmp/.');
     }
-    args = [...base, 'pytest', 'apps/api/tests', '-c', 'apps/api/pyproject.toml',
+    const targets = command === 'test-postgres'
+      ? ['apps/api/tests/test_postgres_schema.py', 'apps/api/tests/test_storage.py']
+      : ['apps/api/tests'];
+    args = [...base, 'pytest', ...targets, '-c', 'apps/api/pyproject.toml',
       '--basetemp', temporary, '-p', 'no:cacheprovider', ...extra];
   }
   else if (command === 'lint') args = [...base, 'ruff', 'check',
