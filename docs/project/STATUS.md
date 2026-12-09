@@ -19,7 +19,7 @@ La herramienta de revisión visual automática no pudo iniciarse. Posteriormente
 
 Supabase, despliegue, APIs de IA, simulador, fotos, revisión humana y notificaciones tienen fases posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
 
-El siguiente hito es **H08, accesibilidad y rendimiento**, con asignación prevista a Henry (`HenryPaul11`). El [plan de implementación y aceptación](../team/tasks/H08-accesibilidad-rendimiento.md) detalla la revisión de cinco pestañas, TalkBack/VoiceOver, texto ampliado, mapas, virtualización y mediciones antes/después. Su implementación se revisará mediante un PR hacia `dev`.
+El siguiente hito en curso es **H08, accesibilidad y rendimiento**, en la rama `feat/h08-accesibilidad-rendimiento` hacia `dev`. Se implementaron las correcciones de contraste WCAG (`>= 4.5:1` en niveles, categorías y errores), superficies táctiles `>= 48` en controles principales, encabezados/anuncios para lectores, alternativas nativas de selección de zonas en Mapa y Reportar, escape del visor WebView, virtualización con `FlatList`, payloads incrementales de Leaflet y `timeFormatter` cacheado. Las 57 pruebas de dominio/contrato/regresión H08, las 8 de red móvil, TypeScript, el benchmark `scripts/benchmark-h08.mjs` (hasta 1 000 reportes sintéticos) y las exportaciones web y Android se verificaron localmente; la comprobación física con TalkBack, VoiceOver y texto al 200 % en Android e iPhone permanece **pendiente**. [Registro y matriz H08](milestones/H08-accesibilidad-rendimiento.md).
 
 - [Preparar el backend y los servicios locales](../../apps/api/README.md).
 - [Abrir la app en el celular](../team/MOBILE_DEMO.md).

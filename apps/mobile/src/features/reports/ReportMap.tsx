@@ -1,22 +1,51 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import type { CitizenReport, ReportTerritory } from '../../domain/reports.ts';
-import { reportMapDocument, reportMapPayload } from './report-map-document';
+import { tileErrorFromMessage } from '../risk/map-document';
+import {
+  reportMapDocument, reportMapInitPayload, reportMapUpdatePayload,
+} from './report-map-document';
 
 export type ReportMapProps = {
   territory: ReportTerritory; reports: CitizenReport[]; selectedId: string | null;
   onMessage: (value: unknown) => void;
+  showTiles?: boolean;
+  onTileStatus?: (error: boolean) => void;
+  reducedMotion?: boolean;
 };
-export default function ReportMap({ territory, reports, selectedId, onMessage }: ReportMapProps) {
+
+export default memo(function ReportMap({
+  territory, reports, selectedId, onMessage, showTiles = true, onTileStatus, reducedMotion = false,
+}: ReportMapProps) {
   const ref = useRef<WebView<Record<never, never>>>(null);
   const [ready, setReady] = useState(false);
-  const source = useMemo(() => ({ html: reportMapDocument() }), []);
-  const payload = useMemo(() => reportMapPayload(territory, reports, selectedId), [territory, reports, selectedId]);
+  const initSent = useRef(false);
+  const lastReports = useRef<CitizenReport[] | null>(null);
+  const source = useMemo(() => ({ html: reportMapDocument(reducedMotion) }), [reducedMotion]);
+  useEffect(() => { initSent.current = false; lastReports.current = null; }, [source]);
+
+  const payload = useMemo(() => {
+    if (!initSent.current) {
+      return reportMapInitPayload(territory, reports, selectedId, showTiles);
+    }
+    return reportMapUpdatePayload({
+      reports: lastReports.current !== reports ? reports : undefined,
+      selectedId,
+      showTiles,
+    });
+  }, [territory, reports, selectedId, showTiles]);
+
   useEffect(() => {
-    if (ready) ref.current?.injectJavaScript('window.vigiaReportRender(' + JSON.stringify(payload).replace(/</g, '\\u003c') + ');true;');
-  }, [payload, ready]);
-  return <View style={{ height: 330, overflow: 'hidden', borderRadius: 17 }}>
+    if (!ready) return;
+    initSent.current = true;
+    lastReports.current = reports;
+    const encoded = JSON.stringify(payload).replace(/</g, '\\u003c');
+    ref.current?.injectJavaScript('window.vigiaReportRender(' + encoded + ');true;');
+  }, [payload, ready, reports]);
+
+  return <View style={{ height: 330, overflow: 'hidden', borderRadius: 17 }}
+    accessibilityLabel="Mapa provincial interactivo de reportes ciudadanos. Puedes usar el selector accesible de zonas debajo si usas lector de pantalla.">
     <WebView<Record<never, never>> ref={ref} source={source} originWhitelist={['*']}
       userAgent="VigiaPrototype/0.1 (educational)" javaScriptEnabled setSupportMultipleWindows={false}
       onShouldStartLoadWithRequest={request => {
@@ -26,8 +55,15 @@ export default function ReportMap({ territory, reports, selectedId, onMessage }:
       }} onMessage={event => {
         let value: any;
         try { value = JSON.parse(event.nativeEvent.data); } catch { return; }
-        if (value?.type === 'vigia:ready') setReady(true);
-        else onMessage(value);
+        if (value?.type === 'vigia:ready') {
+          initSent.current = false;
+          lastReports.current = null;
+          setReady(true);
+          return;
+        }
+        const tileErr = tileErrorFromMessage(value);
+        if (tileErr !== null) { onTileStatus?.(tileErr); return; }
+        onMessage(value);
       }} />
   </View>;
-}
+});

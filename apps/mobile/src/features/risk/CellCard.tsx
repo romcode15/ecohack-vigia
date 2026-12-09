@@ -1,28 +1,34 @@
+import { memo } from 'react';
 import { Text, View } from 'react-native';
 import { Body, Card, Divider, Label, SectionTitle, Tag, s } from '../../components/ui';
-import { formatTime, hazardLabels, isExpired, levelColors, levelLabels, reasonLabels, viewLevel } from '../../domain/risk.ts';
+import {
+  formatTime, hazardLabels, isExpired, levelLabels,
+  levelTagBackgrounds, levelTextColors, reasonLabels, viewLevel,
+} from '../../domain/risk.ts';
 import type { RiskCell, RiskCollection } from '../../domain/risk.ts';
 import { colors } from '../../theme';
 
-export function CellCard({ data, cell, asOf, compact = false }: {
+export const CellCard = memo(function CellCard({ data, cell, asOf, compact = false }: {
   data: RiskCollection; cell: RiskCell; asOf: string; compact?: boolean;
 }) {
   const level = viewLevel(cell, asOf);
   const p = cell.properties;
   return <Card>
-    <View style={s.between}><Label>ZONA CONSULTADA</Label><Tag text={levelLabels[level].toUpperCase()}
-      background={levelColors[level] + '20'} color={levelColors[level]} /></View>
+    <View style={s.between}><Label>ZONA CONSULTADA</Label>
+      <Tag text={levelLabels[level].toUpperCase()}
+        background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
+    </View>
     <SectionTitle>{p.label}</SectionTitle>
     <Body muted>{hazardLabels[data.metadata.hazard]} · próximas {data.metadata.horizon_hours} horas</Body>
     {level !== 'unknown' ? <>
-      <View style={s.row}>
-        <Text style={{ fontFamily: 'SpaceMono', fontSize: 36, color: levelColors[level] }}>{p.index}</Text>
+      <View accessible accessibilityLabel={`Índice orientativo ${p.index} de 100`} style={s.row}>
+        <Text style={{ fontFamily: 'SpaceMono', fontSize: 36, color: levelTextColors[level] }}>{p.index}</Text>
         <Body muted>/ 100 · índice orientativo</Body>
       </View>
       <Body muted>A mayor valor, mayor exposición estimada. No indica probabilidad de ocurrencia.</Body>
     </> : <>
       {isExpired(cell, asOf)
-        ? <Tag text="ESTIMACIÓN VENCIDA" background={colors.amber} color="#7A5C1E" />
+        ? <Tag text="ESTIMACIÓN VENCIDA" background={colors.amber} color={colors.amberText} />
         : <Body>{p.quality.reason_codes.map(code => reasonLabels[code] || code).join('. ')}</Body>}
     </>}
     {p.quality.status === 'partial' ? <Tag text="ESTIMACIÓN PARCIAL" /> : null}
@@ -35,4 +41,4 @@ export function CellCard({ data, cell, asOf, compact = false }: {
       {data.metadata.parameters.provisional ? <Tag text="PARÁMETROS PROVISIONALES" /> : null}
     </> : null}
   </Card>;
-}
+});
