@@ -53,16 +53,24 @@ def password_hash(password: str) -> str:
         raise ControlError("password_length")
     salt = secrets.token_hex(16)
     digest = hashlib.scrypt(
-        password.encode(), salt=bytes.fromhex(salt), n=32768, r=8, p=1, maxmem=67108864
+        password.encode(), salt=bytes.fromhex(salt), n=32768, r=8, p=3, maxmem=67108864
     )
-    return f"scrypt:{salt}:{digest.hex()}"
+    return f"scrypt:32768:8:3:{salt}:{digest.hex()}"
 
 
 def password_matches(password: str, encoded: str) -> bool:
     try:
-        _, salt, expected = encoded.split(":")
+        parts = encoded.split(":")
+        if len(parts) == 3 and parts[0] == "scrypt":
+            _, salt, expected = parts
+            n, r, p = 32768, 8, 1  # Solo lectura de hashes anteriores; no crea nuevos así.
+        elif len(parts) == 6 and parts[:4] == ["scrypt", "32768", "8", "3"]:
+            salt, expected = parts[4:]
+            n, r, p = 32768, 8, 3
+        else:
+            return False
         actual = hashlib.scrypt(
-            password.encode(), salt=bytes.fromhex(salt), n=32768, r=8, p=1, maxmem=67108864
+            password.encode(), salt=bytes.fromhex(salt), n=n, r=r, p=p, maxmem=67108864
         ).hex()
         return hmac.compare_digest(actual, expected)
     except (ValueError, TypeError):
@@ -159,7 +167,7 @@ class Governance:
         with self.transaction() as q:
             row = q("SELECT * FROM @staff_users WHERE username=?", (username.lower(),)).fetchone()
         # Un usuario inexistente también realiza la operación costosa.
-        encoded = row["password_hash"] if row else "scrypt:" + "00" * 16 + ":" + "00" * 64
+        encoded = row["password_hash"] if row else "scrypt:32768:8:3:" + "00" * 16 + ":" + "00" * 64
         if not password_matches(password, encoded) or not row or not row["active"]:
             raise ControlError("invalid_credentials", 401)
         token = secrets.token_urlsafe(32)

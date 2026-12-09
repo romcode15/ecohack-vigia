@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from test_storage_parity import postgres_schema as postgres_schema
 from test_storage_parity import settings as settings
 
-from vigia_api.governance import ControlError, Governance
+from vigia_api.governance import ControlError, Governance, password_hash, password_matches
 from vigia_api.main import create_app
 from vigia_api.moderation import AnalysisUnavailable, GeminiModerator, run_batch
 from vigia_api.report_territory import reporting_cells
@@ -16,6 +16,14 @@ from vigia_api.timeutil import instant
 NOW = "2026-12-09T18:00:00.000Z"
 PASSWORD = "test-only-long-passphrase"
 CELL = sorted(reporting_cells())[0]
+
+
+def test_password_hash_has_cost_parameters_and_random_salt():
+    first, second = password_hash(PASSWORD), password_hash(PASSWORD)
+    assert first.startswith("scrypt:32768:8:3:") and first != second
+    assert password_matches(PASSWORD, first)
+    assert not password_matches("incorrecta", first)
+    assert not password_matches(PASSWORD, "scrypt:1073741824:8:3:00:00")
 
 
 @pytest.fixture

@@ -16,4 +16,6 @@ Las imágenes permanecen fuera de este entregable. Requerirán carga privada, ta
 
 Esta entrega es local. El panel HTTP solo corresponde a pruebas en equipo/red de confianza; para distribución pública hacen falta HTTPS y la revisión de despliegue. El límite provisional de envío real es 30 intentos por origen en cinco minutos; login 20 por origen y ocho por cuenta en quince minutos. Son controles iniciales, no un sistema completo contra abuso distribuido. No hay recuperación por correo, MFA ni disponibilidad institucional prometida.
 
+Las cuentas nuevas usan scrypt `N=32768, r=8, p=3`, sal aleatoria y parámetros registrados en el hash; se evita aceptar costos arbitrarios desde un hash malformado. Referencia: [almacenamiento de contraseñas OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Se conserva lectura del formato inicial para no invalidar cuentas locales que se hubieran creado durante la revisión.
+
 La [guía del hito](../team/MODERATION_LOCAL.md) registra arranque, aceptación y pendientes. El [plan previo](../project/milestones/usuarios-moderacion-plan.md) conserva el alcance y las reglas anteriores a ejecutar pruebas.
