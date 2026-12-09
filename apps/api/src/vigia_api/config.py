@@ -13,6 +13,7 @@ class Settings:
     risk_mode: str = "operational"
     allowed_origins: tuple[str, ...] = ("http://localhost:8081", "http://127.0.0.1:8081")
     weather_max_age_minutes: int = 120  # Provisional data freshness, not an alert threshold.
+    database_url: str | None = None  # PostgreSQL DSN (local or Supabase). When set, overrides SQLite path.
 
     def __post_init__(self) -> None:
         if self.risk_mode not in {"demo", "operational"}:
@@ -39,4 +40,5 @@ class Settings:
             if origins is not None
             else cls.allowed_origins,
             weather_max_age_minutes=int(os.environ.get("VIGIA_WEATHER_MAX_AGE_MINUTES", "120")),
+            database_url=os.environ.get("VIGIA_DATABASE_URL") or None,
         )

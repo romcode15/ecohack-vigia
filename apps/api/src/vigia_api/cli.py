@@ -8,6 +8,7 @@ import httpx
 
 from .config import REPO_ROOT, Settings
 from .store import Store
+from .pg_store import PgStore
 from .timeutil import canonical, load_json
 
 
@@ -87,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
 
             print(canonical(inspect_drainage()))
             return 0
-        store = Store(config.database)
+        store = PgStore(config.database_url) if config.database_url else Store(config.database)
         store.initialize()
         if args.command == "status":
             result = {"risk_mode": config.risk_mode, **store.counts()}
