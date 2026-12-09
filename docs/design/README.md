@@ -36,8 +36,8 @@ Usar íntegramente el checklist del documento de referencia y registrar el resul
 - Conservar las diferencias entre falta de internet, fallo del servicio, ausencia de estimación y vencimiento de datos. Ninguna se representa como nivel bajo.
 - Anotar problemas de rendimiento observados y sus condiciones. Una exportación aprobada no demuestra usabilidad ni accesibilidad.
 
-En las funciones aún sin conectar, como las notificaciones push, el estado de éxito queda sin comprobar hasta disponer de una operación real. La recepción de reportes ya tiene confirmación del servidor y pruebas de integración en H06; su interacción en teléfonos sigue pendiente. No se inventan confirmaciones para completar la lista.
+En las funciones aún sin conectar, como las notificaciones push, el estado de éxito queda sin comprobar hasta disponer de una operación real. La recepción de reportes tiene confirmación del servidor y pruebas de integración en H06; H07 registra la aceptación básica reportada por el usuario en Android e iPhone. Accesibilidad y rendimiento conservan su revisión específica. No se inventan confirmaciones para completar la lista.
 
 ## Siguiente revisión
 
-H02 mantiene abierta la revisión visual y de interacción. Al retomarla, aplicar estas reglas a las cinco pestañas, empezando por Mapa y su ficha. Registrar los hallazgos y corregirlos por módulo, con el resultado visible en el traspaso.
+El siguiente hito es H08, accesibilidad y rendimiento. El [plan de implementación](../team/tasks/H08-accesibilidad-rendimiento.md) define pantallas, componentes, pruebas, mediciones y criterios de cierre. La aceptación funcional H07 es la base de regresión; no equivale a validar lectores de pantalla, texto ampliado o rendimiento con carga.

@@ -19,6 +19,8 @@ La herramienta de revisión visual automática no pudo iniciarse. Posteriormente
 
 Supabase, despliegue, APIs de IA, simulador, fotos, revisión humana y notificaciones tienen fases posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
 
+El siguiente hito es **H08, accesibilidad y rendimiento**, con asignación prevista a Henry (`HenryPaul11`). El [plan de implementación y aceptación](../team/tasks/H08-accesibilidad-rendimiento.md) detalla la revisión de cinco pestañas, TalkBack/VoiceOver, texto ampliado, mapas, virtualización y mediciones antes/después. Su implementación se revisará mediante un PR hacia `dev`.
+
 - [Preparar el backend y los servicios locales](../../apps/api/README.md).
 - [Abrir la app en el celular](../team/MOBILE_DEMO.md).
 - [Continuar el front](../team/START_HERE.md).
