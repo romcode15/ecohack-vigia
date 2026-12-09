@@ -1,39 +1,30 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { ActivityIndicator, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
-
+import { createReport, listReports, reportLabels } from '../../api/reports.ts';
 import {
-
-  announceImportant, Body, Button, Card, FieldError, Label, ScreenFootnote,
-
-  ScreenFrame, ScreenHeader, Segmented, SwitchRow, Tag, s, useReducedMotion,
-
-} from '../../components/ui';
-
-import { loadReports, sendReport } from '../../services/risk-repository';
-
-import { reportColors, reportLabels, zoneAt, zoneFromMessage } from '../../domain/reports.ts';
-
-import type { CitizenReport, ReportCategory, ReportMode, ReportPage, ReportTerritory, ReportZone } from '../../domain/reports.ts';
-
-import { reportingTerritory } from '../../generated/report-territory';
-
+  Body,
+  Card,
+  ReportSubmitAction,
+  Screen,
+  SectionTitle,
+  StatusBanner,
+  StatusMessageBlock,
+  Tag,
+  useReducedMotion,
+} from '../../components/ui.tsx';
+import type { CitizenReport, ReportHazard, ReportMode, ReportPage, ReportZone } from '../../domain/report.ts';
+import { reportColors, reportIcons } from '../../domain/report.ts';
+import type { ReportTerritory } from '../../domain/reporting-territory.ts';
+import reportingTerritory from '../../domain/reporting-territory.json';
 import { formatTime } from '../../domain/risk.ts';
-
 import { useVigia } from '../../state/AppProvider';
-
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
-
 import { colors } from '../../theme';
-
 import ReportMap from './ReportMap';
 
-
-
 const territory = reportingTerritory as ReportTerritory;
-
 const zoneById = new Map<string, ReportZone>(territory.features.map(z => [z.id, z]));
-
 const MAX_ACCESSIBLE_ZONES = 25;
 
 const ReportCardItem = memo(function ReportCardItem({ report }: { report: CitizenReport }) {
@@ -56,22 +47,6 @@ type SendState = { status: 'idle' | 'sending' } | { status: 'sent'; id: string; 
 
 type Listing = { key: string; page: ReportPage | null; loading: boolean; error: string | null };
 
-
-
-const ReportCardItem = memo(function ReportCardItem({ report }: { report: CitizenReport }) {
-  const zoneLabel = zoneById.get(report.cell_id)?.properties.label || ('Zona ' + report.cell_id);
-  const modeLabel = report.data_mode === 'demonstration' ? 'DEMOSTRACI?N' : 'REAL';
-  const reported = formatTime(report.reported_at);
-  const received = formatTime(report.received_at);
-  return <Card style={{ marginBottom: 12 }}>
-    <View accessible accessibilityLabel={`${reportLabels[report.hazard]}, modo ${modeLabel.toLowerCase()}, ${zoneLabel}, sin revisar, atenci?n o coordinaci?n no registrada, reportado ${reported}, recibido ${received}`}
-      style={{ gap: 8 }}>
-      <Tag text={reportLabels[report.hazard] + ' ? ' + modeLabel} color={reportColors[report.hazard]} />
-      <Body>{zoneLabel} ? Sin revisar (c?digo H3 {report.cell_id})</Body>
-      <Body muted>Atenci?n/coordinaci?n: no registrada en el piloto.{'\n'}Reportado: {reported}{'\n'}Recibido: {received}</Body>
-    </View>
-  </Card>;
-});
 
 export default function ReportScreen() {
 

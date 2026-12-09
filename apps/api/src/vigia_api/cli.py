@@ -7,8 +7,7 @@ from pathlib import Path
 import httpx
 
 from .config import REPO_ROOT, Settings
-from .store import Store
-from .pg_store import PgStore
+from .storage import open_storage
 from .timeutil import canonical, load_json
 
 
@@ -40,9 +39,18 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("inspect-drainage")
     basin = sub.add_parser("basin-weather")
     basin.add_argument("--replay", type=Path)
+    migrate_db = sub.add_parser("migrate-db")
+    migrate_db.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     try:
         config = Settings.from_env()
+        if args.command == "migrate-db":
+            if config.database_url is None:
+                raise ValueError("Define VIGIA_DATABASE_URL con la base PostgreSQL que se migrará.")
+            from .migrations import migrate
+
+            print(canonical(migrate(config.database_url, dry_run=args.dry_run)))
+            return 0
         if args.command == "refresh-pilot":
             from .refresh import refresh, watch
 
@@ -88,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
 
             print(canonical(inspect_drainage()))
             return 0
-        store = PgStore(config.database_url) if config.database_url else Store(config.database)
+        store = open_storage(config)
         store.initialize()
         if args.command == "status":
             result = {"risk_mode": config.risk_mode, **store.counts()}
@@ -120,9 +128,15 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Comando no implementado.")
         print(canonical(result))
         return 0
-    except (ValueError, OSError, httpx.HTTPError) as error:
+    except (ValueError, OSError, RuntimeError, httpx.HTTPError) as error:
         print(str(error), file=sys.stderr)
         return 1
+    except Exception as error:
+        # Errores del driver de base de datos: sin detalles que puedan incluir credenciales.
+        if type(error).__module__.startswith("psycopg"):
+            print("No se pudo usar la base PostgreSQL: " + type(error).__name__, file=sys.stderr)
+            return 1
+        raise
 
 
 if __name__ == "__main__":

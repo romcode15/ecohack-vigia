@@ -16,20 +16,13 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
 from .report_territory import reporting_cells, reporting_territory
-from .store import Store
-from .pg_store import PgStore
-
-
-def make_store(config: Settings):
-    if config.database_url:
-        return PgStore(config.database_url)
-    return Store(config.database)
+from .storage import Storage, open_storage
 from .terrain_routes import router as terrain_router
 from .timeutil import iso, load_json, utc_now
 from .weather import capture_view, get_point, points
 
 
-def seed_demo(store: Store) -> list[str]:
+def seed_demo(store: Storage) -> list[str]:
     documents = [
         load_json(path.read_bytes())
         for path in sorted((REPO_ROOT / "fixtures/risk-cells").glob("*.demo.geojson"))
@@ -89,7 +82,7 @@ def create_app(
     settings: Settings | None = None, *, clock: Callable[[], datetime] = utc_now
 ) -> FastAPI:
     config = settings or Settings.from_env()
-    store = make_store(config)
+    store = open_storage(config)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
