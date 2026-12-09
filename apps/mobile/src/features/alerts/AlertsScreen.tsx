@@ -7,6 +7,7 @@ import { loadActiveAlerts } from '../../services/risk-repository';
 import type { ActiveAlerts } from '../../services/risk-repository';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
+import { useForegroundRefresh } from '../../state/useForegroundRefresh';
 
 type AlertsState =
   | { status: 'loading' } | { status: 'error'; error: string } | { status: 'ready'; result: ActiveAlerts };
@@ -16,6 +17,7 @@ export default function AlertsScreen() {
   const server = app.dataMode === 'api' ? app.serverUrl ?? app.apiUrl : null;
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState<AlertsState>({ status: 'loading' });
+  useForegroundRefresh(() => setRevision(value => value + 1), !!server);
 
   useEffect(() => {
     if (!server) return;
@@ -45,8 +47,8 @@ export default function AlertsScreen() {
       <Label>No se pudo consultar</Label><Body>{state.error}</Body>
       <Button label="Volver a intentar" onPress={() => setRevision(value => value + 1)} />
     </Card> : state.result.alerts.length === 0 ? <Card>
-      <Tag text="SIN AVISOS ACTIVOS" />
-      <Body>Sin avisos activos en este momento.</Body>
+      <Tag text="EMISIÓN DE AVISOS NO HABILITADA" />
+      <Body>{state.result.notice}</Body>
       <Body muted>Consultado: {formatTime(state.result.generatedAt)}{'\n'}La ausencia de avisos no indica ausencia de peligro.</Body>
       <Button label="Actualizar" secondary onPress={() => setRevision(value => value + 1)} />
     </Card> : state.result.alerts.map((alert, index) => {

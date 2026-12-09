@@ -1,6 +1,8 @@
 import { bundledFixtures } from '../generated/risk-fixtures';
 import { parseRiskCollection } from '../domain/risk.ts';
 import type { DataMode, Hazard, Horizon, RiskCollection } from '../domain/risk.ts';
+import { parseReportPage } from '../domain/reports.ts';
+import type { ReportCategory, ReportMode, ReportPage, ReportTerritory } from '../domain/reports.ts';
 
 /** Where the map data came from: bundled examples, the engine replay, or the FastAPI demo used as fallback. */
 export type RiskSource = 'bundled' | 'replay' | 'demo-server';
@@ -92,7 +94,9 @@ export async function loadRiskCollection(options: {
 }
 
 export type ActiveAlert = { level: string; hazard: string; zone: string; issued_at: string };
-export type ActiveAlerts = { alerts: ActiveAlert[]; generatedAt: string };
+export type ActiveAlerts = {
+  alerts: ActiveAlert[]; generatedAt: string; emissionStatus: 'not_enabled'; notice: string;
+};
 
 export async function loadActiveAlerts(serverUrl: string, signal: AbortSignal): Promise<ActiveAlerts> {
   let body: any;
@@ -101,16 +105,29 @@ export async function loadActiveAlerts(serverUrl: string, signal: AbortSignal): 
     if (error instanceof ServerUnavailable) throw new Error('No se pudo consultar el servicio de avisos (' + error.message + ').');
     throw error;
   }
-  if (!body || !Array.isArray(body.alerts) || typeof body.generated_at !== 'string') {
+  if (!body || !Array.isArray(body.alerts) || typeof body.generated_at !== 'string'
+    || body.emission_status !== 'not_enabled' || body.push_enabled !== false || typeof body.notice !== 'string') {
     throw new Error('La respuesta de avisos no tiene el formato esperado.');
   }
-  return { alerts: body.alerts, generatedAt: body.generated_at };
+  return { alerts: body.alerts, generatedAt: body.generated_at, emissionStatus: body.emission_status, notice: body.notice };
 }
 
-export type ReportCategory = 'flood' | 'landslide' | 'road';
+export type { ReportCategory } from '../domain/reports.ts';
+export async function loadReports(serverUrl: string, mode: ReportMode, territory: ReportTerritory,
+  signal: AbortSignal, options: { hazard?: ReportCategory; cursor?: string } = {}): Promise<ReportPage> {
+  const query = new URLSearchParams({ data_mode: mode });
+  if (options.hazard) query.set('hazard', options.hazard);
+  if (options.cursor) query.set('cursor', options.cursor);
+  try {
+    return parseReportPage(await getJson(normalizeApiUrl(serverUrl) + '/api/v1/reports?' + query, signal), mode, territory);
+  } catch (error) {
+    if (error instanceof ServerUnavailable) throw new Error('No se pudieron consultar los reportes. Revisa la conexión con el servidor elegido.');
+    throw error;
+  }
+}
 export async function sendReport(serverUrl: string, report: {
-  hazard: ReportCategory; description: string; cell_id: string | null; reported_at: string;
-}, signal: AbortSignal): Promise<{ report_id: string; status: string }> {
+  hazard: ReportCategory; description: string; cell_id: string; reported_at: string; data_mode: ReportMode;
+}, signal: AbortSignal): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode }> {
   let response: Response;
   try {
     response = await fetch(normalizeApiUrl(serverUrl) + '/api/v1/reports', {
@@ -120,9 +137,10 @@ export async function sendReport(serverUrl: string, report: {
     if (signal.aborted) throw new Error('El envío tardó demasiado. Revisa la conexión y vuelve a intentar.');
     throw new Error('No se pudo conectar con el servidor para enviar el reporte.');
   }
-  if (response.status === 422) throw new Error('El servidor rechazó el reporte. Revisa la descripción y vuelve a intentar.');
+  if (response.status === 422) throw new Error('El servidor rechazó el reporte. Revisa la zona, la descripción y el modo. El servidor de demostración solo acepta pruebas.');
   if (!response.ok) throw new Error('El servidor no pudo recibir el reporte (HTTP ' + response.status + ').');
   const body = await response.json();
-  if (typeof body?.report_id !== 'string') throw new Error('La confirmación del servidor no es válida.');
+  if (typeof body?.report_id !== 'string' || !/^rep_[a-f0-9]{32}$/.test(body.report_id)
+    || body.status !== 'received' || body.data_mode !== report.data_mode) throw new Error('La confirmación del servidor no es válida.');
   return body;
 }

@@ -8,13 +8,16 @@ import { parseFavorites, upsertFavorite } from '../domain/favorites.ts';
 import { loadRiskCollection } from '../services/risk-repository';
 import type { RiskSource } from '../services/risk-repository';
 import { defaultApiUrl } from '../services/api-config';
+import { useForegroundRefresh } from './useForegroundRefresh';
 
 type LoadState = {
   key: string; status: 'loading' | 'ready' | 'error'; data: RiskCollection | null; error: string | null;
   source: RiskSource | null; serverUrl: string | null; fallbackReason: string | null;
+  refreshing: boolean; updatedAt: string | null;
 };
 const pending = (key: string): LoadState =>
-  ({ key, status: 'loading', data: null, error: null, source: null, serverUrl: null, fallbackReason: null });
+  ({ key, status: 'loading', data: null, error: null, source: null, serverUrl: null, fallbackReason: null,
+    refreshing: false, updatedAt: null });
 type AppState = {
   hazard: Hazard; setHazard: (value: Hazard) => void;
   horizon: Horizon; setHorizon: (value: Horizon) => void;
@@ -46,7 +49,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
   const sequence = useRef(0);
-  const requestKey = JSON.stringify([dataMode, apiUrl, hazard, horizon, revision]);
+  const busy = useRef(false);
+  const requestKey = JSON.stringify([dataMode, apiUrl, hazard, horizon]);
+  useForegroundRefresh(() => {
+    setNow(new Date().toISOString());
+    if (!busy.current) setRevision(value => value + 1);
+  }, dataMode === 'api');
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date().toISOString()), 30_000);
@@ -69,22 +77,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [favorites, favoritesLoaded]);
   useEffect(() => {
     const request = ++sequence.current;
+    busy.current = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20_000);
-    setLoad(pending(requestKey));
+    setLoad(previous => previous.key === requestKey && previous.data
+      ? { ...previous, refreshing: true, error: null } : pending(requestKey));
     loadRiskCollection({ mode: dataMode, apiUrl, hazard, horizon, signal: controller.signal })
       .then(({ data, source, serverUrl, fallbackReason }) => {
         if (controller.signal.aborted || request !== sequence.current) return;
-        setLoad({ key: requestKey, status: 'ready', data, error: null, source, serverUrl, fallbackReason });
+        setLoad({ key: requestKey, status: 'ready', data, error: null, source, serverUrl, fallbackReason,
+          refreshing: false, updatedAt: new Date().toISOString() });
         setSelectedId(previous => data.features.some(cell => cell.id === previous) ? previous : data.features[0].id);
       })
       .catch(error => {
         if (request !== sequence.current) return;
-        setLoad({ ...pending(requestKey), status: 'error', error: controller.signal.aborted
+        const message = controller.signal.aborted
           ? 'La consulta tardó demasiado. Revisa la conexión y vuelve a intentar.'
-          : error instanceof Error ? error.message : 'No se pudieron leer los datos.' });
+          : error instanceof Error ? error.message : 'No se pudieron leer los datos.';
+        setLoad(previous => previous.key === requestKey && previous.data
+          ? { ...previous, refreshing: false, error: message }
+          : { ...pending(requestKey), status: 'error', error: message });
       })
-      .finally(() => clearTimeout(timeout));
+      .finally(() => { clearTimeout(timeout); if (request === sequence.current) busy.current = false; });
     return () => { ++sequence.current; clearTimeout(timeout); controller.abort(); };
   }, [apiUrl, dataMode, hazard, horizon, revision, requestKey]);
 

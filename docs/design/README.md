@@ -36,7 +36,7 @@ Usar íntegramente el checklist del documento de referencia y registrar el resul
 - Conservar las diferencias entre falta de internet, fallo del servicio, ausencia de estimación y vencimiento de datos. Ninguna se representa como nivel bajo.
 - Anotar problemas de rendimiento observados y sus condiciones. Una exportación aprobada no demuestra usabilidad ni accesibilidad.
 
-En las funciones aún sin conectar, como el envío de reportes, el estado de éxito queda sin comprobar hasta disponer de una operación real. No se inventan confirmaciones para completar la lista.
+En las funciones aún sin conectar, como las notificaciones push, el estado de éxito queda sin comprobar hasta disponer de una operación real. La recepción de reportes ya tiene confirmación del servidor y pruebas de integración en H06; su interacción en teléfonos sigue pendiente. No se inventan confirmaciones para completar la lista.
 
 ## Siguiente revisión
 

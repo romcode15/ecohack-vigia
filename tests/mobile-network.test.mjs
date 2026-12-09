@@ -1,22 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import ts from '../apps/mobile/node_modules/typescript/lib/typescript.js';
+import { mobileRepository } from '../scripts/load-mobile-repository.mjs';
 import { buildFixture } from '../scripts/generate-fixtures.mjs';
 
 // Exercise the production repository with a controlled fixture module and mocked transport.
 // Transpilation resolves the Expo-only generated import without changing the app's bundler.
 const fixtures = Object.fromEntries(['flood', 'landslide'].flatMap(hazard =>
   [6, 24].map(horizon => [hazard + ':' + horizon, buildFixture(hazard, horizon)])));
-const fixtureModule = 'data:text/javascript,' + encodeURIComponent(
-  'export const bundledFixtures = ' + JSON.stringify(fixtures));
-const source = (await readFile(new URL('../apps/mobile/src/services/risk-repository.ts', import.meta.url), 'utf8'))
-  .replace("'../generated/risk-fixtures'", JSON.stringify(fixtureModule))
-  .replace("'../domain/risk.ts'", JSON.stringify(new URL('../apps/mobile/src/domain/risk.ts', import.meta.url).href));
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const { loadRiskCollection } = await import('data:text/javascript,' + encodeURIComponent(compiled));
+const { loadRiskCollection, loadReports, sendReport } = await mobileRepository();
+const territory = JSON.parse(await readFile(new URL('../data/territory/report-zones.geojson', import.meta.url), 'utf8'));
 const options = { mode: 'api', apiUrl: 'http://example.test:8000', hazard: 'flood', horizon: 24 };
 const reply = () => Response.json(fixtures['flood:24']);
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -73,4 +66,23 @@ test('Una respuesta JSON corrupta mantiene el error sin pasar al respaldo', asyn
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('{broken'));
   await assert.rejects(loadRiskCollection({ ...options, signal: new AbortController().signal }), SyntaxError);
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('El envío conserva modo y zona sin enviar coordenadas ni usar el respaldo del mapa', async t => {
+  const body = { hazard: 'road', description: 'Prueba', cell_id: territory.features[0].id,
+    data_mode: 'demonstration', reported_at: '2026-12-08T18:00:00Z' };
+  const calls = t.mock.method(globalThis, 'fetch', async (url, request) => {
+    assert.equal(url, 'http://example.test:8000/api/v1/reports');
+    assert.deepEqual(JSON.parse(request.body), body);
+    return Response.json({ report_id: 'rep_' + 'a'.repeat(32), status: 'received', data_mode: body.data_mode }, { status: 201 });
+  });
+  assert.equal((await sendReport(options.apiUrl, body, new AbortController().signal)).data_mode, body.data_mode);
+  assert.equal(calls.mock.callCount(), 1);
+});
+
+test('Un listado de otro modo se rechaza sin mezclarlo ni buscar otro servidor', async t => {
+  const calls = t.mock.method(globalThis, 'fetch', async () => Response.json({ reports: [],
+    data_mode: 'demonstration', next_cursor: null, generated_at: '2026-12-08T18:00:00Z', review_available: false }));
+  await assert.rejects(loadReports(options.apiUrl, 'real', territory, new AbortController().signal));
+  assert.equal(calls.mock.callCount(), 1);
 });

@@ -13,14 +13,14 @@ function SourceBadge() {
   return null;
 }
 
-export function Screen({ children, eyebrow, title, description }: {
-  children: ReactNode; eyebrow: string; title: string; description?: string;
+export function Screen({ children, eyebrow, title, description, sourceLabel }: {
+  children: ReactNode; eyebrow: string; title: string; description?: string; sourceLabel?: string;
 }) {
   return <SafeAreaView style={s.screen} edges={['top']}>
     <View style={s.brandBar}>
       <View><Text style={s.brand}>VIGÍA<Text style={s.brandDot}> ·</Text></Text>
         <Text style={s.region}>Santo Domingo de los Tsáchilas</Text></View>
-      <SourceBadge />
+      {sourceLabel ? <Tag text={sourceLabel} /> : <SourceBadge />}
     </View>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 7 }}>

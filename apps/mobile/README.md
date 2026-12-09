@@ -1,6 +1,6 @@
 # Vigía · Base móvil
 
-App Expo/React Native con TypeScript y Expo Router. Esta entrega usa datos sintéticos para que el equipo construya front mientras se desarrolla el motor.
+App Expo/React Native con TypeScript y Expo Router. Integra el motor exploratorio del Damas, ejemplos sintéticos identificados y recepción y consulta de reportes provinciales. [Alcance de la integración local](../../docs/project/milestones/H06-integracion-local-v1.md).
 
 Para abrir esta demo en el navegador del celular, seguir [la guía de prueba móvil](../../docs/team/MOBILE_DEMO.md). Después de instalar las dependencias, `npm run demo` preparará la aplicación y mostrará las direcciones de acceso.
 
@@ -24,6 +24,10 @@ Usa los comandos `mobile:*` de la raíz: sincronizan los ejemplos canónicos y L
 
 ## Conexión con el backend (v1)
 
-Por defecto la app usa el modo **Servidor Vigía** contra FastAPI (`npm.cmd run api:serve`, puerto 8000) en el mismo equipo desde el que se abrió la app, también en el celular. Consulta la última reconstrucción del motor del Damas y, si no hay una vigente, usa la demostración de FastAPI del puerto 8001 (`npm.cmd run api:demo -- --port 8001`); el encabezado y el mapa indican cuál de las dos se muestra. Avisos y Reportar usan el servidor que respondió. En Favoritas se puede cambiar la dirección o volver a los ejemplos incluidos. `npm run demo` sigue usando los ejemplos incluidos. Comandos completos y acceso desde el celular: [backend](../api/README.md#versión-1-conectada-a-la-app).
+Por defecto la app usa el modo **Servidor Vigía** contra FastAPI (`npm.cmd run api:serve`, puerto 8000). Consulta la última reconstrucción del Damas y, si no hay una vigente, usa la demostración del puerto 8001, con su etiqueta visible. Consulta automáticamente cada minuto en primer plano y al regresar a la app. Una pérdida de conexión conserva los datos previos con su vigencia original y muestra el error.
 
-Los archivos de `src/generated/` se regeneran y no se editan. Los colores de los ejemplos no son resultados de un modelo real. Reportes y notificaciones todavía no están conectados.
+**Reportar usa siempre el servidor configurado en Favoritas**, independientemente del respaldo del mapa preventivo. Incluye mapa provincial, selección de zona, categorías, consulta paginada y envío con confirmación. Demostración es el modo inicial; reportes reales y pruebas se consultan separados. Las coordenadas elegidas se convierten localmente en una zona aproximada antes de enviar. La descripción no se publica en el listado.
+
+En Favoritas se puede cambiar la dirección o volver a los ejemplos incluidos. Con estos ejemplos se exploran zonas sin enviar reportes. `npm run demo` conserva ese modo. [Comandos y acceso desde el celular](../api/README.md#versión-1-conectada-a-la-app).
+
+Los archivos de `src/generated/` se regeneran con `mobile:sync` y no se editan. La recepción y consulta de reportes están conectadas; la revisión humana y la emisión de avisos y notificaciones siguen sin habilitar. La pestaña Avisos informa esa limitación explícitamente.

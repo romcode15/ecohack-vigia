@@ -28,6 +28,12 @@ export default function MapScreen() {
         <Body muted>{app.asOf === data.metadata.reference_time ? 'Reloj del ejemplo: ' : 'Hora de consulta: '}{formatTime(app.asOf)}</Body>
       </View> : null}
     </Card>
+    {app.dataMode === 'api' ? <Card>
+      <Body muted>{app.load.refreshing ? 'Buscando una actualización…' : 'Consulta automática cada minuto mientras la app está activa.'}
+        {app.load.updatedAt ? '\nÚltima consulta completada: ' + formatTime(app.load.updatedAt) : ''}</Body>
+      <Button label="Actualizar ahora" secondary disabled={app.load.refreshing || app.load.status === 'loading'} onPress={app.reload} />
+      {data && app.load.error ? <Body>No se pudo actualizar: {app.load.error} Se conserva la captura anterior con su vigencia original.</Body> : null}
+    </Card> : null}
     {app.riskSource === 'demo-server' && app.load.fallbackReason ? <Body muted>
       Motivo del respaldo: {app.load.fallbackReason}. Para datos reales, deja corriendo api:serve y api:refresh -- --watch.
     </Body> : null}

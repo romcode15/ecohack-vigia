@@ -59,4 +59,9 @@ for (const kind of ['basin', 'historical']) {
   }
   process.stdout.write('OK referencia ' + kind + ': originales, entradas y cuatro capas (SHA-256)\n');
 }
+const territory = new URL('data/territory/', root);
+for (const [file, hash] of Object.entries(await readJson(new URL('manifest.json', territory)))) {
+  await checkHash(new URL(file, territory), hash);
+}
+process.stdout.write('OK territorio: límite OSM, procedencia y zonas de reporte (SHA-256)\n');
 process.stdout.write('Comprobación de integridad y ventanas; no valida exactitud meteorológica ni amenaza.\n');

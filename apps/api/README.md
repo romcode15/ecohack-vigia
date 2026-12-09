@@ -52,10 +52,16 @@ La variable se define en cada terminal que arranca un servidor. Windows puede pe
 
 | Ruta | Resultado |
 | --- | --- |
-| `POST /api/v1/reports` | Guarda `{hazard, description, cell_id, reported_at}` en SQLite y responde `{report_id, status: "received"}`. Sin fotos ni revisión automática; queda pendiente de revisión humana |
-| `GET /api/v1/alerts/active` | `{alerts: [], generated_at, source: "risk_snapshot"}`. La lista vacía es explícita hasta que existan reglas de emisión revisadas |
+| `POST /api/v1/reports` | Requiere `{hazard, description, cell_id, reported_at, data_mode}`. `cell_id` debe pertenecer a las zonas provinciales H3 r7; `data_mode` es `real` o `demonstration`. Devuelve `{report_id, status: "received", data_mode}` |
+| `GET /api/v1/reports?data_mode=demonstration` | Metadatos públicos sin descripción, con categoría, zona, fechas y revisión pendiente. Admite `hazard`, `limit` de 1 a 200 y `cursor`; devuelve `next_cursor` |
+| `GET /api/v1/report-zones` | 732 zonas aproximadas de reporte, recortadas al límite provincial OSM, con procedencia |
+| `GET /api/v1/alerts/active` | Lista vacía con `emission_status: "not_enabled"` y `push_enabled: false`. La emisión está pendiente; el resultado no indica ausencia de peligro |
 
-`index-design.v0.1.json` usa `valid_hours: 24`; cada capa queda vigente `min(valid_hours, horizonte)` horas, porque el contrato no admite vigencia más allá de la ventana de pronóstico. La ejecución de referencia con este valor es `data/evidence/preventive/20261208T184901481032Z`.
+SQLite migra automáticamente al esquema 3 sin borrar filas. Los reportes antiguos quedan `legacy_unclassified` y se excluyen de ambos listados. El servidor principal usa `vigia.sqlite3` y el de demostración `vigia-demo.sqlite3` por defecto. Una configuración explícita de `VIGIA_DB_PATH` tiene prioridad; los filtros por modo mantienen la separación incluso con una base compartida. El servidor de demostración rechaza reportes reales. [Contrato y traspaso del hito](../../docs/project/milestones/H06-integracion-local-v1.md).
+
+Para comprobar el recorrido HTTP del repositorio móvil contra FastAPI, ejecutar `npm.cmd run api:check:v1`. Utiliza bases temporales y capas guardadas con reloj de prueba. Necesita el puerto 8001 libre y no detiene servicios existentes. No representa un pronóstico en vivo ni una prueba en un teléfono.
+
+`index-design.v0.1.json` usa `valid_hours: 24`; cada capa queda vigente `min(valid_hours, horizonte)` horas, porque el contrato no admite vigencia más allá de la ventana de pronóstico. El [catálogo reproducible](../../data/pilot/reproducible-inputs.json) fija la ejecución de referencia actual. La disponibilidad de `latest-replay` se controla por separado y vence al finalizar la hora de su ciclo.
 
 ## Demostración conectada a la app
 
@@ -118,7 +124,7 @@ El servicio escucha en 127.0.0.1 por defecto. No se ha publicado ni configurado 
 
 ## Persistencia y contrato
 
-`store.py` inicializa el esquema SQLite v1 con tablas de instantáneas y capturas. Un `run_id` no puede reemplazarse con contenido distinto; repetir una importación idéntica es idempotente. El hash permite detectar cambios en el contenido conservado, sin certificar por sí solo el origen o la validez científica.
+`store.py` inicializa y migra el esquema SQLite v3 con instantáneas, capturas y reportes clasificados por modo. Un `run_id` no puede reemplazarse con contenido distinto; repetir una importación idéntica es idempotente. El hash permite detectar cambios en el contenido conservado, sin certificar por sí solo el origen o la validez científica.
 
 El validador Python usa el mismo JSON Schema que Node y añade las mismas comprobaciones de H3, fuentes, tiempos y calidad. Cambiar el contrato exige actualizar ambos validadores y sus pruebas. La API vuelve a comprobar la vigencia operativa antes de devolver un resultado. Si alguna celda numérica está vencida, esta versión rechaza la instantánea completa con 503; una futura degradación por celda necesitará una regla y causas explícitas.
 

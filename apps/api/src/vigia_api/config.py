@@ -24,13 +24,17 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
-        path = Path(os.environ.get("VIGIA_DB_PATH", "data/runtime/vigia.sqlite3"))
+        mode = os.environ.get("VIGIA_RISK_MODE", "operational")
+        default_db = (
+            "data/runtime/vigia-demo.sqlite3" if mode == "demo" else "data/runtime/vigia.sqlite3"
+        )
+        path = Path(os.environ.get("VIGIA_DB_PATH", default_db))
         if not path.is_absolute():
             path = REPO_ROOT / path
         origins = os.environ.get("VIGIA_DEV_ORIGINS")
         return cls(
             database=path,
-            risk_mode=os.environ.get("VIGIA_RISK_MODE", "operational"),
+            risk_mode=mode,
             allowed_origins=tuple(item.strip() for item in origins.split(",") if item.strip())
             if origins is not None
             else cls.allowed_origins,

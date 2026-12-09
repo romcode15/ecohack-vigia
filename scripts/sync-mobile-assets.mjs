@@ -5,6 +5,10 @@ import { validateRiskCells } from '../lib/validate-risk-cells.mjs';
 
 const generated = new URL('../apps/mobile/src/generated/', import.meta.url);
 await mkdir(generated, { recursive: true });
+const territory = JSON.parse(await readFile(new URL('../data/territory/report-zones.geojson', import.meta.url), 'utf8'));
+await writeFile(new URL('report-territory.ts', generated),
+  '// Generado desde data/territory/report-zones.geojson. No editar.\n'
+  + 'export const reportingTerritory: unknown = ' + JSON.stringify(territory) + ';\n');
 const records = {};
 const hashes = {};
 for (const hazard of ['flood', 'landslide']) {

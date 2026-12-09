@@ -15,6 +15,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
+from .report_territory import reporting_cells, reporting_territory
 from .store import Store
 from .terrain_routes import router as terrain_router
 from .timeutil import iso, load_json, utc_now
@@ -39,8 +40,16 @@ class CitizenReport(BaseModel):
     model_config = ConfigDict(extra="forbid")
     hazard: Literal["flood", "landslide", "road"]
     description: str = Field(min_length=1, max_length=500)
-    cell_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{15}$")
+    cell_id: str = Field(pattern=r"^[0-9a-f]{15}$")
+    data_mode: Literal["real", "demonstration"]
     reported_at: AwareDatetime
+
+    @field_validator("cell_id")
+    @classmethod
+    def within_province(cls, value: str) -> str:
+        if value not in reporting_cells():
+            raise ValueError("Elige una zona de reporte dentro de Santo Domingo de los Tsáchilas.")
+        return value
 
     @field_validator("description")
     @classmethod
@@ -86,7 +95,7 @@ def create_app(
         title="Vigía API",
         version="0.1.0",
         lifespan=lifespan,
-        description="Backend de integración. Motor territorial pendiente; escritura por CLI local.",
+        description="Integración local con motor exploratorio del Damas y reportes provinciales.",
     )
     app.state.store = store
     app.state.settings = config
@@ -130,7 +139,8 @@ def create_app(
                 "exploratory_risk_replay": True,
                 "notifications": False,
                 "citizen_reports": True,
-                "active_alerts": True,
+                "active_alerts": False,
+                "report_map": True,
                 "scheduled_updates": False,
                 "hourly_replay_worker_available": True,
             },
@@ -140,6 +150,14 @@ def create_app(
     @app.post("/api/v1/reports", status_code=201)
     def create_report(report: CitizenReport):
         now = clock()
+        if config.risk_mode == "demo" and report.data_mode != "demonstration":
+            raise HTTPException(
+                422,
+                detail={
+                    "code": "demo_reports_only",
+                    "message": "Este servidor solo acepta demostraciones.",
+                },
+            )
         if report.reported_at > now + timedelta(minutes=5):
             raise HTTPException(
                 422,
@@ -151,9 +169,40 @@ def create_app(
                 "description": report.description,
                 "cell_id": report.cell_id,
                 "reported_at": iso(report.reported_at),
-            }
+                "data_mode": report.data_mode,
+            },
+            received_at=iso(now),
         )
-        return {"report_id": stored["report_id"], "status": "received"}
+        return {
+            "report_id": stored["report_id"],
+            "status": "received",
+            "data_mode": stored["data_mode"],
+        }
+
+    @app.get("/api/v1/report-zones")
+    def report_zones():
+        return JSONResponse(reporting_territory(), media_type="application/geo+json")
+
+    @app.get("/api/v1/reports")
+    def reports(
+        data_mode: Literal["real", "demonstration"],
+        limit: Annotated[int, Field(ge=1, le=200)] = 100,
+        cursor: str | None = None,
+        hazard: Literal["flood", "landslide", "road"] | None = None,
+    ):
+        if config.risk_mode == "demo" and data_mode != "demonstration":
+            raise HTTPException(422, detail={"code": "demo_reports_only"})
+        try:
+            rows, next_cursor = store.reports(data_mode, limit=limit, cursor=cursor, hazard=hazard)
+        except ValueError as error:
+            raise HTTPException(400, detail={"code": "invalid_report_cursor"}) from error
+        return {
+            "reports": rows,
+            "next_cursor": next_cursor,
+            "data_mode": data_mode,
+            "generated_at": iso(clock()),
+            "review_available": False,
+        }
 
     @app.get("/api/v1/alerts/active")
     def active_alerts():
@@ -162,6 +211,11 @@ def create_app(
             "alerts": [],
             "generated_at": iso(clock()),
             "source": "risk_snapshot",
+            "emission_status": "not_enabled",
+            "push_enabled": False,
+            "notice": (
+                "La emisión de avisos aún no está habilitada. La lista vacía no evalúa peligro."
+            ),
         }
 
     @app.get("/contracts/risk-cells.schema.json")

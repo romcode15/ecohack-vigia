@@ -1,6 +1,6 @@
 # Continuar el front de Vigía
 
-Esta entrega incorpora las cinco pestañas con ejemplos sintéticos incluidos. Para ejecutar la demo en un celular se seguirá [MOBILE_DEMO.md](MOBILE_DEMO.md). Se mantendrá el modo **Ejemplos incluidos** en Favoritas durante el trabajo de pantallas.
+La app tiene cinco pestañas y permite trabajar con ejemplos incluidos o con FastAPI local. Para modificar estilos sin backend se puede mantener **Ejemplos incluidos** en Favoritas. Para comprobar recepción y consulta de reportes o el motor, seguir los comandos del [backend](../../apps/api/README.md) y el [traspaso de integración H06](../project/milestones/H06-integracion-local-v1.md). Para abrir en un celular, seguir [MOBILE_DEMO.md](MOBILE_DEMO.md).
 
 La guía contempla navegador móvil y [Expo Go con SDK 58](MOBILE_DEMO.md#abrir-con-expo-go). La primera modalidad está comprobada por compilación y HTTP. La revisión de interacción en Expo Go desde un teléfono sigue pendiente.
 
@@ -11,7 +11,7 @@ La guía contempla navegador móvil y [Expo Go con SDK 58](MOBILE_DEMO.md#abrir-
 | Navegación inferior | `app/(tabs)/_layout.tsx` |
 | Mapa y ficha de zona | `src/features/risk/` |
 | Pantalla de avisos | `src/features/alerts/` |
-| Formulario de práctica | `src/features/reports/` |
+| Mapa provincial y formulario de reportes | `src/features/reports/` |
 | Consulta guiada | `src/features/assistant/` |
 | Favoritas | `src/features/favorites/` |
 | Estilos y elementos compartidos | `src/theme/` y `src/components/ui.tsx` |
@@ -26,7 +26,7 @@ Los cuatro archivos de `fixtures/risk-cells/` representan inundación y deslizam
 
 `npm run mobile:sync` valida los originales y genera las copias de uso interno y los recursos de Leaflet. Los archivos en `apps/mobile/src/generated/` se reemplazan en cada sincronización. Cualquier modificación de los mocks se realizará en sus archivos originales y respetará el contrato. [Contrato GeoJSON](../contracts/risk-cells-v0.1.md)
 
-La interfaz utiliza un repositorio común para cargar datos. Cuando se incorpore el backend se implementará y comprobará su conexión en ese punto. El cálculo preventivo corresponde al servidor.
+La interfaz utiliza un repositorio común conectado a FastAPI. El cálculo preventivo corresponde al servidor. El mapa preventivo puede usar un respaldo demo; Reportar conserva siempre el servidor configurado en Favoritas. Las pruebas ciudadanas se hacen en modo Demostración y las capturas para el jurado deben conservar esa etiqueta.
 
 ## Comprobar los cambios
 

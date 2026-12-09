@@ -9,7 +9,7 @@ from pathlib import Path
 from .contracts import validate_risk_cells
 from .timeutil import canonical, iso, load_json, utc_now
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 _MIGRATION = """
 CREATE TABLE IF NOT EXISTS risk_snapshots (
   run_id TEXT PRIMARY KEY,
@@ -44,7 +44,6 @@ CREATE TABLE IF NOT EXISTS citizen_reports (
   received_at TEXT NOT NULL,
   review_status TEXT NOT NULL DEFAULT 'pending'
 );
-PRAGMA user_version = 2;
 """
 
 
@@ -74,6 +73,19 @@ class Store:
                 raise ValueError("La base de datos pertenece a una versión posterior del backend.")
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(_MIGRATION)
+            db.execute("BEGIN IMMEDIATE")
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(citizen_reports)")}
+            if "data_mode" not in columns:
+                # Old rows cannot be assumed real or demo after sharing one database.
+                db.execute(
+                    "ALTER TABLE citizen_reports ADD COLUMN data_mode TEXT NOT NULL "
+                    "DEFAULT 'legacy_unclassified'"
+                )
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS report_mode_date ON citizen_reports "
+                "(data_mode, received_at DESC, report_id DESC)"
+            )
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def import_risk(self, document: dict) -> str:
         validate_risk_cells(document)
@@ -169,21 +181,50 @@ class Store:
             ).fetchone()
         return row["capture_id"] if row else None
 
-    def add_report(self, report: dict) -> dict:
+    def add_report(self, report: dict, *, received_at: str) -> dict:
         """Guarda un reporte ciudadano tal como llegó; la revisión humana queda pendiente."""
         stored = {
             "report_id": "rep_" + uuid.uuid4().hex,
-            "received_at": iso(utc_now()),
+            "received_at": received_at,
             **report,
         }
         with self.connection() as db:
             db.execute(
                 "INSERT INTO citizen_reports "
-                "(report_id, hazard, description, cell_id, reported_at, received_at) "
-                "VALUES (:report_id, :hazard, :description, :cell_id, :reported_at, :received_at)",
+                "(report_id, hazard, description, cell_id, reported_at, received_at, data_mode) "
+                "VALUES (:report_id, :hazard, :description, :cell_id, :reported_at, :received_at, "
+                ":data_mode)",
                 stored,
             )
         return stored
+
+    def reports(
+        self, mode: str, *, limit: int, cursor: str | None = None, hazard: str | None = None
+    ) -> tuple[list[dict], str | None]:
+        # Public metadata only: unreviewed free text is not republished.
+        query = (
+            "SELECT report_id, hazard, cell_id, reported_at, received_at, review_status, "
+            "data_mode FROM citizen_reports WHERE data_mode=?"
+        )
+        args: list = [mode]
+        if hazard is not None:
+            query += " AND hazard=?"
+            args.append(hazard)
+        if cursor is not None:
+            with self.connection() as db:
+                anchor = db.execute(
+                    "SELECT received_at FROM citizen_reports WHERE report_id=? AND data_mode=?",
+                    (cursor, mode),
+                ).fetchone()
+            if anchor is None:
+                raise ValueError("Cursor de reportes no válido para este modo.")
+            query += " AND (received_at, report_id) < (?, ?)"
+            args.extend([anchor["received_at"], cursor])
+        query += " ORDER BY received_at DESC, report_id DESC LIMIT ?"
+        args.append(limit + 1)
+        with self.connection() as db:
+            rows = [dict(row) for row in db.execute(query, args)]
+        return rows[:limit], rows[limit - 1]["report_id"] if len(rows) > limit else None
 
     def counts(self) -> dict:
         with self.connection() as db:
@@ -200,6 +241,13 @@ class Store:
                     0
                 ],
                 "citizen_reports": db.execute("SELECT COUNT(*) FROM citizen_reports").fetchone()[0],
+                "citizen_reports_by_mode": {
+                    row["data_mode"]: row["count"]
+                    for row in db.execute(
+                        "SELECT data_mode, COUNT(*) AS count FROM citizen_reports "
+                        "GROUP BY data_mode"
+                    )
+                },
                 "database_schema_version": db.execute("PRAGMA user_version").fetchone()[0],
             }
 

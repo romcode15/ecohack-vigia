@@ -1,5 +1,6 @@
 import sqlite3
 
+import h3
 import pytest
 from fastapi.testclient import TestClient
 
@@ -8,7 +9,7 @@ from vigia_api.main import create_app
 from vigia_api.timeutil import instant
 
 NOW = "2026-12-08T18:00:00Z"
-CELL = "868e6c62fffffff"
+CELL = h3.latlng_to_cell(-0.3235, -78.9977, 7)
 
 
 @pytest.fixture
@@ -26,6 +27,7 @@ def report(**changes):
         "hazard": "flood",
         "description": "  El agua cubre la vía junto al puente.  ",
         "cell_id": CELL,
+        "data_mode": "demonstration",
         "reported_at": "2026-12-08T12:55:00-05:00",
     }
     body.update(changes)
@@ -52,9 +54,9 @@ def test_report_is_stored_and_confirmed(client, tmp_path):
     assert client.get("/health").json()["citizen_reports"] == 1
 
 
-def test_report_without_cell_is_accepted(client):
+def test_report_without_location_is_rejected(client):
     response = client.post("/api/v1/reports", json=report(cell_id=None, hazard="road"))
-    assert response.status_code == 201
+    assert response.status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -64,6 +66,8 @@ def test_report_without_cell_is_accepted(client):
         {"description": "   "},
         {"description": "x" * 501},
         {"cell_id": "no-es-h3"},
+        {"cell_id": h3.latlng_to_cell(-0.2, -78.5, 7)},
+        {"data_mode": "legacy_unclassified"},
         {"reported_at": "2026-12-08T12:55:00"},
         {"reported_at": "2026-12-09T18:00:00Z"},
         {"name": "Ana"},
@@ -82,6 +86,9 @@ def test_active_alerts_is_explicitly_empty(client):
         "alerts": [],
         "generated_at": "2026-12-08T18:00:00.000Z",
         "source": "risk_snapshot",
+        "emission_status": "not_enabled",
+        "push_enabled": False,
+        "notice": "La emisión de avisos aún no está habilitada. La lista vacía no evalúa peligro.",
     }
 
 
@@ -105,4 +112,92 @@ def test_cors_preflight_allows_report_post_from_dev_origin(tmp_path, monkeypatch
 def test_status_declares_v1_capabilities(client):
     capabilities = client.get("/api/v1/status").json()["capabilities"]
     assert capabilities["citizen_reports"] is True
-    assert capabilities["active_alerts"] is True
+    assert capabilities["active_alerts"] is False
+    assert capabilities["report_map"] is True
+
+
+def test_modes_categories_and_pagination_never_mix(client):
+    for mode in ("real", "demonstration"):
+        for hazard in ("flood", "landslide", "road"):
+            assert (
+                client.post(
+                    "/api/v1/reports", json=report(data_mode=mode, hazard=hazard)
+                ).status_code
+                == 201
+            )
+    page = client.get("/api/v1/reports?data_mode=real&limit=2").json()
+    assert len(page["reports"]) == 2 and page["next_cursor"]
+    second = client.get(
+        "/api/v1/reports", params={"data_mode": "real", "limit": 2, "cursor": page["next_cursor"]}
+    ).json()
+    rows = page["reports"] + second["reports"]
+    assert len({r["report_id"] for r in rows}) == 3
+    assert all(r["data_mode"] == "real" and "description" not in r for r in rows)
+    assert second["next_cursor"] is None
+    assert (
+        client.get(
+            "/api/v1/reports", params={"data_mode": "demonstration", "cursor": page["next_cursor"]}
+        ).status_code
+        == 400
+    )
+    filtered = client.get("/api/v1/reports?data_mode=demonstration&hazard=road").json()
+    assert len(filtered["reports"]) == 1 and filtered["reports"][0]["hazard"] == "road"
+    assert client.get("/api/v1/reports").status_code == 422
+
+
+def test_province_contains_concordia_and_accepts_reports_without_preventive_data(client):
+    territory = client.get("/api/v1/report-zones").json()
+    concordia = h3.latlng_to_cell(-0.003, -79.383, 7)
+    assert concordia in {f["id"] for f in territory["features"]}
+    assert client.post("/api/v1/reports", json=report(cell_id=concordia)).status_code == 201
+    assert client.get("/api/v1/pilot/latest-replay").status_code == 503
+    rows = client.get("/api/v1/reports?data_mode=demonstration").json()["reports"]
+    assert rows[0]["cell_id"] == concordia
+
+
+def test_demo_server_rejects_real_reports_even_with_shared_database(tmp_path):
+    settings = Settings(database=tmp_path / "shared.sqlite3", risk_mode="demo")
+    with TestClient(create_app(settings, clock=lambda: instant(NOW))) as demo:
+        assert demo.post("/api/v1/reports", json=report(data_mode="real")).status_code == 422
+        assert demo.post("/api/v1/reports", json=report()).status_code == 201
+        assert demo.get("/api/v1/reports?data_mode=real").status_code == 422
+    with TestClient(create_app(Settings(database=settings.database))) as operational:
+        assert operational.get("/api/v1/reports?data_mode=real").json()["reports"] == []
+        assert (
+            len(operational.get("/api/v1/reports?data_mode=demonstration").json()["reports"]) == 1
+        )
+
+
+def test_migration_preserves_old_reports_without_assuming_their_mode(tmp_path):
+    from vigia_api.store import Store
+
+    path = tmp_path / "legacy.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute(
+            "CREATE TABLE citizen_reports (report_id TEXT PRIMARY KEY, hazard TEXT, "
+            "description TEXT, cell_id TEXT, reported_at TEXT, received_at TEXT, "
+            "review_status TEXT DEFAULT 'pending')"
+        )
+        db.execute(
+            "INSERT INTO citizen_reports VALUES ('old','road','legacy',NULL,?,?, 'pending')",
+            (NOW, NOW),
+        )
+        db.execute("PRAGMA user_version=2")
+    store = Store(path)
+    store.initialize()
+    store.initialize()
+    with store.connection() as db:
+        assert (
+            db.execute("SELECT data_mode FROM citizen_reports").fetchone()[0]
+            == "legacy_unclassified"
+        )
+    assert store.reports("real", limit=100) == ([], None)
+    assert store.reports("demonstration", limit=100) == ([], None)
+
+
+def test_default_demo_database_is_separate(monkeypatch):
+    monkeypatch.delenv("VIGIA_DB_PATH", raising=False)
+    monkeypatch.setenv("VIGIA_RISK_MODE", "demo")
+    demo = Settings.from_env().database
+    monkeypatch.setenv("VIGIA_RISK_MODE", "operational")
+    assert Settings.from_env().database != demo
