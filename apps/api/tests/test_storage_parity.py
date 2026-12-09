@@ -209,3 +209,32 @@ def test_reporte_persiste_tras_reiniciar_la_api(settings):
     assert [r["report_id"] for r in listed] == [sent.json()["report_id"]]
     assert "description" not in listed[0]
     assert real == []
+
+
+def test_respuesta_perdida_no_duplica_y_cambiar_contenido_es_conflicto(settings):
+    from uuid import uuid4
+
+    body = {
+        "hazard": "road",
+        "description": "Prueba idempotente",
+        "cell_id": ZONES[0],
+        "data_mode": "demonstration",
+        "reported_at": "2026-12-09T14:59:00Z",
+        "submission_key": str(uuid4()),
+    }
+    with TestClient(create_app(settings, clock=lambda: instant(NOW))) as client:
+        first = client.post("/api/v1/reports", json=body)
+        again = client.post("/api/v1/reports", json=body)
+        assert first.status_code == again.status_code == 201
+        assert first.json() == again.json()
+        assert (
+            client.post(
+                "/api/v1/reports", json={**body, "description": "Otro contenido"}
+            ).status_code
+            == 409
+        )
+        public = client.get("/api/v1/reports?data_mode=demonstration").json()["reports"]
+        assert len(public) == 1 and "submission_key" not in public[0]
+        # La misma clave en otro modo no accede al original ni mezcla sus listados.
+        other = client.post("/api/v1/reports", json={**body, "data_mode": "real"})
+        assert other.status_code == 201 and other.json()["report_id"] != first.json()["report_id"]

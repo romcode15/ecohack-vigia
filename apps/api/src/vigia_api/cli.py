@@ -41,6 +41,32 @@ def main(argv: list[str] | None = None) -> int:
     basin.add_argument("--replay", type=Path)
     migrate_db = sub.add_parser("migrate-db")
     migrate_db.add_argument("--dry-run", action="store_true")
+    sqlite_import = sub.add_parser("import-sqlite")
+    sqlite_import.add_argument("--sqlite", type=Path, required=True)
+    sqlite_import.add_argument(
+        "--report-mode",
+        action="append",
+        required=True,
+        choices=["real", "demonstration", "legacy_unclassified"],
+    )
+    sqlite_import.add_argument("--apply", action="store_true")
+    publish = sub.add_parser("publish-replay")
+    publish.add_argument("--run", type=Path, required=True)
+    publish.add_argument("--inputs", type=Path, required=True)
+    export = sub.add_parser("export-dataset")
+    export.add_argument("--output", type=Path, required=True)
+    export.add_argument("--start", required=True)
+    export.add_argument("--until", required=True)
+    export.add_argument("--zone")
+    export.add_argument("--provider")
+    export.add_argument(
+        "--report-mode", default="real", choices=["real", "demonstration", "legacy_unclassified"]
+    )
+    export.add_argument(
+        "--execution-mode",
+        default="historical_replay",
+        choices=["historical_replay", "operational", "demo"],
+    )
     args = parser.parse_args(argv)
     try:
         config = Settings.from_env()
@@ -54,6 +80,27 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "refresh-pilot":
             from .refresh import refresh, watch
 
+            if config.database_url:
+                import time
+
+                from .publication import refresh_shared
+                from .storage_errors import StorageUnavailable
+
+                shared = open_storage(config)
+                shared.initialize()
+                while True:
+                    try:
+                        print(canonical(refresh_shared(shared)), flush=True)
+                    except (ValueError, OSError, httpx.HTTPError, StorageUnavailable) as error:
+                        if not args.watch:
+                            raise
+                        print(
+                            canonical({"status": "retry_in_300s", "error": type(error).__name__}),
+                            flush=True,
+                        )
+                    if not args.watch:
+                        return 0
+                    time.sleep(300)
             if args.watch:
                 watch(config.database)
             else:
@@ -98,7 +145,33 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         store = open_storage(config)
         store.initialize()
-        if args.command == "status":
+        if args.command in {"publish-replay", "export-dataset"}:
+            if config.database_url is None:
+                raise ValueError("Este comando requiere PostgreSQL como destino.")
+            if args.command == "publish-replay":
+                from .publication import publish_bundle
+
+                result = publish_bundle(store, args.run, args.inputs)
+            else:
+                from .dataset_export import export_dataset
+
+                result = export_dataset(
+                    store,
+                    args.output,
+                    start=args.start,
+                    until=args.until,
+                    zone=args.zone,
+                    provider=args.provider,
+                    report_mode=args.report_mode,
+                    execution_mode=args.execution_mode,
+                )
+        elif args.command == "import-sqlite":
+            if config.database_url is None:
+                raise ValueError("La importación requiere PostgreSQL como destino.")
+            from .sqlite_import import import_sqlite
+
+            result = import_sqlite(store, args.sqlite, args.report_mode, apply=args.apply)
+        elif args.command == "status":
             result = {"risk_mode": config.risk_mode, **store.counts()}
         elif args.command == "seed-demo":
             from .main import seed_demo

@@ -80,6 +80,9 @@ export async function loadRiskCollection(options: {
     if (!(error instanceof ServerUnavailable)) throw error;
     reason = error.message;
   }
+  if (new URL(base).protocol === 'https:' || process.env.EXPO_PUBLIC_VIGIA_PUBLIC_MODE === 'true') {
+    throw new Error('No hay una reconstrucción vigente disponible (' + reason + '). No se sustituyeron los datos por demostraciones.');
+  }
   // 2. Fallback: FastAPI demo server with the four synthetic fixtures. The UI labels it as demo.
   const demo = demoServerUrl(base);
   try {
@@ -126,7 +129,7 @@ export async function loadReports(serverUrl: string, mode: ReportMode, territory
   }
 }
 export async function sendReport(serverUrl: string, report: {
-  hazard: ReportCategory; description: string; cell_id: string; reported_at: string; data_mode: ReportMode;
+  hazard: ReportCategory; description: string; cell_id: string; reported_at: string; data_mode: ReportMode; submission_key?: string;
 }, signal: AbortSignal): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode }> {
   let response: Response;
   try {
@@ -138,6 +141,7 @@ export async function sendReport(serverUrl: string, report: {
     throw new Error('No se pudo conectar con el servidor para enviar el reporte.');
   }
   if (response.status === 422) throw new Error('El servidor rechazó el reporte. Revisa la zona, la descripción y el modo. El servidor de demostración solo acepta pruebas.');
+  if (response.status === 409) throw new Error('La clave de envío ya corresponde a otro reporte. Revisa el formulario antes de volver a enviar.');
   if (!response.ok) throw new Error('El servidor no pudo recibir el reporte (HTTP ' + response.status + ').');
   const body = await response.json();
   if (typeof body?.report_id !== 'string' || !/^rep_[a-f0-9]{32}$/.test(body.report_id)

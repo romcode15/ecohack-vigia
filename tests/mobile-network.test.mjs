@@ -129,3 +129,9 @@ test('Un envío sin conexión no confirma recepción ni se redirige; un reintent
   assert.equal(receipt.data_mode, 'demonstration');
   assert.equal(calls.mock.callCount(), 2);
 });
+test('Una API HTTPS caída no se sustituye por un servidor ficticio', async t => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async url => { calls.push(url); return Response.json({}, { status: 503 }); });
+  await assert.rejects(loadRiskCollection({ ...options, apiUrl: 'https://api.example.test', signal: new AbortController().signal }), /No se sustituyeron/);
+  assert.equal(calls.length, 1);
+});

@@ -7,9 +7,10 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .contracts import validate_risk_cells
+from .storage_errors import SubmissionConflict, same_report
 from .timeutil import canonical, iso, load_json, utc_now
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 _MIGRATION = """
 CREATE TABLE IF NOT EXISTS risk_snapshots (
   run_id TEXT PRIMARY KEY,
@@ -83,6 +84,12 @@ class SQLiteStore:
                     "ALTER TABLE citizen_reports ADD COLUMN data_mode TEXT NOT NULL "
                     "DEFAULT 'legacy_unclassified'"
                 )
+            if "submission_key" not in columns:
+                db.execute("ALTER TABLE citizen_reports ADD COLUMN submission_key TEXT")
+            db.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS report_submission_key"
+                " ON citizen_reports(data_mode, submission_key)"
+            )
             db.execute(
                 "CREATE INDEX IF NOT EXISTS report_mode_date ON citizen_reports "
                 "(data_mode, received_at DESC, report_id DESC)"
@@ -189,15 +196,27 @@ class SQLiteStore:
             "report_id": "rep_" + uuid.uuid4().hex,
             "received_at": received_at,
             **report,
+            "submission_key": report.get("submission_key"),
         }
         with self.connection() as db:
-            db.execute(
+            inserted = db.execute(
                 "INSERT INTO citizen_reports "
-                "(report_id, hazard, description, cell_id, reported_at, received_at, data_mode) "
+                "(report_id, hazard, description, cell_id, reported_at, received_at, data_mode,"
+                " submission_key) "
                 "VALUES (:report_id, :hazard, :description, :cell_id, :reported_at, :received_at, "
-                ":data_mode)",
+                ":data_mode, :submission_key) ON CONFLICT(data_mode, submission_key) DO NOTHING",
                 stored,
             )
+            if not inserted.rowcount:
+                existing = dict(
+                    db.execute(
+                        "SELECT * FROM citizen_reports WHERE data_mode=? AND submission_key=?",
+                        (stored["data_mode"], stored["submission_key"]),
+                    ).fetchone()
+                )
+                if not same_report(existing, stored):
+                    raise SubmissionConflict("La clave de envío ya corresponde a otro reporte.")
+                return existing
         return stored
 
     def reports(

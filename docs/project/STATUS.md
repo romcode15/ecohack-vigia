@@ -1,6 +1,6 @@
 # Estado del proyecto · integración local v1
 
-Actualizado el 8 de diciembre de 2026. La app integra FastAPI, el motor exploratorio del Damas y la recepción y consulta de reportes provinciales. **Los puntos 1 y 2, pruebas funcionales y conexión/actualización, están cerrados para la v1 local.** El usuario confirmó los recorridos en Android e iPhone. [Aceptación H07 y alcance de la evidencia](milestones/H07-aceptacion-funcional-local.md) · [Implementación H06](milestones/H06-integracion-local-v1.md).
+Actualizado el 9 de diciembre de 2026. La app integra FastAPI, el motor exploratorio del Damas y la recepción y consulta de reportes provinciales. **Los puntos 1 y 2, pruebas funcionales y conexión/actualización, están cerrados para la v1 local.** El usuario confirmó los recorridos en Android e iPhone. [Aceptación H07 y alcance de la evidencia](milestones/H07-aceptacion-funcional-local.md) · [Implementación H06](milestones/H06-integracion-local-v1.md).
 
 | Área | Disponible | Límite actual |
 | --- | --- | --- |
@@ -27,3 +27,9 @@ El siguiente hito en curso es **H08, accesibilidad y rendimiento**, en la rama `
 - [Abrir la app en el celular](../team/MOBILE_DEMO.md).
 - [Continuar el front](../team/START_HERE.md).
 - [Historial inicial de interfaz H02](milestones/H02-mobile-foundation.md).
+
+## H09 local — entrega de cierre
+
+Por instrucción del líder, Supabase y HTTPS quedan aplazados. H09 incorpora PostgreSQL local, importación SQLite v3/v4, claves de envío para reintentos, originales/resultados en objetos por hash, dataset versionado y ciclo publicado desde PostgreSQL. [Decisión de alcance](../decisions/0004-h09-cierre-local.md) · [Continuar y comprobar](../team/H09_LOCAL.md) · [Dataset](../data/dataset-local.md).
+
+Se comprobó un ciclo nuevo de Open-Meteo y el recorrido HTTP con el repositorio móvil: cuatro capas, reporte de demostración sin duplicados, persistencia al reiniciar, separación de modos y recuperación. Son clientes HTTP simulados; no certifican aceptación física nueva. El motor mantiene `historical_replay` y parámetros provisionales. H08 y H10 conservan sus pendientes independientes.

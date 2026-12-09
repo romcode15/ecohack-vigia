@@ -22,3 +22,14 @@ test('El cliente rechaza reportes de otro modo, zonas ajenas y duplicados', () =
   assert.throws(() => parseReportPage({ ...page, reports: [{ ...row, cell_id: 'fake' }] }, 'real', territory));
   assert.throws(() => parseReportPage({ ...page, reports: [{ ...row, data_mode: 'demonstration' }] }, 'real', territory));
 });
+import { prepareReport } from '../apps/mobile/src/domain/report-submission.ts';
+
+test('Un reintento conserva clave y fecha; cambiar contenido o servidor crea otro envío', () => {
+  const draft = { hazard: 'road', description: 'Prueba', cell_id: '8766d3684ffffff', data_mode: 'demonstration' };
+  const first = prepareReport(null, 'http://localhost:8000', draft, '2026-12-09T15:00:00Z');
+  const retry = prepareReport(first, first.server, { ...draft }, '2026-12-09T15:05:00Z');
+  assert.deepEqual(retry, first);
+  assert.match(first.body.submission_key, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  assert.notEqual(prepareReport(first, first.server, { ...draft, description: 'Otra' }).body.submission_key, first.body.submission_key);
+  assert.notEqual(prepareReport(first, 'http://localhost:8001', draft).body.submission_key, first.body.submission_key);
+});

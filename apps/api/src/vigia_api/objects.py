@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import tempfile
 from pathlib import Path
 from typing import Protocol
 
@@ -45,9 +46,15 @@ class LocalObjectStore:
             return LOCAL_SCHEME + digest
         path.parent.mkdir(parents=True, exist_ok=True)
         # Escritura atómica: un archivo a medias nunca queda con el nombre definitivo.
-        temporary = path.with_suffix(".partial-" + str(os.getpid()))
-        temporary.write_bytes(raw)
-        os.replace(temporary, path)
+        # Un nombre único también entre hilos del mismo proceso evita perder el temporal
+        # de otra petición cuando ambas guardan el mismo objeto.
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".partial-", delete=False) as file:
+            temporary = Path(file.name)
+            file.write(raw)
+        try:
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
         return LOCAL_SCHEME + digest
 
     def get(self, uri: str) -> bytes:
