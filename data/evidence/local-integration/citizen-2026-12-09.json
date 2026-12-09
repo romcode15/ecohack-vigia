@@ -142,5 +142,6 @@
     "Predictive accuracy validation"
   ],
   "scope": "Technical checks; synthetic citizen reports only in isolated databases/browser interception. No change to main database, model inputs or thresholds.",
-  "source_hash_normalization": "UTF-8 bytes, CRLF normalized to LF"
+  "source_hash_normalization": "UTF-8 bytes, CRLF normalized to LF",
+  "tested_code_commit": "77c6e76d06ca8284603eaffde88162570d0da135"
 }

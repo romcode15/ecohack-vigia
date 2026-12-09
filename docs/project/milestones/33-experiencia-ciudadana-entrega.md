@@ -4,6 +4,8 @@ Fecha: 9 de diciembre de 2026. Responsable: **romcode15**. Base `330a50effe8cc2a
 
 **Estado:** candidato implementado para revisión. La aceptación Android/iPhone con lectores, texto ampliado/GPS/rendimiento y las pruebas con 3–5 personas siguen pendientes. No cerrar #33, H08 ni H10 sin esas comprobaciones. No hubo despliegue, cambio de persistencia ni activación de Gemini.
 
+Código comprobado: `77c6e76d06ca8284603eaffde88162570d0da135`, [PR #34 hacia dev](https://github.com/romcode15/ecohack-vigia/pull/34). El JSON conserva hashes normalizados de los archivos de implementación; esta anotación posterior solo añade trazabilidad documental. Consultar en la PR los checks de su SHA final y la aceptación pendiente.
+
 ## Resultado
 
 - Inicio, Reportar y Mis zonas. Las rutas antiguas de Consulta/Avisos redirigen a Inicio; el espacio interno no es accesible en canal público. La consulta con plantillas conserva instantáneas y avisa al cambiar la selección.
