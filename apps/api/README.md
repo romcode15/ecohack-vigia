@@ -116,7 +116,8 @@ Variables del proceso; esta entrega no carga automáticamente un archivo `.env`:
 | --- | --- | --- |
 | `VIGIA_DB_PATH` | `data/runtime/vigia.sqlite3` | SQLite local; rutas relativas a la raíz |
 | `VIGIA_RISK_MODE` | `operational` | `operational` o `demo`; `api:demo` selecciona este último explícitamente |
-| `VIGIA_DATABASE_URL` | vacía | PostgreSQL compartido (H09). Vacía usa SQLite; con valor, la API exige el adaptador PostgreSQL y no cae a SQLite. Ver [decisión 0003](../../docs/decisions/0003-persistencia-compartida.md) |
+| `VIGIA_DATABASE_URL` | vacía | PostgreSQL compartido (H09). Vacía usa SQLite; con valor usa PostgreSQL y no cae a SQLite. Migrar antes con `api:db:migrate`. Ver [decisión 0003](../../docs/decisions/0003-persistencia-compartida.md) |
+| `VIGIA_OBJECTS_PATH` | `data/runtime/objects` | Originales de capturas con PostgreSQL; almacén local hasta la Subfase C |
 | `VIGIA_DEV_ORIGINS` | `http://localhost:8081,http://127.0.0.1:8081` | Orígenes CORS permitidos, separados por comas |
 | `VIGIA_WEATHER_MAX_AGE_MINUTES` | `120` | Parámetro provisional de frescura de captura |
 | `VIGIA_UV_BIN` | uv local o en PATH | Ubicación opcional del ejecutable uv |

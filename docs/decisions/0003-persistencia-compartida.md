@@ -61,7 +61,7 @@ Transacciones y errores: cada solicitud usa una transacción corta. Un reporte s
 `storage.py` define el contrato `Storage`. `SQLiteStore` (antes `Store`, nombre que se conserva) es la implementación de desarrollo y pruebas. `open_storage()` elige según el entorno:
 
 - Sin `VIGIA_DATABASE_URL`: SQLite en `VIGIA_DB_PATH`.
-- Con la variable: adaptador PostgreSQL (Subfase B). Mientras no exista, la API **se niega a arrancar** en lugar de escribir en un archivo local que se perdería en un servidor compartido.
+- Con la variable: `PostgresStore` (Subfase B1). Si falta el driver o faltan migraciones, la API **se niega a arrancar** en lugar de escribir en un archivo local que se perdería en un servidor compartido. Las migraciones se aplican de forma explícita con `api:db:migrate`, nunca al arrancar.
 
 La cadena de conexión no aparece en `repr`, registros ni mensajes de error. Ningún endpoint contiene SQL propio.
 

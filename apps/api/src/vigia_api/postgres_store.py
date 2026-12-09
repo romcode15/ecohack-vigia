@@ -1,0 +1,273 @@
+"""Adaptador PostgreSQL (H09, Subfase B). Mismo contrato y comportamiento que SQLiteStore.
+
+Cada operación abre una conexión corta y una transacción: encaja con el pooler de Supabase en modo
+transacción. `prepare_threshold=None` evita sentencias preparadas, que ese modo no admite.
+El SQL vive solo aquí; los endpoints usan el contrato `Storage`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import uuid
+from datetime import datetime
+
+from .contracts import validate_risk_cells
+from .migrations import available
+from .objects import ObjectStore
+from .store import SnapshotConflict
+from .timeutil import canonical, instant, iso
+
+
+class SchemaNotReady(RuntimeError):
+    pass
+
+
+def _iso(value: datetime | None) -> str | None:
+    return None if value is None else iso(value)
+
+
+class PostgresStore:
+    def __init__(self, url: str, objects: ObjectStore):
+        self._url = url  # credenciales: nunca se muestran
+        self.objects = objects
+
+    def __repr__(self) -> str:
+        return "PostgresStore(<url oculta>)"
+
+    def _connect(self):
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(self._url, row_factory=dict_row, prepare_threshold=None)
+
+    def initialize(self) -> None:
+        """Comprueba el esquema; no lo modifica. Migrar es una acción explícita."""
+        expected = [version for version, _ in available()]
+        with self._connect() as db:
+            exists = db.execute("SELECT to_regclass('vigia.schema_migrations') AS t").fetchone()
+            current = (
+                [r["version"] for r in db.execute("SELECT version FROM vigia.schema_migrations")]
+                if exists["t"]
+                else []
+            )
+        if sorted(current) != expected:
+            newer = sorted(set(current) - set(expected))
+            if newer:
+                raise SchemaNotReady(
+                    "La base de datos pertenece a una versión posterior del backend."
+                )
+            raise SchemaNotReady(
+                "Faltan migraciones en la base de datos. Aplícalas con npm.cmd run api:db:migrate."
+            )
+
+    # Instantáneas -----------------------------------------------------------------------------
+
+    def import_risk(self, document: dict) -> str:
+        validate_risk_cells(document)
+        payload = canonical(document)
+        digest = hashlib.sha256(payload.encode()).hexdigest()
+        m = document["metadata"]
+        with self._connect() as db:
+            existing = db.execute(
+                "SELECT payload_sha256 FROM vigia.risk_snapshots WHERE run_id = %s FOR UPDATE",
+                (m["run_id"],),
+            ).fetchone()
+            if existing:
+                if existing["payload_sha256"] != digest:
+                    raise SnapshotConflict(
+                        "El run_id ya existe con otros datos; usa una ejecución nueva."
+                    )
+                return m["run_id"]
+            db.execute(
+                "INSERT INTO vigia.risk_snapshots (run_id, execution_mode, hazard, horizon_hours,"
+                " reference_time, payload_sha256, payload) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT (run_id) DO NOTHING",
+                (
+                    m["run_id"],
+                    m["execution_mode"],
+                    m["hazard"],
+                    m["horizon_hours"],
+                    instant(m["reference_time"]),
+                    digest,
+                    payload,
+                ),
+            )
+        return m["run_id"]
+
+    def latest_risk(self, mode: str, hazard: str, horizon: int, as_of: str) -> dict | None:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT payload, payload_sha256 FROM vigia.risk_snapshots"
+                " WHERE execution_mode = %s AND hazard = %s AND horizon_hours = %s"
+                " AND reference_time <= %s"
+                " ORDER BY reference_time DESC, imported_at DESC, run_id DESC LIMIT 1",
+                (mode, hazard, horizon, instant(as_of)),
+            ).fetchone()
+        if not row:
+            return None
+        document = row["payload"]
+        if hashlib.sha256(canonical(document).encode()).hexdigest() != row["payload_sha256"]:
+            raise ValueError("La instantánea almacenada no coincide con su hash.")
+        return document
+
+    # Meteorología -----------------------------------------------------------------------------
+
+    def save_weather(self, metadata: dict, raw: bytes) -> str:
+        digest = hashlib.sha256(raw).hexdigest()
+        source = metadata["source"]
+        if source["sha256"] != digest:
+            raise ValueError("La captura no coincide con el hash declarado.")
+        payload = canonical(metadata)
+        with self._connect() as db:
+            existing = db.execute(
+                "SELECT metadata FROM vigia.weather_captures WHERE capture_id = %s FOR UPDATE",
+                (metadata["capture_id"],),
+            ).fetchone()
+            if existing:
+                if canonical(existing["metadata"]) != payload:
+                    raise SnapshotConflict("La captura ya existe con otros metadatos.")
+                return metadata["capture_id"]
+            uri = self.objects.put(raw)  # antes de registrar: nunca una fila sin su original
+            db.execute(
+                "INSERT INTO vigia.weather_captures (capture_id, point_id, provider, product,"
+                " model, nature, spatial, windows, reference_time, retrieved_at, issued_at,"
+                " quality, raw_uri, raw_sha256, raw_bytes, metadata) VALUES (%s, %s, %s, %s, %s,"
+                " %s, %s,"
+                " %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (
+                    metadata["capture_id"],
+                    metadata["point"]["id"],
+                    source["provider"],
+                    source.get("variable", "precipitation"),
+                    source.get("model"),
+                    source["nature"],
+                    canonical(
+                        {"point": metadata["point"], "response_grid": metadata["response_grid"]}
+                    ),
+                    canonical(metadata["windows"]),
+                    instant(metadata["reference_time"]),
+                    instant(source["retrieved_at"]),
+                    instant(source["issued_at"]) if source.get("issued_at") else None,
+                    canonical(
+                        {"availability_at_reference": source.get("availability_at_reference")}
+                    ),
+                    uri,
+                    digest,
+                    len(raw),
+                    payload,
+                ),
+            )
+        return metadata["capture_id"]
+
+    def weather_capture(self, capture_id: str) -> tuple[dict, bytes] | None:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT metadata, raw_uri, raw_sha256 FROM vigia.weather_captures"
+                " WHERE capture_id = %s",
+                (capture_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        raw = self.objects.get(row["raw_uri"])
+        if hashlib.sha256(raw).hexdigest() != row["raw_sha256"]:
+            raise ValueError("La captura almacenada no coincide con su hash.")
+        return row["metadata"], raw
+
+    def latest_weather_id(self, point_id: str, as_of: str) -> str | None:
+        moment = instant(as_of)
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT capture_id FROM vigia.weather_captures"
+                " WHERE point_id = %s AND nature = 'forecast' AND reference_time <= %s"
+                " AND retrieved_at <= %s"
+                " ORDER BY reference_time DESC, retrieved_at DESC, capture_id DESC LIMIT 1",
+                (point_id, moment, moment),
+            ).fetchone()
+        return row["capture_id"] if row else None
+
+    # Reportes ---------------------------------------------------------------------------------
+
+    def add_report(self, report: dict, *, received_at: str) -> dict:
+        stored = {"report_id": "rep_" + uuid.uuid4().hex, "received_at": received_at, **report}
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO vigia.citizen_reports (report_id, hazard, description, cell_id,"
+                " reported_at, received_at, data_mode) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                (
+                    stored["report_id"],
+                    stored["hazard"],
+                    stored["description"],
+                    stored["cell_id"],
+                    instant(stored["reported_at"]),
+                    instant(received_at),
+                    stored["data_mode"],
+                ),
+            )
+        return stored  # se devuelve solo tras el COMMIT del bloque anterior
+
+    def reports(
+        self, mode: str, *, limit: int, cursor: str | None = None, hazard: str | None = None
+    ) -> tuple[list[dict], str | None]:
+        # Proyección pública: sin descripción privada.
+        query = (
+            "SELECT report_id, hazard, cell_id, reported_at, received_at, review_status, data_mode"
+            " FROM vigia.citizen_reports WHERE data_mode = %s"
+        )
+        args: list = [mode]
+        if hazard is not None:
+            query += " AND hazard = %s"
+            args.append(hazard)
+        with self._connect() as db:
+            if cursor is not None:
+                anchor = db.execute(
+                    "SELECT received_at FROM vigia.citizen_reports"
+                    " WHERE report_id = %s AND data_mode = %s",
+                    (cursor, mode),
+                ).fetchone()
+                if anchor is None:
+                    raise ValueError("Cursor de reportes no válido para este modo.")
+                query += " AND (received_at, report_id) < (%s, %s)"
+                args.extend([anchor["received_at"], cursor])
+            query += " ORDER BY received_at DESC, report_id DESC LIMIT %s"
+            args.append(limit + 1)
+            rows = db.execute(query, args).fetchall()
+        result = [
+            {
+                **row,
+                "reported_at": _iso(row["reported_at"]),
+                "received_at": _iso(row["received_at"]),
+            }
+            for row in rows
+        ]
+        return result[:limit], result[limit - 1]["report_id"] if len(result) > limit else None
+
+    def counts(self) -> dict:
+        with self._connect() as db:
+
+            def scalar(sql: str) -> int:
+                return db.execute(sql).fetchone()["n"]
+
+            return {
+                "risk_snapshots_by_mode": {
+                    r["execution_mode"]: r["n"]
+                    for r in db.execute(
+                        "SELECT execution_mode, count(*) AS n FROM vigia.risk_snapshots"
+                        " GROUP BY execution_mode"
+                    )
+                },
+                "risk_snapshots": scalar("SELECT count(*) AS n FROM vigia.risk_snapshots"),
+                "weather_captures": scalar("SELECT count(*) AS n FROM vigia.weather_captures"),
+                "citizen_reports": scalar("SELECT count(*) AS n FROM vigia.citizen_reports"),
+                "citizen_reports_by_mode": {
+                    r["data_mode"]: r["n"]
+                    for r in db.execute(
+                        "SELECT data_mode, count(*) AS n FROM vigia.citizen_reports"
+                        " GROUP BY data_mode"
+                    )
+                },
+                "database_schema_version": int(
+                    db.execute("SELECT max(version) AS v FROM vigia.schema_migrations").fetchone()[
+                        "v"
+                    ]
+                ),
+            }

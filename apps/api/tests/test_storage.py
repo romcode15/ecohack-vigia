@@ -1,6 +1,7 @@
 """Contrato de almacenamiento y configuración por entorno (H09, Subfase A)."""
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -26,7 +27,19 @@ def test_sin_url_se_usa_sqlite_local(tmp_path):
     assert store.path == tmp_path / "v.sqlite3"
 
 
-def test_url_definida_no_cae_en_silencio_a_sqlite(tmp_path):
+def test_url_definida_usa_postgres_sin_caer_a_sqlite(tmp_path):
+    pytest.importorskip("psycopg")
+    from vigia_api.postgres_store import PostgresStore
+
+    settings = Settings(database=tmp_path / "v.sqlite3", database_url=SECRET_URL)
+    store = open_storage(settings)
+    assert isinstance(store, PostgresStore) and isinstance(store, Storage)
+    assert "clave-de-prueba" not in repr(store)
+    assert not (tmp_path / "v.sqlite3").exists()
+
+
+def test_sin_driver_postgres_no_cae_en_silencio_a_sqlite(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "psycopg", None)  # simula el grupo postgres sin instalar
     settings = Settings(database=tmp_path / "v.sqlite3", database_url=SECRET_URL)
     with pytest.raises(StorageNotAvailable) as error:
         open_storage(settings)
