@@ -21,6 +21,16 @@ La revisión detectó **16 originales ausentes** en las capturas por cuenca del 
 
 La suite geográfica obtuvo **67 pruebas aprobadas y tres fallos** por estos archivos ausentes. Las pruebas afectadas son la reconstrucción de lluvia por cuenca, la reconstrucción del caso histórico y la repetición del cálculo desde las fuentes. Se conservaron sus comprobaciones. Una futura recuperación deberá verificar los hashes antes de devolver estos casos a estado reproducible.
 
+## Recaptura del 8 de diciembre de 2026
+
+Se repitieron las consultas de Open-Meteo en carpetas nuevas. Se conservaron **12 respuestas originales nuevas** con sus URLs, fechas de recuperación y hashes, cuatro para la cuenca y ocho para el caso histórico. El [catálogo de referencias reproducibles](../../data/pilot/reproducible-inputs.json) identifica las dos capturas y las dos ejecuciones del motor que usarán las pruebas. Los identificadores comienzan por `20261209` porque registran UTC; la descarga ocurrió la noche del 8 en Ecuador.
+
+Los 16 originales de la auditoría anterior siguen ausentes. Sus manifiestos y resultados se mantienen como registro de esa limitación. Las nuevas descargas permiten volver a comprobar el cálculo desde las fuentes conservadas, sin atribuirles los hashes ni las fechas de las capturas perdidas.
+
+El caso histórico conserva el diseño original, incluida su hora de vigencia, mediante una ruta y un hash congelados en `damas-case-v2.json`. Las modificaciones posteriores del diseño operativo no cambian sus parámetros de comparación. El manifiesto de cada nueva ejecución registra el hash del diseño que realmente utilizó.
+
+Con las nuevas referencias, la suite geográfica obtuvo **70 pruebas aprobadas**. La reproducción del caso histórico sin descargas reprodujo sus entradas y comparación. Siguen existiendo cero incidentes admisibles para calcular aciertos; estas pruebas comprueban reproducibilidad, no capacidad predictiva. [Procedimiento y traspaso del hito](../project/milestones/H05B-recaptura-reproducible.md).
+
 Para verificar las capturas recuperadas y la conexión del front:
 
 ```powershell
@@ -31,3 +41,5 @@ npm.cmd run mobile:typecheck
 ```
 
 Las pruebas de red cubren un servidor silencioso, un cuerpo JSON que se detiene, la cancelación de la consulta y una respuesta JSON corrupta. Las peticiones tienen un límite de cinco segundos que incluye la lectura del cuerpo, dentro de los veinte segundos de la consulta completa. Un JSON corrupto conserva su error para revisión.
+
+`validate:evidence` comprueba también las 12 respuestas nuevas, las entradas procesadas, los archivos de las cuatro capas de cada ejecución y el diseño histórico congelado. Un archivo ausente o con hash distinto hace fallar el comando.

@@ -19,8 +19,8 @@ def test_window_with_gap_keeps_its_missing_area():
     assert result["windows"]["forecast_24h"] == {"total_mm": 3, "coverage_fraction": 1}
 
 
-def test_pilot_capture_rebuilds_local_inputs_and_closes_area_balance():
-    folder = REPO_ROOT / "data/evidence/basin-weather/20261207T224525645332Z"
+def test_pilot_capture_rebuilds_local_inputs_and_closes_area_balance(reference_inputs):
+    folder = REPO_ROOT / reference_inputs["basin_capture"]
     data = load_json((folder / "inputs.json").read_bytes())
     record = load_json((folder / "capture.json").read_bytes())
     zones, grids = read_grids(folder, record)

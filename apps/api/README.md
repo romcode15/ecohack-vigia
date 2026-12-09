@@ -154,6 +154,8 @@ Con el grupo geo y las teselas preparados, la primera orden genera rásteres de 
 
 ## Comprobar y continuar
 
+Las capturas completas para reproducir el motor y el caso histórico están fijadas en `data/pilot/reproducible-inputs.json`. El [hito de recaptura](../../docs/project/milestones/H05B-recaptura-reproducible.md) explica sus comandos, la verificación de integridad y las limitaciones de los archivos originales ausentes.
+
 ```powershell
 npm.cmd run api:test
 npm.cmd run api:lint

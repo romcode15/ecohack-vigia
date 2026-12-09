@@ -1,7 +1,7 @@
 {
   "version": "damas-design-0.1",
   "purpose": "Exploratory reconstruction only. No calibration, event selection or assessment of predictive performance.",
-  "capture": "data/evidence/basin-weather/20261207T224525645332Z",
+  "capture": "data/evidence/basin-weather/20261209T010843086422Z",
   "antecedent_24h_scale_mm": 50,
   "antecedent_prior_48h_scale_mm": 100,
   "forecast_scale_mm": {"6": 25, "24": 60},

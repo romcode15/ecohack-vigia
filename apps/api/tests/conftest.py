@@ -22,3 +22,8 @@ def risk_document():
 @pytest.fixture
 def current_raw():
     return (EVIDENCE / "current.response.txt").read_bytes()
+
+
+@pytest.fixture
+def reference_inputs():
+    return load_json((REPO_ROOT / "data/pilot/reproducible-inputs.json").read_bytes())

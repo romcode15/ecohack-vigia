@@ -24,4 +24,39 @@ for (const result of summary.results) {
   }
   process.stdout.write('OK evidencia guardada: ' + result.id + ' (hash y ventanas)\n');
 }
-process.stdout.write('Comprobación de captura histórica; no valida exactitud meteorológica ni amenaza.\n');
+const root = new URL('../', import.meta.url);
+const catalog = JSON.parse(await readFile(new URL('data/pilot/reproducible-inputs.json', root), 'utf8'));
+async function readJson(url) {
+  return JSON.parse(await readFile(url, 'utf8'));
+}
+async function checkHash(url, expected) {
+  assert.match(expected, /^[a-f0-9]{64}$/);
+  const bytes = await readFile(url);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, url.pathname);
+}
+for (const kind of ['basin', 'historical']) {
+  const folder = new URL(catalog[kind + '_capture'] + '/', root);
+  const capture = await readJson(new URL('capture.json', folder));
+  assert.equal(capture.batches.length, kind === 'basin' ? 4 : 8);
+  for (const batch of capture.batches) {
+    await checkHash(new URL(batch.file, folder), batch.sha256);
+  }
+  const run = new URL('data/evidence/preventive/' + catalog[kind + '_run'] + '/', root);
+  const manifest = await readJson(new URL('manifest.json', run));
+  assert.equal(manifest.run, catalog[kind + '_run']);
+  assert.equal(Object.keys(manifest.files).length, 9);
+  for (const [file, hash] of Object.entries(manifest.files)) {
+    await checkHash(new URL(file, run), hash);
+  }
+  await checkHash(new URL('inputs.json', folder), manifest.input_sha256);
+  await checkHash(new URL('design.json', run), manifest.design_sha256);
+  if (kind === 'historical') {
+    const protocolUrl = new URL(catalog.historical_protocol, root);
+    await checkHash(protocolUrl, capture.protocol_sha256);
+    const protocol = await readJson(protocolUrl);
+    await checkHash(new URL(protocol.design_path, root), protocol.design_sha256);
+    assert.equal(manifest.design_sha256, protocol.design_sha256);
+  }
+  process.stdout.write('OK referencia ' + kind + ': originales, entradas y cuatro capas (SHA-256)\n');
+}
+process.stdout.write('Comprobación de integridad y ventanas; no valida exactitud meteorológica ni amenaza.\n');

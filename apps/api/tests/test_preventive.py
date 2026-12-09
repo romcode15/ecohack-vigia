@@ -35,13 +35,20 @@ def test_missing_rain_is_gray_and_partial_never_counts_missing_pixels():
     assert (value, level, q["reason_codes"]) == (None, "unknown", ["missing_rainfall"])
 
 
-def test_offline_rebuild_reproduces_all_scores_masks_and_factors(tmp_path, monkeypatch):
-    reference = preventive.REPLAYS / RUN
+def test_offline_rebuild_reproduces_all_scores_masks_and_factors(
+    tmp_path, monkeypatch, reference_inputs
+):
+    reference = preventive.REPLAYS / reference_inputs["basin_run"]
     monkeypatch.setattr(preventive, "REPLAYS", tmp_path)
     repeat = tmp_path / preventive.build_indices()["run"]
-    for trace in reference.glob("*.trace.json"):
+    manifest = load_json((repeat / "manifest.json").read_bytes())
+    assert manifest["design_sha256"] == preventive.digest(repeat / "design.json")
+    traces = list(reference.glob("*.trace.json"))
+    layers = list(reference.glob("*.geojson"))
+    assert len(traces) == len(layers) == 4
+    for trace in traces:
         assert load_json(trace.read_bytes()) == load_json((repeat / trace.name).read_bytes())
-    for geo in reference.glob("*.geojson"):
+    for geo in layers:
         new = load_json((repeat / geo.name).read_bytes())
         old = load_json(geo.read_bytes())
         for a, b in zip(new["features"], old["features"], strict=True):

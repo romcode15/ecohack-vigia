@@ -10,12 +10,19 @@ import httpx
 
 from .basin_weather import load_terrain, read_grids, weighted
 from .config import REPO_ROOT
-from .preventive import DESIGN, REPLAYS, render_indices
+from .preventive import REPLAYS, render_indices
 from .terrain_build import digest, save_json
 from .timeutil import iso, load_json, utc_now
 from .weather import MODEL
 
-PLAN = REPO_ROOT / "data/validation/damas-case-v1.json"
+PLAN = REPO_ROOT / "data/validation/damas-case-v2.json"
+
+
+def case_design(plan):
+    path = REPO_ROOT / plan["design_path"]
+    if digest(path) != plan["design_sha256"]:
+        raise ValueError("Cambió el diseño congelado del estudio histórico.")
+    return load_json(path.read_bytes())
 
 
 def fetch_archives(folder, plan, rules):
@@ -169,8 +176,8 @@ def comparison(folder, rules):
 
 
 def study_case(replay: Path | None):
-    rules = load_json(DESIGN.read_bytes())
     plan = load_json(PLAN.read_bytes())
+    rules = case_design(plan)
     if replay is None:
         folder = (
             REPO_ROOT / "data/evidence/historical-case" / utc_now().strftime("%Y%m%dT%H%M%S%fZ")

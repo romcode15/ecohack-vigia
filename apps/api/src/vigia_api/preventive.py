@@ -258,7 +258,8 @@ def render_indices(folder, rules):
                 "schema_version": "0.1.2",
                 "run_id": run + "-" + name,
                 "execution_mode": "historical_replay",
-                "notice": capture.get("replay_notice") or (
+                "notice": capture.get("replay_notice")
+                or (
                     "Reconstrucción exploratoria. Parámetros provisionales y emisión meteorológica "
                     "desconocida. Disponibilidad a la hora de referencia sin verificar."
                 ),
@@ -289,7 +290,7 @@ def render_indices(folder, rules):
             "results": summary,
             "terrain_run": inputs["terrain_run"],
             "input_sha256": digest(folder / "inputs.json"),
-            "design_sha256": digest(DESIGN),
+            "design_sha256": digest(out / "design.json"),
             "files": {p.name: digest(p) for p in out.iterdir()},
         },
     )

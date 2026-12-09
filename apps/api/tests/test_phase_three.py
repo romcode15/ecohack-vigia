@@ -16,6 +16,7 @@ def test_failure_expiry_recovery_and_duplicate_via_api(tmp_path):
     db = tmp_path / "pilot.sqlite3"
     first = instant("2026-12-07T22:00:00Z")
     now = first
+
     def clock():
         return now
 
@@ -60,18 +61,20 @@ def test_overlapping_workers_publish_only_once(tmp_path):
         assert [a.result()["status"], b.result()["status"]] == ["published", "already_published"]
 
 
-def test_study_inputs_and_same_mask_comparison_from_saved_sources():
+def test_study_inputs_and_same_mask_comparison_from_saved_sources(reference_inputs):
     pytest.importorskip("pyflwdir", exc_type=ModuleNotFoundError)
     from vigia_api.config import REPO_ROOT
-    from vigia_api.historical_case import PLAN, case_inputs, comparison
-    from vigia_api.preventive import DESIGN, REPLAYS
+    from vigia_api.historical_case import PLAN, case_design, case_inputs, comparison
+    from vigia_api.preventive import REPLAYS
     from vigia_api.timeutil import load_json
 
-    case = REPO_ROOT / "data/evidence/historical-case/20261208T040936711488Z"
-    assert case_inputs(case, load_json(PLAN.read_bytes())) == load_json(
-        (case / "inputs.json").read_bytes()
-    )
-    results = comparison(REPLAYS / "20261208T040945267409Z", load_json(DESIGN.read_bytes()))
+    case = REPO_ROOT / reference_inputs["historical_capture"]
+    plan = load_json(PLAN.read_bytes())
+    rules = case_design(plan)
+    assert rules["valid_hours"] == 1
+    assert case_inputs(case, plan) == load_json((case / "inputs.json").read_bytes())
+    results = comparison(REPLAYS / reference_inputs["historical_run"], rules)
+    assert len(results) == 4
     assert results == load_json((case / "comparison.json").read_bytes())["comparison"]
     for row in results.values():
         area = row["eligible_km2_hours"]

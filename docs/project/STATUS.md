@@ -1,6 +1,6 @@
 # Estado de la entrega de front
 
-Actualización de integración del 8 de diciembre de 2026. `dev` incorpora las ramas de backend, integración del motor, diseño móvil y página de descarga. Se integró el límite por petición para que una conexión sin respuesta permita intentar el respaldo. La conservación de datos y los **16 originales ausentes que afectan a tres pruebas de reproducción** se describen en [la política y auditoría de datos](../data/repository-data.md). Los apartados siguientes conservan el alcance de la entrega inicial de front.
+Actualización de integración del 8 de diciembre de 2026. `dev` incorpora las ramas de backend, integración del motor, diseño móvil y página de descarga. Se integró el límite por petición para que una conexión sin respuesta permita intentar el respaldo. Se repitieron las capturas de la cuenca y del caso histórico, con **12 respuestas nuevas conservadas y 70 pruebas geográficas aprobadas**. Los 16 originales anteriores siguen ausentes y su auditoría se mantiene. [Recaptura y ruta para continuar](milestones/H05B-recaptura-reproducible.md) · [Política y auditoría de datos](../data/repository-data.md). Los apartados siguientes conservan el alcance de la entrega inicial de front.
 
 El hito de interfaz incorpora una demo web de Vigía que se puede servir desde la computadora y abrir en el navegador de un celular conectado a la misma red. La información preventiva proviene de archivos sintéticos incluidos.
 

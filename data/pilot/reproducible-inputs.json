@@ -1,0 +1,11 @@
+{
+  "version": "recapture-1",
+  "recorded_on": "2026-12-08",
+  "basin_capture": "data/evidence/basin-weather/20261209T010843086422Z",
+  "basin_run": "20261209T011036980836Z",
+  "historical_capture": "data/evidence/historical-case/20261209T010946854118Z",
+  "historical_run": "20261209T011300048329Z",
+  "historical_protocol": "data/validation/damas-case-v2.json",
+  "original_availability_audit": "data/evidence/source-availability.json",
+  "notice": "New downloads with their own retrieval dates and hashes. The 16 missing original files remain missing; this catalog selects complete replacements for offline reconstruction tests."
+}
