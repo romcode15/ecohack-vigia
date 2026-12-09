@@ -15,6 +15,8 @@ class Settings:
     weather_max_age_minutes: int = 120  # Provisional data freshness, not an alert threshold.
     # PostgreSQL compartido (H09). Contiene credenciales: fuera de repr, logs y mensajes de error.
     database_url: str | None = field(default=None, repr=False)
+    # Originales (respuestas meteorológicas) cuando se usa PostgreSQL; local hasta la Subfase C.
+    objects_path: Path = REPO_ROOT / "data/runtime/objects"
 
     def __post_init__(self) -> None:
         if self.risk_mode not in {"demo", "operational"}:
@@ -47,4 +49,10 @@ class Settings:
             else cls.allowed_origins,
             weather_max_age_minutes=int(os.environ.get("VIGIA_WEATHER_MAX_AGE_MINUTES", "120")),
             database_url=os.environ.get("VIGIA_DATABASE_URL") or None,
+            objects_path=resolve(os.environ.get("VIGIA_OBJECTS_PATH", "data/runtime/objects")),
         )
+
+
+def resolve(value: str) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else REPO_ROOT / path

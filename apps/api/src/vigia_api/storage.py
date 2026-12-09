@@ -1,8 +1,8 @@
 """Contrato de almacenamiento del backend (H09).
 
-Los endpoints y la CLI dependen de esta interfaz, no de un motor concreto. SQLite sigue siendo la
-implementación de desarrollo y pruebas; el adaptador PostgreSQL/Supabase se incorpora en la
-Subfase B con las mismas pruebas de paridad. Ningún endpoint debe contener SQL propio.
+Los endpoints y la CLI dependen de esta interfaz, no de un motor concreto. SQLiteStore sirve para
+desarrollo y pruebas; PostgresStore (Subfase B) es la base compartida, con las mismas pruebas de
+paridad. Ningún endpoint debe contener SQL propio.
 """
 
 from __future__ import annotations
@@ -52,12 +52,20 @@ class StorageNotAvailable(RuntimeError):
 def open_storage(settings: Settings) -> Storage:
     """Elige el almacenamiento según la configuración del entorno.
 
-    Sin VIGIA_DATABASE_URL se usa SQLite en VIGIA_DB_PATH. Con la variable definida no se cae en
-    silencio a SQLite: un servidor compartido que escribiera en un archivo local perdería datos.
+    Sin VIGIA_DATABASE_URL se usa SQLite en VIGIA_DB_PATH. Con la variable se usa PostgreSQL y, si
+    falta el driver, no se cae en silencio a SQLite: un servidor compartido que escribiera en un
+    archivo local perdería datos.
     """
     if settings.database_url is None:
         return SQLiteStore(settings.database)
-    raise StorageNotAvailable(
-        "VIGIA_DATABASE_URL está definida, pero el adaptador PostgreSQL llega en la Subfase B de "
-        "H09. Quita la variable para usar SQLite local."
-    )
+    try:
+        import psycopg  # noqa: F401
+    except ModuleNotFoundError as error:
+        raise StorageNotAvailable(
+            "VIGIA_DATABASE_URL está definida, pero falta el driver PostgreSQL. Instálalo con "
+            "npm.cmd run api:setup -- --group postgres."
+        ) from error
+    from .objects import LocalObjectStore
+    from .postgres_store import PostgresStore
+
+    return PostgresStore(settings.database_url, LocalObjectStore(settings.objects_path))

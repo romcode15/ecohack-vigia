@@ -10,13 +10,14 @@ Pasar de la persistencia local a una base compartida con historial trazable. Al 
 
 | Subfase | Contenido | Estado |
 | --- | --- | --- |
-| A | Diseño, contrato de almacenamiento, esquema y permisos | **Preparada en este PR** |
-| B | Adaptador PostgreSQL, migración controlada desde SQLite v3, reportes compartidos | Pendiente |
+| A | Diseño, contrato de almacenamiento, esquema y permisos | Integrada (PR #25) |
+| B1 | Adaptador PostgreSQL, almacén de objetos local, comando de migraciones, paridad con SQLite | **Preparada en este PR** |
+| B2 | Importación controlada desde SQLite v3 con simulación; clave de envío ante reintentos | Pendiente |
 | C | Originales en Storage, dataset y exportación reproducible | Pendiente |
 | D | Ciclo del worker en la base compartida, GitHub Actions, vigencia | Pendiente |
 | E | FastAPI HTTPS, cliente público y aceptación física | Pendiente |
 
-El proyecto de Supabase **todavía no existe**; su creación se define en otro hito. La Subfase A no lo necesita: el esquema se valida contra un PostgreSQL de prueba.
+El proyecto de Supabase **todavía no existe**; su creación se define en otro hito. Por acuerdo con el líder, H09 se desarrolla y prueba primero con **PostgreSQL local** (la misma migración que usará Supabase) y se migra después, transfiriendo solo los datos seleccionados con comprobación de conteos y hashes.
 
 ## Subfase A · Qué se hizo
 
@@ -43,6 +44,26 @@ El proyecto de Supabase **todavía no existe**; su creación se define en otro h
 | `dataset_exports` | Versión, selección, fuentes, manifiesto, conteos y hashes |
 
 Las escalas espaciales no se mezclan: las celdas r8 del piloto Damas están solo en las capas del motor, y las zonas r7 provinciales solo en los reportes.
+
+## Subfase B1 · Qué se hizo
+
+- `postgres_store.py`: `PostgresStore`, con el mismo contrato y comportamiento que `SQLiteStore`. Conexión corta por operación con `prepare_threshold=None`, compatible con el pooler de Supabase en modo transacción. La URL no aparece en `repr` ni en errores.
+- `objects.py`: almacén de objetos local para los bytes originales de las capturas. Guarda por SHA-256, nunca sobrescribe, escribe de forma atómica y comprueba el hash al leer. En la Subfase C se añade Supabase Storage con el mismo contrato. Ruta: `VIGIA_OBJECTS_PATH` (por defecto `data/runtime/objects`, fuera de Git).
+- `migrations.py` y `npm.cmd run api:db:migrate`: aplica las migraciones pendientes en orden, con `-- --dry-run` para ver la lista. La API no migra al arrancar: si faltan migraciones, se niega a iniciar e indica el comando.
+- `open_storage()` usa PostgreSQL cuando `VIGIA_DATABASE_URL` está definida. Si falta el driver, no cae a SQLite.
+- `api:serve`, `api:demo` y los comandos de datos instalan el grupo `postgres`.
+- `test_storage_parity.py`: las mismas pruebas contra SQLite y PostgreSQL (instantáneas, conflicto de `run_id`, capturas con bytes originales y hash, reportes paginados por modo, proyección sin descripción, cursor de otro modo rechazado, filtro de categoría y persistencia tras reiniciar la API).
+
+### Usar la API con PostgreSQL local
+
+```powershell
+$env:VIGIA_DATABASE_URL = "postgresql://postgres:TU_CONTRASEÑA@localhost:5432/vigia_dev"
+npm.cmd run api:db:migrate -- --dry-run
+npm.cmd run api:db:migrate
+npm.cmd run api:serve
+```
+
+La app no cambia: sigue hablando con la API en el puerto 8000. La contraseña solo vive en la variable de esa terminal.
 
 ## Cómo reproducir
 
@@ -72,10 +93,15 @@ Sin la variable, la integración se omite con el motivo a la vista y el resto de
 | Guardia de seguridad | Con una base que no empieza por `vigia_test`, la prueba se omite sin tocarla | PostgreSQL 16 local |
 | Suite del backend con SQLite | Sin regresiones respecto a `dev` | Linux; repetir en Windows antes del PR |
 | `ruff check` y `ruff format` | Sin errores | Linux |
+| **B1** · Paridad (`test_storage_parity.py`) | 18 aprobadas: 9 casos en SQLite y 9 en PostgreSQL | PostgreSQL 16 local |
+| **B1** · Suite completa con PostgreSQL | 111 aprobadas; las 2 de reconstrucción numérica fallan igual en `dev` sobre Linux y pasan en Windows | Linux |
+| **B1** · Recorrido HTTP | Migración simulada y aplicada; un reporte enviado persiste tras reiniciar la API, no aparece en el listado real y la proyección no incluye descripción; una base sin migrar impide el arranque | PostgreSQL 16 local |
 
 ## Límites
 
-- No hay adaptador PostgreSQL todavía: la API sigue funcionando con SQLite, igual que en la v1.
+- Sin `VIGIA_DATABASE_URL` la API sigue usando SQLite, igual que en la v1.
+- Los originales se guardan en disco local hasta la Subfase C; un servidor sin disco persistente necesitará Supabase Storage.
+- Todavía no hay importación desde SQLite ni clave de envío (B2).
 - El ciclo horario mantiene su SQLite propio hasta la Subfase D.
 - No se probó contra Supabase porque el proyecto no existe. PostgreSQL 16 local valida sintaxis, restricciones y permisos, pero no los roles ni la configuración propios de Supabase.
 - La vigencia de `latest-replay` frente a un cron queda documentada como pendiente en la decisión 0003.
