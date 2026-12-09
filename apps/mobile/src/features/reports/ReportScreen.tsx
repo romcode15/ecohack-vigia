@@ -24,15 +24,15 @@ type Listing = { key: string; page: ReportPage | null; loading: boolean; error: 
 
 const ReportCardItem = memo(function ReportCardItem({ report }: { report: CitizenReport }) {
   const zoneLabel = zoneById.get(report.cell_id)?.properties.label || ('Zona ' + report.cell_id);
-  const modeLabel = report.data_mode === 'demonstration' ? 'DEMOSTRACIÓN' : 'REAL';
+  const modeLabel = report.data_mode === 'demonstration' ? 'DEMOSTRACI�N' : 'REAL';
   const reported = formatTime(report.reported_at);
   const received = formatTime(report.received_at);
   return <Card style={{ marginBottom: 12 }}>
-    <View accessible accessibilityLabel={`${reportLabels[report.hazard]}, modo ${modeLabel.toLowerCase()}, ${zoneLabel}, sin revisar, reportado ${reported}, recibido ${received}`}
+    <View accessible accessibilityLabel={`${reportLabels[report.hazard]}, modo ${modeLabel.toLowerCase()}, ${zoneLabel}, sin revisar, sin atención ni coordinación registrada, reportado ${reported}, recibido ${received}`}
       style={{ gap: 8 }}>
-      <Tag text={reportLabels[report.hazard] + ' · ' + modeLabel} color={reportColors[report.hazard]} />
-      <Body>{zoneLabel} · Sin revisar (código H3 {report.cell_id})</Body>
-      <Body muted>Reportado: {reported}{'\n'}Recibido: {received}</Body>
+      <Tag text={reportLabels[report.hazard] + ' � ' + modeLabel} color={reportColors[report.hazard]} />
+      <Body>{zoneLabel} � Sin revisar (c�digo H3 {report.cell_id})</Body>
+      <Body muted>Atenci�n/coordinaci�n: no registrada en el piloto.{'\n'}Reportado: {reported}{'\n'}Recibido: {received}</Body>
     </View>
   </Card>;
 });
