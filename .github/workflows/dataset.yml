@@ -18,10 +18,29 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm --prefix apps/mobile ci
+      - run: npm test
+      - run: npm run test:mobile-network
+      - run: npm run test:citizen
+      - run: npm run mobile:typecheck
+      - run: npm run validate
+      - run: npm run validate:evidence
       - run: npm run test:dataset
       - run: npm run test:moderation-mobile
       - run: node --check apps/api/src/vigia_api/admin_ui/app.js
       - run: npm run dataset:check -- --tracked
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:citizen:build
+      - run: npm run test:citizen:web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: citizen-browser-evidence
+          path: |
+            tmp/citizen-browser-results.json
+            tmp/citizen-browser/
+            tmp/citizen-browser-*.png
+          retention-days: 14
   moderation:
     runs-on: ubuntu-latest
     services:
@@ -49,6 +68,14 @@ jobs:
           uv run --project apps/api --locked --group postgres pytest
           apps/api/tests/test_governance.py apps/api/tests/test_reports_alerts.py
           apps/api/tests/test_storage.py apps/api/tests/test_storage_parity.py
+          apps/api/tests/test_channels.py
           -c apps/api/pyproject.toml
         env:
           VIGIA_TEST_DATABASE_URL: postgresql://postgres:ci-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/vigia_test_ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm --prefix apps/mobile ci
+      - run: npm run api:check:citizen

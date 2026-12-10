@@ -9,6 +9,8 @@ import { loadRiskCollection } from '../services/risk-repository';
 import type { RiskSource } from '../services/risk-repository';
 import { defaultApiUrl } from '../services/api-config';
 import { useForegroundRefresh } from './useForegroundRefresh';
+import { configuredChannel, citizenError } from '../domain/channel.ts';
+import type { Channel } from '../domain/channel.ts';
 
 type LoadState = {
   key: string; status: 'loading' | 'ready' | 'error'; data: RiskCollection | null; error: string | null;
@@ -19,6 +21,7 @@ const pending = (key: string): LoadState =>
   ({ key, status: 'loading', data: null, error: null, source: null, serverUrl: null, fallbackReason: null,
     refreshing: false, updatedAt: null });
 type AppState = {
+  channel: Channel; configurationError: string | null;
   hazard: Hazard; setHazard: (value: Hazard) => void;
   horizon: Horizon; setHorizon: (value: Horizon) => void;
   dataMode: DataMode; setDataMode: (value: DataMode) => void;
@@ -36,10 +39,18 @@ const Context = createContext<AppState | null>(null);
 const STORAGE_KEY = 'vigia-demo:favorites:v1';
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const configuration = useMemo(() => {
+    try { return { channel: configuredChannel(), error: null }; }
+    catch (error) { return { channel: 'publico' as Channel, error: citizenError(error) }; }
+  }, []);
+  const { channel, error: configurationError } = configuration;
   const [hazard, setHazard] = useState<Hazard>('flood');
   const [horizon, setHorizon] = useState<Horizon>(24);
-  const [dataMode, setDataMode] = useState<DataMode>(process.env.EXPO_PUBLIC_VIGIA_DATA_MODE === 'bundled' ? 'bundled' : 'api');
-  const [apiUrl, setApiUrl] = useState(defaultApiUrl);
+  const [dataModeState, setDataModeState] = useState<DataMode>(channel === 'interno' && process.env.EXPO_PUBLIC_VIGIA_DATA_MODE === 'bundled' ? 'bundled' : 'api');
+  const dataMode = channel === 'publico' ? 'api' : dataModeState;
+  const setDataMode = useCallback((value: DataMode) => { if (channel === 'interno') setDataModeState(value); }, [channel]);
+  const [apiUrl, setApiUrlState] = useState(() => configurationError ? '' : defaultApiUrl());
+  const setApiUrl = useCallback((value: string) => { if (channel === 'interno') setApiUrlState(value); }, [channel]);
   const [clockMode, setClockModeState] = useState<ClockMode>('reference');
   const [now, setNow] = useState(() => new Date().toISOString());
   const [revision, setRevision] = useState(0);
@@ -87,12 +98,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [favorites, favoritesLoaded]);
   useEffect(() => {
     const request = ++sequence.current;
+    if (configurationError || (channel === 'publico' && !apiUrl.trim())) {
+      setLoad({ ...pending(requestKey), status: 'error', error: configurationError || 'La dirección del servicio no está configurada. Contacta al equipo.' });
+      return;
+    }
     busy.current = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20_000);
     setLoad(previous => previous.key === requestKey && previous.data
       ? { ...previous, refreshing: true, error: null } : pending(requestKey));
-    loadRiskCollection({ mode: dataMode, apiUrl, hazard, horizon, signal: controller.signal })
+    loadRiskCollection({ mode: dataMode, apiUrl, hazard, horizon, signal: controller.signal, channel })
       .then(({ data, source, serverUrl, fallbackReason }) => {
         if (controller.signal.aborted || request !== sequence.current) return;
         setLoad({ key: requestKey, status: 'ready', data, error: null, source, serverUrl, fallbackReason,
@@ -103,21 +118,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (request !== sequence.current) return;
         const message = controller.signal.aborted
           ? 'La consulta tardó demasiado. Revisa la conexión y vuelve a intentar.'
-          : error instanceof Error ? error.message : 'No se pudieron leer los datos.';
+          : channel === 'publico' ? citizenError(error) : error instanceof Error ? error.message : 'No se pudieron leer los datos.';
         setLoad(previous => previous.key === requestKey && previous.data
           ? { ...previous, refreshing: false, error: message }
           : { ...pending(requestKey), status: 'error', error: message });
       })
       .finally(() => { clearTimeout(timeout); if (request === sequence.current) busy.current = false; });
     return () => { ++sequence.current; clearTimeout(timeout); controller.abort(); };
-  }, [apiUrl, dataMode, hazard, horizon, revision, requestKey]);
+  }, [apiUrl, dataMode, hazard, horizon, revision, requestKey, channel, configurationError]);
 
   const selected = useMemo(
     () => currentLoad.data?.features.find(cell => cell.id === selectedId) || null,
     [currentLoad.data, selectedId],
   );
   const asOf = currentLoad.data ? effectiveClock(currentLoad.data, clockMode, now) : now;
-  const reload = useCallback(() => setRevision(value => value + 1), []);
+  const reload = useCallback(() => {
+    setNow(new Date().toISOString());
+    setRevision(value => value + 1);
+  }, []);
   const saveFavorite = useCallback((id: string, label: string) => {
     setFavorites(current => {
       try {
@@ -142,13 +160,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [currentLoad.data]);
 
   const value = useMemo<AppState>(() => ({
+    channel, configurationError,
     hazard, setHazard, horizon, setHorizon, dataMode, setDataMode, apiUrl, setApiUrl,
     clockMode, setClockMode, now, asOf, load: currentLoad,
     riskSource: currentLoad.source, serverUrl: currentLoad.serverUrl,
     reload, selected, selectCell: setSelectedId, favorites, favoriteError,
     saveFavorite, removeFavorite, focusFavorite,
   }), [
-    hazard, horizon, dataMode, apiUrl, clockMode, setClockMode, now, asOf, currentLoad,
+    channel, configurationError, hazard, horizon, dataMode, setDataMode, apiUrl, setApiUrl, clockMode, setClockMode, now, asOf, currentLoad,
     reload, selected, favorites, favoriteError, saveFavorite, removeFavorite, focusFavorite,
   ]);
   return <Context.Provider value={value}>{children}</Context.Provider>;

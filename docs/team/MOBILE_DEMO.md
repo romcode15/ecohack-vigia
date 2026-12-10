@@ -1,6 +1,6 @@
 # Abrir Vigía en el celular
 
-Esta entrega permite explorar las cinco pantallas con ejemplos incluidos desde el navegador móvil o desde Expo Go. Cada integrante podrá ejecutar su propia copia y guardar favoritas en el dispositivo. La computadora y el teléfono deberán estar en la misma Wi-Fi y la terminal deberá permanecer abierta durante la prueba.
+Esta entrega permite recorrer Inicio, Reportar y Mis zonas con ejemplos identificados en canal interno, desde navegador móvil o Expo Go. El canal público tiene configuración y aceptación separadas: [CITIZEN_LOCAL.md](CITIZEN_LOCAL.md). Cada integrante podrá ejecutar su propia copia y guardar zonas en el dispositivo. Computadora y teléfono deberán estar en la misma Wi-Fi, con la terminal abierta.
 
 ## Preparar una copia
 
@@ -45,7 +45,7 @@ npm --prefix apps/mobile run start -- --go --lan --port 8082
 ```
 
 3. Mantener la terminal abierta y conectar el celular a la misma Wi-Fi. En Android, abrir Expo Go y escanear el QR de la terminal. En iPhone se utilizará la cámara para abrir el enlace en Expo Go.
-4. En Favoritas, usar **Ejemplos incluidos** para explorar sin backend, o **Servidor Vigía** para probar el motor y enviar y consultar reportes. Para la integración completa, mantener abiertos el servidor principal, el worker horario y el respaldo demo según [la guía del backend](../../apps/api/README.md#versión-1-conectada-a-la-app). Las prácticas de reportes se hacen en modo **Demostración**.
+4. En canal interno, abrir Mis zonas → Herramientas internas y usar **Ejemplos incluidos** para explorar sin backend o **Servidor Vigía** para probar la integración. Mantener abiertos los servicios necesarios según [la guía del backend](../../apps/api/README.md#versión-1-conectada-a-la-app). Las prácticas de reportes se hacen en **Demostración**; para público usar exclusivamente un entorno de aceptación aislado, como explica CITIZEN_LOCAL.md.
 
 La opción `--go` seleccionará Expo Go incluso con `expo-dev-client` instalado. El puerto 8082 permitirá conservar la demo web en 8081 si ambas se están probando. Al editar las pantallas se utilizará el servidor de desarrollo para recibir las actualizaciones. [Opciones de Expo CLI](https://docs.expo.dev/more/expo-cli/#launch-target)
 
@@ -57,17 +57,17 @@ Si Expo Go indica que el SDK es incompatible, se comprobará la versión de la a
 
 ## Recorrido de prueba
 
-1. En **Mapa**, alternar Inundación y Deslizamiento, y ventanas de 6 y 24 horas.
+1. En **Inicio**, alternar Inundación y Deslizamiento, y ventanas de 6 y 24 horas desde la referencia del cálculo; revisar nivel, fecha, cobertura y naturaleza exploratoria antes del mapa.
 2. Tocar hexágonos de distintos colores o usar **Elegir zona en lista** / **Zona anterior** / **Siguiente zona** para revisar sus fichas sin depender del mapa táctil. Un contorno discontinuo indica estimación parcial.
-3. Guardar una zona y abrir **Favoritas**. Renombrarla y volver al mapa.
-4. En **Consultar**, usar las dos preguntas guiadas y cambiar de zona para comprobar el contexto de las respuestas.
-5. En **Reportar**, elegir **Demostración**, seleccionar una zona provincial, enviar el reporte y comprobar su categoría en mapa y listado. Verificar que no aparezca en **Reportes reales**. En **Avisos**, comprobar que se informa que la emisión no está habilitada.
+3. Guardar una zona y abrir **Mis zonas**. Renombrarla y volver a Inicio.
+4. En **Inicio**, usar las preguntas guiadas y cambiar de zona para comprobar el contexto de las respuestas.
+5. En **Reportar** interno, elegir **Demostración** e iniciar Nuevo reporte. Seguir situación → ubicación → descripción/revisión/envío; comprobar recepción, categoría en mapa/listado y exclusión de Reportes reales. En Inicio se informa que la emisión de avisos no está habilitada.
 
 Los ejemplos incluidos y el respaldo demo contienen seis hexágonos sintéticos por combinación. El motor del Damas publica 78 zonas. El encabezado identifica la procedencia y el modo. El reloj del ejemplo permite explorar su instantánea sintética; las capas reales conservan su fecha y vigencia. Por defecto la app consulta **Servidor Vigía**, salvo que se arranque con el modo de ejemplos indicado por `npm run demo`.
 
 El formulario conservará el texto mientras esté montada la pantalla y el historial de consulta se mantendrá durante la sesión de la app. En la versión web, las favoritas se guardarán en el navegador, asociadas a la dirección utilizada. Cambiar de computadora, dirección o navegador podrá mostrar otro almacenamiento. Expo Go utilizará el almacenamiento local de la aplicación.
 
-La recepción y consulta de reportes están conectadas a FastAPI. Reportar usa el servidor configurado en Favoritas, independientemente del respaldo preventivo. Sin backend no se confirman envíos. Las notificaciones, las fotos, la revisión humana y el simulador conservan entregas posteriores.
+La recepción, moderación humana y consulta de publicaciones están conectadas a FastAPI. Reportar usa siempre el servidor principal, independientemente del respaldo preventivo. Sin backend no se confirman envíos. Las notificaciones, fotos y simulador quedan para después; Gemini está listo para configuración posterior. El rediseño conserva pendiente su nueva aceptación física, independientemente de las pruebas H07 de la interfaz anterior.
 
 ## Cuando se modifiquen las pantallas
 

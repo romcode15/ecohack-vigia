@@ -10,6 +10,8 @@ await writeFile(new URL('report-territory.ts', generated),
   '// Generado desde data/territory/report-zones.geojson. No editar.\n'
   + 'export const reportingTerritory: unknown = ' + JSON.stringify(territory) + ';\n');
 const records = {};
+const channel = process.env.EXPO_PUBLIC_VIGIA_PUBLIC_MODE === 'true' ? 'publico' : process.env.EXPO_PUBLIC_VIGIA_CHANNEL || 'interno';
+if (!['interno', 'publico'].includes(channel)) throw new Error('Canal de empaquetado no válido.');
 const hashes = {};
 for (const hazard of ['flood', 'landslide']) {
   for (const horizon of [6, 24]) {
@@ -17,7 +19,7 @@ for (const hazard of ['flood', 'landslide']) {
     const raw = await readFile(new URL('../fixtures/risk-cells/' + name, import.meta.url), 'utf8');
     const collection = validateRiskCells(JSON.parse(raw));
     if (collection.metadata.execution_mode !== 'demo') throw new Error('Solo se empaquetan ejemplos demo.');
-    records[hazard + ':' + horizon] = collection;
+    if (channel === 'interno') records[hazard + ':' + horizon] = collection;
     hashes[name] = createHash('sha256').update(raw).digest('hex');
   }
 }

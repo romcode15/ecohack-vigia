@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo, ActivityIndicator, KeyboardAvoidingView, Platform,
-  Pressable, ScrollView, StyleSheet, Switch, Text, View,
+  Pressable, ScrollView, StyleSheet, Switch, Text, View, findNodeHandle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ComponentRef, KeyboardEvent, ReactNode } from 'react';
 import { colors } from '../theme';
 import { useOptionalVigia } from '../state/AppProvider';
 
@@ -34,7 +34,7 @@ export function useReducedMotion(): boolean {
 function SourceBadge() {
   const app = useOptionalVigia();
   if (!app || app.dataMode === 'bundled') return <Tag text="DEMOSTRACIÓN" color={colors.ink} background={colors.accent} />;
-  if (app.riskSource === 'replay') return <Tag text="DATOS REALES · PILOTO DAMAS" color={colors.paper} background={colors.ink} />;
+  if (app.riskSource === 'replay') return <Tag text="PILOTO DAMAS · EXPLORATORIO" color={colors.paper} background={colors.ink} />;
   if (app.riskSource === 'demo-server') return <Tag text="DEMOSTRACIÓN · SERVIDOR" color={colors.ink} background={colors.accent} />;
   return null;
 }
@@ -111,8 +111,34 @@ export function Button({ label, onPress, secondary = false, danger = false, disa
   </Pressable>;
 }
 
-export function Segmented<T extends string | number>({ value, options, onChange, label }: {
-  value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string;
+export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return <View style={{ gap: 12 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: open }} aria-expanded={open}
+      onPress={() => setOpen(value => !value)} style={[s.button, s.secondary]}>
+      <Text style={[s.buttonText, { color: colors.ink }]}>{open ? '− ' : '+ '}{title}</Text>
+    </Pressable>
+    {open ? children : null}
+  </View>;
+}
+
+export function StepHeading({ children }: { children: string }) {
+  const ref = useRef<ComponentRef<typeof Text>>(null);
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      (ref.current as unknown as { focus?: () => void })?.focus?.();
+    } else {
+      const node = findNodeHandle(ref.current);
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    }
+    announceImportant(children);
+  }, [children]);
+  return <Text ref={ref} accessibilityRole="header" {...(Platform.OS === 'web' ? { tabIndex: -1 } : {})}
+    style={s.sectionTitle}>{children}</Text>;
+}
+
+export function Segmented<T extends string | number>({ value, options, onChange, label, disabled = false }: {
+  value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string; disabled?: boolean;
 }) {
   return <View style={s.segmented} accessibilityRole="radiogroup" accessibilityLabel={label}>
     {options.map(option => {
@@ -120,7 +146,26 @@ export function Segmented<T extends string | number>({ value, options, onChange,
       return <Pressable key={String(option.value)}
         accessibilityRole="radio"
         accessibilityLabel={option.label}
-        accessibilityState={{ checked }}
+        accessibilityState={{ checked, disabled }} disabled={disabled}
+        {...(Platform.OS === 'web' ? {
+          tabIndex: checked ? 0 : -1,
+          'aria-checked': checked,
+          onKeyDown: (nativeEvent: Parameters<NonNullable<ComponentProps<typeof Pressable>['onKeyDown']>>[0]) => {
+            // This branch is web-only; RN's declared native event differs from the DOM event.
+            const event = nativeEvent as unknown as KeyboardEvent<HTMLElement>;
+            if (disabled) return;
+            if (event.key === ' ' || event.key === 'Enter') {
+              event.preventDefault(); onChange(option.value);
+            } else if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) {
+              event.preventDefault();
+              const index = options.findIndex(item => item.value === option.value);
+              const direction = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
+              const next = (index + direction + options.length) % options.length;
+              onChange(options[next].value);
+              event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+            }
+          },
+        } : {})}
         hitSlop={2}
         onPress={() => onChange(option.value)}
         style={({ pressed }) => [s.segment, checked && s.segmentActive, pressed && !checked && { opacity: 0.8 }]}>

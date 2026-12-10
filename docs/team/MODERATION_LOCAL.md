@@ -1,6 +1,6 @@
 # Continuar usuarios y moderación en local
 
-La app ciudadana conserva sus cinco pestañas actuales; este hito no aplica todavía el rediseño de tres pantallas. El personal utiliza un panel web separado, abierto desde Favoritas → Abrir gestión de reportes. Los reportes ciudadanos siguen sin cuenta.
+La app ciudadana tiene Inicio, Reportar y Mis zonas. El personal utiliza un panel web separado, desde Mis zonas → Acceso para personal de moderación. Los reportes ciudadanos siguen sin cuenta. El [issue 33](CITIZEN_LOCAL.md) separa canales; no cambia roles, esquema ni configuración pendiente de Gemini.
 
 ## Actualizar y preparar
 

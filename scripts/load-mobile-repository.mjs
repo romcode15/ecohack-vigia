@@ -11,7 +11,7 @@ export async function mobileRepository() {
   const fixtureModule = 'data:text/javascript,' + encodeURIComponent('export const bundledFixtures = ' + JSON.stringify(fixtures));
   let source = (await readFile(new URL('../apps/mobile/src/services/risk-repository.ts', import.meta.url), 'utf8'))
     .replace("'../generated/risk-fixtures'", JSON.stringify(fixtureModule));
-  for (const name of ['risk', 'reports']) {
+  for (const name of ['risk', 'reports', 'channel']) {
     source = source.replace(`'../domain/${name}.ts'`, JSON.stringify(new URL(`../apps/mobile/src/domain/${name}.ts`, import.meta.url).href));
   }
   const compiled = ts.transpileModule(source, {

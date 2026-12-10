@@ -1,0 +1,150 @@
+{
+  "checked_at": "2026-12-09T22:43:01.126874+00:00",
+  "base_commit": "330a50effe8cc2a27b8a5655804752a9fdab2e2b",
+  "branch": "feat/33-experiencia-ciudadana",
+  "environment": {
+    "node": "24.13.0",
+    "python_api": "3.13.18",
+    "browser": "Microsoft Edge headless on Windows",
+    "playwright": "1.65.2"
+  },
+  "code_files_sha256": {
+    ".github/workflows/dataset.yml": "4e45c24309fed574d83c94b29909800f2fbafb842b3ba8afdde21dec0b215ff4",
+    "apps/api/.env.example": "e05916e9cd7b973d1545ce02883820ee2c349a673d888f873864f43a55d00d33",
+    "apps/api/README.md": "93b320b1f8cfd16cc8ed73e1817a4bf24bc5823033b75f0433a5f3bfb8499eea",
+    "apps/api/src/vigia_api/cli.py": "e3e035eb67b3001e4a30aadfcde1d80f17cdeb241d6355b6cb9a2ac357bdc63b",
+    "apps/api/src/vigia_api/config.py": "166dae4b4ac75dfc873a1eaa1d030ba6b76b80c1023db7974b795da4cb969957",
+    "apps/api/src/vigia_api/main.py": "bf1281afbedc15cf6457d3eb9a3a07969caebbfc23f137d7e4ef5999045d612b",
+    "apps/api/tests/test_channels.py": "1b8f6cf212f63de6b422544e6ef431d96e22f9a149919a1309ce82609dc28a94",
+    "apps/mobile/.env.example": "a9c0d218ec10ee639ec4f44eff941e3da5965b56dbf56d65a8afab2b3a979339",
+    "apps/mobile/app.json": "6ba37bb0d933d2aed9837ea333bcd4fbb160a3e76004682561238688f50d0a13",
+    "apps/mobile/app/(tabs)/_layout.tsx": "7b6b78694456beb384b06b5ecd6a6c3a66e3694d1e98e93567a24f5895174d75",
+    "apps/mobile/app/(tabs)/alerts.tsx": "fc4dc2902abc3fdaaefe66141724e06f9673463eb2fe4222407b240941fbab2b",
+    "apps/mobile/app/(tabs)/assistant.tsx": "6868cfcd7d8d5fd440ca9721f7fdd47dc39519b8949260a67ce3c6e7b5712209",
+    "apps/mobile/app/internal.tsx": "f10c7c7669707c4ace19afe70fce5ffbec89579efb68bad351c02b1f5c1082e9",
+    "apps/mobile/app/management.tsx": "68d1459d765e28b2a5e9416e944975719f39fcd741976baef0f438c612318caa",
+    "apps/mobile/src/components/ui.tsx": "204d5a515eae0c3f2944f97cefa4e88f60d67fe78726834f894b6253b62bf6ab",
+    "apps/mobile/src/domain/channel.ts": "4d5dbbe2c7fa387bfe8bc9c414c1b1a761494ae27e8b6f1ee88c5a8edf3e952e",
+    "apps/mobile/src/domain/presentation.ts": "74aa7442784721fbc04d287140766211a977539f3281f5d2dbbec3e88e1cb4f6",
+    "apps/mobile/src/features/assistant/AssistantScreen.tsx": "3a410f91b68a2128541316a07f1dab39250f88a6842037833f733febf262bc13",
+    "apps/mobile/src/features/favorites/FavoritesScreen.tsx": "657ad108c8cd96626d0a692d46f686ba9e5e3bc840cb0b3f237c1d9721560b27",
+    "apps/mobile/src/features/reports/ReportScreen.tsx": "ae7188c0660fccfb77f03519e52a42f1f3227780d8e05b2db7b0147cb7851c30",
+    "apps/mobile/src/features/risk/CellCard.tsx": "951346a95c5984db7da6b21cfe6de58d13214fa43f9b443823059e15f352039f",
+    "apps/mobile/src/features/risk/MapScreen.tsx": "490a02c26ac626514914ba2669955e4f4cbd652508c4951af662907f92d065d3",
+    "apps/mobile/src/services/api-config.ts": "1a64e4037a2fd332e5fad6307038da24934d205c89080f02731519c4bfc5b1be",
+    "apps/mobile/src/services/risk-repository.ts": "e55584f5a71e8ab1c2e8196fd306051f11b5574d18c7a873d52afb2e21be90d2",
+    "apps/mobile/src/state/AppProvider.tsx": "b763cce2f7165046a16dfe6bc4cba99936b0e1d86b9e0abdcc613e31abde7fc1",
+    "package-lock.json": "8a55a6026f930057bde296d6d4d871937341ac8c78c26eef783e1bd04be38665",
+    "package.json": "d553aa9c8e123b068986466d5f2b958c16fed3cbf5f7b586df96bf66d0e2587f",
+    "playwright.config.mjs": "171c04b8bee137b00cec57c11c4ddaf5e518bb1775aafc49f801b5b1493098f9",
+    "scripts/build-citizen-test.mjs": "4ff4a27d8e56091749bb0bff50f916db7cd24f1e63e7348d9fc89c803bd80b7e",
+    "scripts/check-moderation-local.mjs": "3aa146f7aa8a3ea1c2c8c0c9657813971812b995c60256f9a8bea4af530e2a41",
+    "scripts/citizen-web-server.mjs": "0934c47f4f0c44e4becdb70ec8d8c8065d0a4af45035df4ee5c8f5dbbc9171d1",
+    "scripts/load-mobile-repository.mjs": "732f5d8ea02df1159c76fd7f4ac5fcd4d747abb7ff5174796ed2024a0027bb43",
+    "scripts/sync-mobile-assets.mjs": "c4e50a066c3bce713c7244c638698c0c983663e56e9d8533f7d4cf20fc68ffb7",
+    "tests/browser/citizen.spec.mjs": "6697f1510e7112538dc011765747998b2b92361e571ba5efc89352659011d830",
+    "tests/citizen-channel.test.mjs": "a95dfd230206270d11e26dfb7ccfcad18f9be9d98d489ba33909c5fcb1bbffb1"
+  },
+  "tests": {
+    "domain_maps_foreground": {
+      "passed": 63
+    },
+    "network": {
+      "passed": 9
+    },
+    "location_publication": {
+      "passed": 4
+    },
+    "channel_and_time": {
+      "passed": 10
+    },
+    "dataset": {
+      "passed": 5
+    },
+    "backend_complete_before_additional_cli_guard": {
+      "cases": 148,
+      "failures": 0,
+      "skipped": 0
+    },
+    "backend_channels_final": {
+      "cases": 6,
+      "failures": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "status": "passed",
+      "artifact": "tmp/citizen-browser-results.json",
+      "api": "intercepted; isolated test payloads",
+      "clock": "controlled, never an operational replay validation",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "results_summary": {
+        "startTime": "2026-12-09T22:46:01.751Z",
+        "duration": 32547.999,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        "CAN-04 bundle público no contiene los cuatro datasets sintéticos canónicos",
+        "NAV-01 público: tres pestañas, resultado antes del mapa y rutas internas bloqueadas",
+        "REP-01/04 formulario conserva borrador y reintenta la misma identidad sin falsa recepción",
+        "CAN-02 error público no muestra demo ni comandos ni un estado bajo",
+        "DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y horizonte",
+        "DAT-02/03 captura parcial que vence durante un fallo queda gris y conserva su fecha",
+        "A11Y-01 web estrecha: teclado, encabezados, zoom y lista alternativa"
+      ],
+      "local_execution_before_web_only_type_fix": true
+    }
+  },
+  "public_http": {
+    "checked_at": "2026-12-09T22:34:11.550Z",
+    "scope": "API HTTP y repositorio mÃ³vil reales; base SQLite temporal, sin telÃ©fonos fÃ­sicos ni Gemini real.",
+    "channel": "publico",
+    "assertions": {
+      "public_channel_boundary": true,
+      "anonymous_submission": true,
+      "pending_private": true,
+      "authenticated_review": true,
+      "public_projection": true,
+      "idempotent_retry": true,
+      "persists_after_restart": true,
+      "withdrawal_hides": true,
+      "logout_revokes": true
+    },
+    "test_data": "synthetic_in_isolated_database"
+  },
+  "checks": {
+    "ruff": "passed",
+    "typescript": "passed",
+    "fixture_contracts": "passed",
+    "source_hashes_windows": "passed",
+    "dataset_tracked": "passed",
+    "web_export": "passed",
+    "android_export": "Hermes bundle passed; not an APK or physical acceptance"
+  },
+  "dataset": {
+    "unique_samples": 5,
+    "contributions": 9,
+    "risk_rows": 1560,
+    "rainfall_rows": 80
+  },
+  "pending": [
+    "Android TalkBack/text enlargement/GPS/performance on candidate",
+    "iPhone VoiceOver/text enlargement/GPS/performance on candidate",
+    "Usability tasks with 3-5 participants outside development"
+  ],
+  "not_performed": [
+    "Cloud deployment",
+    "Real Gemini requests",
+    "Push emission",
+    "Predictive accuracy validation"
+  ],
+  "scope": "Technical checks; synthetic citizen reports only in isolated databases/browser interception. No change to main database, model inputs or thresholds.",
+  "source_hash_normalization": "UTF-8 bytes, CRLF normalized to LF",
+  "tested_code_commit": "3f10bfb7c0ad7b726e7ea0c9377833db90380a1c",
+  "ci_note": "Initial clean-checkout typecheck found Text tabIndex; corrected to web-only spread. Final CI is recorded in PR #34.",
+  "ci_for_type_fix": "https://github.com/romcode15/ecohack-vigia/actions/runs/48424513177"
+}

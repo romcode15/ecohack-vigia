@@ -1,4 +1,6 @@
 import { bundledFixtures } from '../generated/risk-fixtures';
+import { assertReportChannel, configuredChannel } from '../domain/channel.ts';
+import type { Channel } from '../domain/channel.ts';
 import { parseRiskCollection } from '../domain/risk.ts';
 import type { DataMode, Hazard, Horizon, RiskCollection } from '../domain/risk.ts';
 import { parseReportPage } from '../domain/reports.ts';
@@ -57,9 +59,12 @@ async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
 
 export async function loadRiskCollection(options: {
   mode: DataMode; apiUrl: string; hazard: Hazard; horizon: Horizon; signal: AbortSignal;
+  channel?: Channel;
 }): Promise<RiskLoad> {
+  const channel = options.channel ?? configuredChannel();
   const expected = { hazard: options.hazard, horizon: options.horizon };
   if (options.mode === 'bundled') {
+    if (channel === 'publico') throw new Error('Los ejemplos no están disponibles en el canal público.');
     const data = parseRiskCollection(bundledFixtures[options.hazard + ':' + options.horizon], expected);
     return { data, source: 'bundled', serverUrl: null, fallbackReason: null };
   }
@@ -75,12 +80,17 @@ export async function loadRiskCollection(options: {
     const payload = await getJson(base + latest.risk_cells_path + query, options.signal);
     if (options.signal.aborted) throw new Error('Consulta cancelada.');
     // A contract violation in real data is an error, never a reason to show other data.
-    return { data: parseRiskCollection(payload, expected), source: 'replay', serverUrl: base, fallbackReason: null };
+    const data = parseRiskCollection(payload, expected);
+    if (channel === 'publico' && (data.metadata.execution_mode === 'demo'
+      || data.metadata.sources.some(source => source.nature === 'synthetic'))) {
+      throw new Error('El servidor devolvió datos de prueba. No se mostrarán como estimaciones reales.');
+    }
+    return { data, source: 'replay', serverUrl: base, fallbackReason: null };
   } catch (error) {
     if (!(error instanceof ServerUnavailable)) throw error;
     reason = error.message;
   }
-  if (new URL(base).protocol === 'https:' || process.env.EXPO_PUBLIC_VIGIA_PUBLIC_MODE === 'true') {
+  if (new URL(base).protocol === 'https:' || channel === 'publico') {
     throw new Error('No hay una reconstrucción vigente disponible (' + reason + '). No se sustituyeron los datos por demostraciones.');
   }
   // 2. Fallback: FastAPI demo server with the four synthetic fixtures. The UI labels it as demo.
@@ -118,6 +128,7 @@ export async function loadActiveAlerts(serverUrl: string, signal: AbortSignal): 
 export type { ReportCategory } from '../domain/reports.ts';
 export async function loadReports(serverUrl: string, mode: ReportMode, territory: ReportTerritory,
   signal: AbortSignal, options: { hazard?: ReportCategory; cursor?: string } = {}): Promise<ReportPage> {
+  assertReportChannel(mode);
   const query = new URLSearchParams({ data_mode: mode });
   if (options.hazard) query.set('hazard', options.hazard);
   if (options.cursor) query.set('cursor', options.cursor);
@@ -132,6 +143,7 @@ export async function sendReport(serverUrl: string, report: {
   hazard: ReportCategory; description: string; cell_id: string; reported_at: string; data_mode: ReportMode; submission_key?: string;
 }, signal: AbortSignal): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode;
   publication_status?: 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'demonstration' }> {
+  assertReportChannel(report.data_mode);
   let response: Response;
   try {
     response = await fetch(normalizeApiUrl(serverUrl) + '/api/v1/reports', {
@@ -144,7 +156,7 @@ export async function sendReport(serverUrl: string, report: {
   if (response.status === 422) throw new Error('El servidor rechazó el reporte. Revisa la zona, la descripción y el modo. El servidor de demostración solo acepta pruebas.');
   if (response.status === 409) throw new Error('La clave de envío ya corresponde a otro reporte. Revisa el formulario antes de volver a enviar.');
   if (response.status === 429) throw new Error('Se recibieron demasiados envíos desde esta conexión. Espera unos minutos y vuelve a intentar.');
-  if (!response.ok) throw new Error('El servidor no pudo recibir el reporte (HTTP ' + response.status + ').');
+  if (!response.ok) throw new Error('El servidor no pudo recibir el reporte. Revisa la conexión y vuelve a intentar.');
   const body = await response.json();
   if (typeof body?.report_id !== 'string' || !/^rep_[a-f0-9]{32}$/.test(body.report_id)
     || body.status !== 'received' || body.data_mode !== report.data_mode
