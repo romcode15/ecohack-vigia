@@ -1,6 +1,6 @@
 # Diseño móvil de Vigía
 
-Estado: reglas incorporadas al proyecto el 6 de diciembre de 2026. La revisión de las pantallas existentes sigue pendiente.
+Reglas incorporadas el 6 de diciembre de 2026. Las entregas posteriores registran sus revisiones por candidato; la aceptación física actual y los ajustes de comprensión siguen en [PENDING](../project/PENDING.md). No hay una aprobación general de todas las pantallas.
 
 ## Referencia obligatoria
 
@@ -42,4 +42,4 @@ En las funciones aún sin conectar, como las notificaciones push, el estado de �
 
 El rediseño ciudadano del [issue 33](../project/milestones/33-experiencia-ciudadana-plan.md) aplica estas reglas a tres pestañas y al formulario progresivo. Su [entrega](../project/milestones/33-experiencia-ciudadana-entrega.md) separa las comprobaciones automatizadas de la aceptación física/usabilidad pendiente. Las correcciones técnicas no completan por sí solas el checklist.
 
-El siguiente hito es H08, accesibilidad y rendimiento. El [plan de implementación](../team/tasks/H08-accesibilidad-rendimiento.md) define pantallas, componentes, pruebas, mediciones y criterios de cierre. La aceptación funcional H07 es la base de regresión; no equivale a validar lectores de pantalla, texto ampliado o rendimiento con carga.
+H08 conserva su aceptación física de accesibilidad y rendimiento pendiente. Su [plan de implementación](../team/tasks/H08-accesibilidad-rendimiento.md) y los registros H07/H10 son antecedentes, no una afirmación de que H08 sea el próximo desarrollo. La [lista vigente de pendientes](../project/PENDING.md) incluye la comprensión de zonas/H3, la carga concurrente y la aceptación del candidato actual.

@@ -4,9 +4,9 @@ La app ciudadana tiene Inicio, Reportar y Mis zonas. El personal utiliza un pane
 
 ## Actualizar y preparar
 
-1. Actualizar al commit de este hito e instalar dependencias: `npm.cmd ci` y `npm.cmd --prefix apps/mobile ci`. Se añadió `expo-location` compatible con el SDK 58, sin seguimiento en segundo plano.
-2. Con PostgreSQL local activo, conservar un respaldo antes de migrar. `api:db:migrate -- --dry-run` muestra `0002`; `api:db:migrate` la aplica. No borrar `data/runtime` ni recrear el cluster. Para SQLite el esquema 5 agrega tablas al iniciar sin aprobar registros anteriores.
-3. Crear el único administrador con el comando interactivo siguiente. La contraseña se escribe oculta, dos veces, entre 12 y 128 caracteres. No tiene valor predeterminado, no va en la URL ni en el front.
+1. Preparar o actualizar desde `dev` siguiendo [LOCAL_SETUP](LOCAL_SETUP.md), incluidas las dependencias `geo` y `postgres` cuando se usa el motor. La ubicación del reporte utiliza `expo-location`, sin seguimiento en segundo plano.
+2. Con PostgreSQL local activo, [respaldar antes de migrar](BACKUP_LOCAL.md). `api:db:migrate -- --dry-run` muestra lo que falta en **esa base**: actualmente debe completarse hasta `0003`; una base 0002 muestra solo 0003 y una ya actualizada no muestra pendientes. `api:db:migrate` aplica los archivos que faltan. No borrar `data/runtime` ni recrear el cluster. Para SQLite el esquema 5 agrega tablas al iniciar sin aprobar registros anteriores.
+3. Solo si todavía no existe administrador, crearlo con el comando interactivo siguiente. La contraseña se escribe oculta, dos veces, entre 12 y 128 caracteres. No tiene valor predeterminado, no va en la URL ni en el front.
 
 ```powershell
 npm.cmd run api:admin:create -- --username admin

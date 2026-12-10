@@ -1,4 +1,23 @@
-# Continuar el front de Vigía
+# Empezar y continuar en el equipo de Vigía
+
+Entrada vigente al 10 de diciembre de 2026. Trabajar desde `dev`; crear una rama para cada cambio y conservar las entregas por hito. [Índice de documentación](../README.md).
+
+## Elegir una ruta
+
+| Tarea | Seguir |
+| --- | --- |
+| Primera instalación: solo pantallas o app completa | [Preparación local](LOCAL_SETUP.md), rutas A y B |
+| Actualizar una copia y su PostgreSQL | [Actualización de copia existente](LOCAL_SETUP.md#5-actualizar-una-copia-existente) |
+| Respaldar y probar recuperación | [BACKUP_LOCAL](BACKUP_LOCAL.md) |
+| Conectar Android/iPhone con QR | [MOBILE_DEMO](MOBILE_DEMO.md#abrir-con-expo-go) |
+| Moderar y administrar usuarios | [MODERATION_LOCAL](MODERATION_LOCAL.md) |
+| Probar la distribución pública sin contaminar la base habitual | [CITIZEN_LOCAL](CITIZEN_LOCAL.md) |
+| Continuar persistencia, importaciones y exportaciones | [H09_LOCAL](H09_LOCAL.md) |
+| Preparar cloud después de la aceptación local | [REMOTE_PREPARATION_LOCAL](REMOTE_PREPARATION_LOCAL.md) |
+
+Consultar [STATUS](../project/STATUS.md) y [PENDING](../project/PENDING.md) antes de elegir trabajo. El nuevo integrante no necesita copiar bases, claves, teselas grandes ni la carpeta `.cache` del líder. Para el piloto existen recortes de terreno versionados; las bases locales se preparan por separado.
+
+## Continuar el front
 
 El [hito de usuarios y moderación](MODERATION_LOCAL.md) añade el panel privado de gestión y la propuesta de ubicación del reporte. Las publicaciones reales se filtran por aprobación; conservar recibo, modo y estado sin afirmar que el hecho fue verificado. Gemini queda para configuración posterior y las fotos siguen pendientes.
 

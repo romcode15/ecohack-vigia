@@ -1,18 +1,12 @@
-# Vigía · Base móvil
+# Vigía · App móvil
 
 App Expo/React Native con TypeScript y Expo Router. Integra el motor exploratorio del Damas, ejemplos sintéticos identificados y recepción y consulta de reportes provinciales. [Alcance de la integración local](../../docs/project/milestones/H06-integracion-local-v1.md).
 
-Para abrir esta demo en el navegador del celular, seguir [la guía de prueba móvil](../../docs/team/MOBILE_DEMO.md). Después de instalar las dependencias, `npm run demo` preparará la aplicación y mostrará las direcciones de acceso.
+Para instalar, actualizar o arrancar front/API/worker, seguir [la guía local del equipo](../../docs/team/LOCAL_SETUP.md). Para QR y navegador del celular, usar [MOBILE_DEMO](../../docs/team/MOBILE_DEMO.md). El índice completo está en [docs/README](../../docs/README.md).
 
 La misma guía incluye los [pasos para Expo Go](../../docs/team/MOBILE_DEMO.md#abrir-con-expo-go), con SDK 58, sincronización y lectura del QR. El usuario confirmó los recorridos básicos en Android e iPhone; [H07](../../docs/project/milestones/H07-aceptacion-funcional-local.md) registra la aceptación de reportes y conexión. Accesibilidad y rendimiento conservan su revisión pendiente.
 
-Desde la raíz del proyecto:
-
-```powershell
-npm.cmd ci --ignore-scripts --no-audit --no-fund
-npm.cmd --prefix apps/mobile ci --ignore-scripts --no-audit --no-fund
-npm.cmd run mobile:web
-```
+La rama de trabajo es `dev`. La guía local distingue front con ejemplos, primera instalación de PostgreSQL y actualización de una copia existente; no requiere copiar datos privados de otro integrante.
 
 Usa los comandos `mobile:*` de la raíz: sincronizan los ejemplos canónicos y Leaflet antes de iniciar o comprobar la app. Si ejecutas comandos directamente aquí, corre primero `npm.cmd run mobile:sync` en la raíz.
 
@@ -24,10 +18,10 @@ Usa los comandos `mobile:*` de la raíz: sincronizan los ejemplos canónicos y L
 
 ## Conexión con el backend (v1)
 
-Por defecto la app usa el modo **Servidor Vigía** contra FastAPI (`npm.cmd run api:serve`, puerto 8000). Consulta la última reconstrucción del Damas y, si no hay una vigente, usa la demostración del puerto 8001, con su etiqueta visible. El mapa consulta automáticamente cada cinco minutos en primer plano y al regresar a la app; el botón Actualizar permite consultar de inmediato. La frecuencia y la hora de la consulta no se muestran en Inicio; la ficha conserva las fechas del cálculo y su vigencia. Los reportes mantienen su intervalo independiente de un minuto. Una pérdida de conexión conserva los datos previos con su vigencia original y muestra el error. [Entrega del ajuste](../../docs/project/milestones/consulta-mapa-5min.md).
+En canal interno, por defecto se usa **Servidor Vigía** contra FastAPI, puerto 8000, salvo que se elijan ejemplos incluidos. El respaldo sintético en 8001 solo se admite para el canal interno sobre HTTP y debe estar arrancado expresamente. El canal público exige API explícita y no usa ejemplos ni respaldo; tampoco lo usa una API HTTPS. El mapa consulta cada cinco minutos en primer plano y al regresar; Actualizar consulta de inmediato. Inicio no muestra frecuencia/hora de consulta, pero conserva las fechas del cálculo y vigencia. Los reportes mantienen su intervalo independiente de un minuto. Ante errores se conservan los datos previos con sus fechas. [Entrega del ajuste](../../docs/project/milestones/consulta-mapa-5min.md).
 
-**Reportar usa siempre el servidor configurado en Favoritas**, independientemente del respaldo del mapa preventivo. Incluye mapa provincial, selección de zona, categorías, consulta paginada y envío con confirmación. Demostración es el modo inicial; reportes reales y pruebas se consultan separados. Las coordenadas elegidas se convierten localmente en una zona aproximada antes de enviar. La descripción no se publica en el listado.
+**Reportar usa siempre el servidor principal**, independientemente del respaldo preventivo. La dirección se configura en Mis zonas → Herramientas internas en canal interno, o mediante el entorno del bundle público. Incluye mapa provincial, selección de zona, categorías, consulta paginada y envío con confirmación. Demostración es inicial solo en interno; público admite reportes reales con moderación. Las coordenadas elegidas se convierten localmente en zona aproximada antes de enviar. La descripción permanece privada para moderación.
 
-En Favoritas se puede cambiar la dirección o volver a los ejemplos incluidos. Con estos ejemplos se exploran zonas sin enviar reportes. `npm run demo` conserva ese modo. [Comandos y acceso desde el celular](../api/README.md#versión-1-conectada-a-la-app).
+Mis zonas → Herramientas internas permite elegir ejemplos incluidos o servidor, solo en interno. Con ejemplos se exploran zonas sin enviar reportes. El recorrido web de `npm run demo` está documentado con su canal explícito en MOBILE_DEMO.
 
-Los archivos de `src/generated/` se regeneran con `mobile:sync` y no se editan. La recepción y consulta de reportes están conectadas; la revisión humana y la emisión de avisos y notificaciones siguen sin habilitar. La pestaña Avisos informa esa limitación explícitamente.
+Los archivos de `src/generated/` se regeneran con `mobile:sync` y no se editan. La recepción y moderación humana están conectadas, con panel autenticado `/admin` y roles Administrador/Moderador. La navegación tiene Inicio, Reportar y Mis zonas; las rutas antiguas de Avisos y Consulta redirigen a Inicio. Emisión/push, fotos, simulador y Gemini real siguen pendientes. [Estado y trabajo abierto](../../docs/project/PENDING.md).

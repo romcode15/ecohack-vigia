@@ -1,5 +1,7 @@
 # Ruta de implementación por hitos
 
+Este documento conserva la **planificación inicial**. Su numeración y propuestas no describen el orden actual ni qué está implementado: durante el desarrollo H07 quedó como aceptación funcional, H08 como accesibilidad/rendimiento y H09 como persistencia local. Para continuar hoy, usar [STATUS](STATUS.md), [PENDING](PENDING.md) y [la guía local](../team/LOCAL_SETUP.md). Las entregas fechadas de `milestones/` registran el alcance que realmente tuvo cada hito.
+
 Cada hito debe dejar una demostración reproducible, evidencia de comprobación y un traspaso escrito. Un hito puede tener trabajo en paralelo, pero su salida no se da por cumplida por haber escrito código.
 
 | Hito | Trabajo | Criterio de salida |
@@ -12,7 +14,7 @@ Cada hito debe dejar una demostración reproducible, evidencia de comprobación 
 | H06 · Gestión y comunicación | Reportes, revisión humana, vigencia, estados de avisos, envío y recibos | Pruebas del ciclo completo, separación real/demo, destinatarios y plantillas. Evidencia en un Android físico para push. |
 | H07 · Exploración | Simulador aislado y explicación opcional por IA | Los escenarios no modifican operación ni notifican; las explicaciones no inventan datos ni acciones. |
 | H08 · Provincia | Ampliar el proceso ya comprobado | Cobertura medida por amenaza; cuencas incompletas no publicadas como completas; carga y operación observadas. |
-| H10 - Validaci?n y consolidaci?n piloto | Congelar alcance/protocolo, revisar inventario, comparar con lluvia sola y registrar robustez/limitaciones. | Protocolo versionado, inventario con exclusiones, comparaci?n reproducible o caso descriptivo justificado, l?mites visibles y decisi?n expl?cita; sin afirmar capacidad predictiva sin base admisible. |
+| H10 · Validación y consolidación piloto | Congelar alcance/protocolo, revisar inventario, comparar con lluvia sola y registrar robustez/limitaciones. | Protocolo versionado, inventario con exclusiones, comparación reproducible o caso descriptivo justificado, límites visibles y decisión explícita; sin afirmar capacidad predictiva sin base admisible. |
 
 H04A entrega FastAPI, persistencia y capturas meteorológicas. H03A añade la delimitación exploratoria del Damas, drenaje, pendiente y HAND, con revisión local pendiente. [Backend H04A](milestones/H04A-api-and-ingestion.md) · [Terreno H03A](milestones/H03A-terreno-damas.md)
 

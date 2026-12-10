@@ -1,5 +1,7 @@
 # Probar y continuar la experiencia ciudadana · issue 33
 
+Guía especializada de canales y aceptación. Para instalar dependencias, preparar PostgreSQL y arrancar API/worker/Expo, seguir primero [LOCAL_SETUP](LOCAL_SETUP.md). El hito 33 es histórico; las instrucciones siguientes se usan con el código actual de `dev` y sus migraciones.
+
 ## Qué se distingue
 
 La app tiene Inicio, Reportar y Mis zonas. La prevención sigue siendo exploratoria para sectores del Damas; los reportes cubren la provincia. El canal no cambia la naturaleza de fuentes ni convierte el replay en predicción validada.
@@ -8,7 +10,7 @@ La app tiene Inicio, Reportar y Mis zonas. La prevención sigue siendo explorato
 - **Público:** API explícita, sin fixtures ni respaldo demo, sin editor de URL/reloj y reportes reales sujetos a moderación. Un servicio sin datos muestra indisponibilidad, nunca verde por defecto.
 - **Personal:** Mis zonas → Acceso para personal de moderación → panel externo `/admin`. Requiere cuenta y permisos del servidor, también al entrar directamente por URL.
 
-Las antiguas rutas `/assistant` y `/alerts` redirigen a Inicio. `/internal` también redirige en público. Al abandonar herramientas/gestión existe un botón para regresar. No se cambia esquema de base ni se configura cloud en este hito.
+Las antiguas rutas `/assistant` y `/alerts` redirigen a Inicio. `/internal` también redirige en público. Al abandonar herramientas/gestión existe un botón para regresar. Los canales no sustituyen la autenticación; PostgreSQL debe estar actualizado hasta 0003. No se presupone un despliegue cloud.
 
 ## Desarrollo interno
 
@@ -16,7 +18,7 @@ Desde la raíz, con las dependencias instaladas:
 
 ```powershell
 $env:EXPO_PUBLIC_VIGIA_CHANNEL='interno'
-Remove-Item Env:EXPO_PUBLIC_VIGIA_PUBLIC_MODE -ErrorAction SilentlyContinue
+$env:EXPO_PUBLIC_VIGIA_PUBLIC_MODE='false'
 npm.cmd run mobile:sync
 npm.cmd --prefix apps/mobile run start -- --go --lan --port 8082 --clear
 ```

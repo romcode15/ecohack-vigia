@@ -10,23 +10,23 @@ API de lectura, persistencia SQLite/PostgreSQL local, validación GeoJSON, captu
 
 **H09 local:** incluye PostgreSQL, importación controlada de SQLite v3/v4, reintentos de reportes sin duplicados, fuentes/resultados en objetos y exportación versionada del dataset. Empezar por [la guía H09_LOCAL](../../docs/team/H09_LOCAL.md). La nube queda aplazada por la [decisión 0004](../../docs/decisions/0004-h09-cierre-local.md).
 
+**Entrada operativa del equipo:** [LOCAL_SETUP](../../docs/team/LOCAL_SETUP.md) reúne primera instalación, actualización, migración hasta 0003 y las tres terminales API/worker/Expo. [BACKUP_LOCAL](../../docs/team/BACKUP_LOCAL.md) cubre el respaldo previo. La migración del equipo del líder quedó [comprobada localmente](../../docs/project/milestones/actualizacion-local-0003.md); cada instalación actualiza su propia base.
+
 ## Preparar y ejecutar
 
 H05 incorpora `api:case` para reconstrucción histórica y `api:refresh` para captura, cálculo y publicación local por hora. La ruta `/api/v1/pilot/latest-replay` indica si existe una reconstrucción de la hora actual. [Comandos y comportamiento ante fallos](../../docs/project/milestones/H05-caso-damas-y-ciclo.md)
 
 **Actualización H04C.** La CLI `npm.cmd run api:index:build` reconstruye las cuatro capas preventivas del Damas. La ruta `GET /api/v1/replays/{run}/risk-cells` admite los mismos parámetros de amenaza y horizonte que la consulta operativa. [Comandos y ejecución disponible](../../docs/project/milestones/H04C-indices-damas.md)
 
-Desde la raíz del repositorio, con Node.js y [uv](https://docs.astral.sh/uv/getting-started/installation/) disponibles:
+Desde la raíz, con Node.js y [uv](https://docs.astral.sh/uv/getting-started/installation/) disponibles, instalar las dependencias completas antes de seguir la ruta local:
 
 ```powershell
-npm.cmd run api:setup
-npm.cmd run api:weather:import
-npm.cmd run api:serve
+npm.cmd run api:setup -- --group geo --group postgres
 ```
 
 En este equipo uv se preparó dentro de `.cache/uv/`; el lanzador lo encuentra automáticamente. En otro equipo puede utilizar uv instalado en PATH o la variable `VIGIA_UV_BIN`. No copiar `.cache` ni `.venv` entre equipos.
 
-`api:setup` respeta `uv.lock` y prepara Python 3.13 y las dependencias en `apps/api/.venv`. El lanzador conserva el intérprete y caché gestionados bajo `.cache/`. La instalación necesita internet. Se comprobó con Python 3.13.18 y uv 0.13.13.
+`api:setup` respeta `uv.lock` y prepara Python 3.13 y las dependencias en `apps/api/.venv`. Los grupos indicados incluyen el motor y el driver PostgreSQL; los comandos diarios usan el lock en modo offline. El lanzador conserva intérprete/caché bajo `.cache/`. La primera instalación necesita internet. Se comprobó con Python 3.13.18 y uv 0.13.13. Importar evidencia con `api:weather:import` no calcula las cuatro capas ni sustituye el worker.
 
 - Servicio: `http://127.0.0.1:8000`.
 - Documentación interactiva: `http://127.0.0.1:8000/docs`.
@@ -35,23 +35,17 @@ En este equipo uv se preparó dentro de `.cache/uv/`; el lanzador lo encuentra a
 
 ## Versión 1 conectada a la app
 
-La app consulta primero la última reconstrucción del motor (`/api/v1/pilot/latest-replay`) en el servidor principal. Si no hay una de la hora actual, usa como respaldo la demostración de FastAPI en el mismo equipo, puerto 8001, y lo indica en el mapa. Para ver datos reales hacen falta tres terminales desde la raíz:
+La app consulta `/api/v1/pilot/latest-replay` y luego la capa seleccionada. El respaldo sintético de 8001 es opcional y solo se admite en canal interno sobre HTTP, con su etiqueta visible; público/HTTPS muestran indisponibilidad cuando falta una reconstrucción vigente.
 
-```powershell
-npm.cmd run api:setup -- --group geo   # una sola vez, necesita internet y uv
-npm.cmd run api:serve                  # terminal 1: servidor principal en 8000
-npm.cmd run api:refresh -- --watch     # terminal 2: worker horario, necesita internet
-npm.cmd run api:demo -- --port 8001    # terminal 3: respaldo con los ejemplos sintéticos
-```
+El arranque completo tiene tres terminales: **API en 8000**, **worker `api:refresh -- --watch`** y **Expo en 8082**. Los comandos por terminal, variables y orden están en [LOCAL_SETUP](../../docs/team/LOCAL_SETUP.md). `api:refresh` sin `--watch` ejecuta un ciclo y termina; no queda una actualización continua. El mapa consulta cada cinco minutos, independientemente del ciclo horario del motor.
 
 ### Acceso desde un celular en la misma red
 
-El servidor escucha por defecto solo en `127.0.0.1` y CORS acepta solo `localhost:8081`. Para el celular hay que escuchar en la red local y declarar el origen con la IP del equipo (la que muestra Expo o `ipconfig`):
+El servidor escucha por defecto solo en `127.0.0.1`; CORS incluye `http://localhost:8081` y `http://127.0.0.1:8081`. Para celular/web LAN hay que escuchar en la red local y declarar los orígenes web usados. Sustituir la IP de ejemplo por la propia:
 
 ```powershell
-$env:VIGIA_DEV_ORIGINS = "http://localhost:8081,http://127.0.0.1:8081,http://192.168.X.X:8081"
+$env:VIGIA_DEV_ORIGINS = "http://localhost:8081,http://127.0.0.1:8081,http://localhost:8082,http://127.0.0.1:8082,http://192.168.1.20:8082"
 npm.cmd run api:serve -- --host 0.0.0.0
-npm.cmd run api:demo -- --host 0.0.0.0 --port 8001
 ```
 
 La variable se define en cada terminal que arranca un servidor. Windows puede pedir permiso de red para Python: aceptar en redes privadas.
@@ -118,14 +112,14 @@ Los datos históricos no se mezclan automáticamente con el producto operativo. 
 
 ## Configuración
 
-Variables del proceso; esta entrega no carga automáticamente un archivo `.env`:
+El lanzador `scripts/backend.mjs` carga `apps/api/.env.local` en comandos de aplicación; `VIGIA_ENV_FILE` permite seleccionar otro archivo. Setup, demo y pruebas no cargan esa configuración personal. Las variables del proceso tienen prioridad. La invocación directa del paquete Python no carga `.env.local` por sí sola. Ver también `apps/api/.env.example` para la configuración local/remote completa:
 
 | Variable | Valor inicial | Uso |
 | --- | --- | --- |
 | `VIGIA_DB_PATH` | `data/runtime/vigia.sqlite3` | SQLite local; rutas relativas a la raíz |
 | `VIGIA_RISK_MODE` | `operational` | `operational` o `demo`; `api:demo` selecciona este último explícitamente |
 | `VIGIA_DATABASE_URL` | vacía | PostgreSQL compartido (H09). Vacía usa SQLite; con valor usa PostgreSQL y no cae a SQLite. Migrar antes con `api:db:migrate`. Ver [decisión 0003](../../docs/decisions/0003-persistencia-compartida.md) |
-| `VIGIA_OBJECTS_PATH` | `data/runtime/objects` | Originales de capturas con PostgreSQL; almacén local hasta la Subfase C |
+| `VIGIA_OBJECTS_PATH` | `data/runtime/objects` | Objetos de PostgreSQL con `VIGIA_OBJECT_BACKEND=local`; el adaptador externo se configura por separado según la guía remota |
 | `VIGIA_DEV_ORIGINS` | `http://localhost:8081,http://127.0.0.1:8081` | Orígenes CORS permitidos, separados por comas |
 | `VIGIA_WEATHER_MAX_AGE_MINUTES` | `120` | Parámetro provisional de frescura de captura |
 | `VIGIA_UV_BIN` | uv local o en PATH | Ubicación opcional del ejecutable uv |
@@ -134,7 +128,7 @@ El servicio escucha en 127.0.0.1 por defecto. No se ha publicado ni configurado 
 
 ## Persistencia y contrato
 
-`store.py` inicializa y migra el esquema SQLite v3 con instantáneas, capturas y reportes clasificados por modo. Un `run_id` no puede reemplazarse con contenido distinto; repetir una importación idéntica es idempotente. El hash permite detectar cambios en el contenido conservado, sin certificar por sí solo el origen o la validez científica.
+`store.py` inicializa/actualiza SQLite hasta su esquema vigente, v5, con instantáneas, capturas, reportes y moderación. PostgreSQL usa las migraciones explícitas 0001–0003 y la API comprueba su versión al arrancar. Un `run_id` no puede reemplazarse con contenido distinto; repetir una importación idéntica es idempotente. El hash permite detectar cambios en el contenido conservado, sin certificar por sí solo el origen o la validez científica.
 
 El validador Python usa el mismo JSON Schema que Node y añade las mismas comprobaciones de H3, fuentes, tiempos y calidad. Cambiar el contrato exige actualizar ambos validadores y sus pruebas. La API vuelve a comprobar la vigencia operativa antes de devolver un resultado. Si alguna celda numérica está vencida, esta versión rechaza la instantánea completa con 503; una futura degradación por celda necesitará una regla y causas explícitas.
 
