@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-10T14:21:27.266161+00:00",
+  "checked_at": "2026-12-10T14:34:40.743194+00:00",
   "base_commit": "ac02349150b6b50def78e383f6f1e6a3d6ca456f",
   "branch": "feat/preparacion-remota-base",
   "source_hash_normalization": "CRLF normalized to LF",
@@ -36,10 +36,12 @@
     "skipped": 0
   },
   "backend_final_preparation_selection": {
-    "cases": 36,
+    "cases": 39,
+    "deselected": 147,
     "failed": 0,
     "errors": 0,
-    "skipped": 0
+    "skipped": 0,
+    "report": "tmp/remote-prep-portability-final.xml"
   },
   "mobile_domain_maps": {
     "passed": 63
@@ -73,18 +75,18 @@
   "artifacts": {
     "api": {
       "profile": "api",
-      "sha256": "59fd86832df88f486a04be6ffd364b2880fef096328f6ebe96f82b2573f907c6",
+      "sha256": "85c879dd9bfe9b513afb6b07cd57816e3ee7bf17b86d2412ca52e29562ae6682",
       "files": 52,
-      "uncompressed_bytes": 929979
+      "uncompressed_bytes": 931606
     },
     "worker": {
       "profile": "worker",
-      "sha256": "7e752bb75614eb5f846d9a57d918136266900fd416297695efa2b49c26f54699",
+      "sha256": "87d1053b6a17aed9ce1370e7c34191d55242d0389099a48fbaef41a8fc7f72c1",
       "files": 60,
-      "uncompressed_bytes": 2114034
+      "uncompressed_bytes": 2115661
     }
   },
-  "artifacts_note": "Local checked candidate. Archives are ignored tmp outputs; hashes change when source changes. No secrets, runtime database or raw DEM tiles included.",
+  "artifacts_note": "Final code candidate 292ea49 verified locally. Archives are ignored tmp outputs; hashes change when source changes. No secrets, runtime database or raw DEM tiles included.",
   "process_integration": "Restored worker computed pinned historical inputs and published into an isolated PostgreSQL database using a local Storage-compatible HTTP service. Restored API in another directory read all four layers by HTTP without worker files.",
   "dataset_version": "df591068f42d8bc30bd030612ec00fcd6ee5be5e4dbf6c26120e24b833ba2a0c",
   "personal_database_migrated": false,
@@ -111,5 +113,18 @@
     "relative_tolerance": 0,
     "other_fields": "exact",
     "reason": "Linux/Windows PROJ roundoff at 1e-16 degrees; source evidence unchanged"
+  },
+  "ci": {
+    "url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48568976436",
+    "tested_code_commit": "292ea49f88e89baaa9ec1079001e8219e8a2ec2d",
+    "verify": "passed",
+    "moderation": {
+      "passed": 68
+    },
+    "remote_preparation": {
+      "passed": 49
+    },
+    "clean_api_install_without_geo": "passed",
+    "provider_acceptance": false
   }
 }

@@ -22,13 +22,15 @@ Los resultados del motor, parámetros, fuentes y máscara no se cambian. La prue
 
 La [evidencia resumida](../../../data/evidence/local-integration/remote-preparation-2026-12-10.json) registra comandos, recuentos y huellas de archivos. Los XML completos se generan en `tmp/` y CI conserva su propio JUnit.
 
-- Suite backend/motor completa: **182 aprobadas, 0 fallidas, 0 omitidas**. Después se endureció la validación de orígenes y se añadieron tres casos; la selección final de preparación ejecutó **36 aprobadas, 149 no seleccionadas**, sin fallos ni omisiones. No se presenta esa selección como otra ejecución completa de 185 casos.
+- Suite backend/motor completa inicial: **182 aprobadas, 0 fallidas, 0 omitidas**. Después se endureció la validación de orígenes y se añadió la comprobación de redondeo portable; la selección final de preparación ejecutó **39 aprobadas, 147 no seleccionadas**, sin fallos ni omisiones. Esa selección no es otra ejecución de la suite completa.
 - Ruff aprobado. Los avisos de deprecación previos y el aviso del ZIP duplicado generado intencionalmente por un test quedan visibles; no se ocultan errores mediante skips.
 - Instalación API nueva: **37 paquetes instalados**, importación correcta, sin NumPy/Rasterio. No se copió un virtualenv del checkout.
-- Paquetes locales: API **52 archivos / 929.979 bytes** sin comprimir; worker **60 archivos / 2.114.034 bytes** sin comprimir. Son medidas del candidato comprobado, no cuotas ni estimaciones de costos de un proveedor. Si cambia código/recursos, se genera otro paquete con otro hash.
+- Paquetes locales finales: API **52 archivos / 931.606 bytes** sin comprimir; worker **60 archivos / 2.115.661 bytes** sin comprimir. Son medidas del candidato de código `292ea49`, no cuotas ni estimaciones de costos de un proveedor. Si cambia código/recursos, se genera otro paquete con otro hash.
 - El almacenamiento se prueba con httpx controlado y un servidor HTTP en loopback. No se usó una clave real ni se llamó a Supabase/Gemini.
 
 Las regresiones de moderación HTTP, dominio/mapas/red e integridad de evidencia/dataset se incluyen en el cierre técnico. Consultar el JSON y los checks de la PR para los resultados del candidato final.
+
+CI Linux del código `292ea49`: **49 pruebas de preparación y 68 de moderación aprobadas**, además del job `verify` y la instalación limpia sin dependencias geo. [Ejecución comprobada](https://github.com/romcode15/ecohack-vigia/actions/runs/48568976436), [PR #35 hacia dev](https://github.com/romcode15/ecohack-vigia/pull/35). CI usa PostgreSQL y un servicio de objetos HTTP de prueba; no sustituye la aceptación de proveedores reales.
 
 ## Hallazgos y decisiones aplicadas
 
