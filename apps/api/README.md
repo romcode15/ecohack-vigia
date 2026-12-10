@@ -1,5 +1,7 @@
 # Vigía · Backend FastAPI
 
+**Preparación remota:** perfil estricto, objetos externos, reclamaciones del worker con token/vencimiento, diagnóstico y paquetes API/worker. No hay despliegue ni credenciales cloud configuradas. La nueva versión requiere migración PostgreSQL **0003**, con respaldo y parada del worker anterior antes de arrancar. [Guía de continuación y pruebas](../../docs/team/REMOTE_PREPARATION_LOCAL.md).
+
 **Canales (issue 33):** `VIGIA_CHANNEL=publico` exige riesgo `operational`, no siembra demos y rechaza su lectura/escritura. `interno` conserva las herramientas locales. El cliente público exige URL explícita y no hace fallback sintético. No son permisos: `/admin` y los endpoints de personal siguen autenticados. [Configuración y pruebas aisladas](../../docs/team/CITIZEN_LOCAL.md) · [Decisión 0007](../../docs/decisions/0007-canales-ciudadanos.md).
 
 **Usuarios y moderación:** los reportes reales nuevos quedan privados hasta aprobar su contenido. El panel `/admin` requiere Administrador o Moderador; el primer administrador se crea por CLI. Gemini está preparado para configuración posterior, sin clave ni llamadas reales de prueba. [Arranque, migración y aceptación](../../docs/team/MODERATION_LOCAL.md). La descripción sigue privada y una aprobación no verifica el hecho.

@@ -1,6 +1,8 @@
 # Estado del proyecto · integración local v1
 
-**Issue 33 · experiencia ciudadana:** implementación de tres pestañas, formulario por pasos y separación de canales interno/público. El público exige API explícita y no carga respaldos sintéticos; la API pública rechaza demostraciones. La reconstrucción sigue siendo exploratoria y la moderación no verifica hechos. [Continuar y probar](../team/CITIZEN_LOCAL.md) · [Entrega y evidencias](milestones/33-experiencia-ciudadana-entrega.md). Aceptación física y usabilidad con participantes externos pendientes; no se cierran H08/H10 ni #33 por pruebas automáticas solamente.
+**Preparación remota en rama propia:** configuración local/remote, adaptador de objetos externo, migración 0003 para leases del worker, diagnóstico y paquetes API/worker. No se configura infraestructura ni se migra la base personal. [Guía](../team/REMOTE_PREPARATION_LOCAL.md) · [Plan](milestones/preparacion-remota-plan.md) · [Entrega](milestones/preparacion-remota-entrega.md).
+
+**Issue 33 · experiencia ciudadana:** integrado por PR #34 y cerrado en alcance técnico por indicación del líder. Incluye tres pestañas, formulario por pasos y separación interno/público. La reconstrucción sigue siendo exploratoria y la moderación no verifica hechos. [Continuar y probar](../team/CITIZEN_LOCAL.md) · [Entrega y evidencias](milestones/33-experiencia-ciudadana-entrega.md). Aceptación física/usabilidad siguen pendientes y no se declaran aprobadas; H08/H10 conservan sus condiciones.
 
 **Usuarios y moderación:** implementados Administrador/Moderador, panel `/admin`, publicación privada hasta aprobación y auditoría con prioridad humana. Gemini de texto está listo para configurar después por elección del líder; no hay prueba real de su API ni fotos. El cliente propone ubicación con permiso y confirmación, enviando solo la zona aproximada. [Guía y aceptación](../team/MODERATION_LOCAL.md) · [Decisión 0006](../decisions/0006-usuarios-moderacion.md).
 

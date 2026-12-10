@@ -68,4 +68,15 @@ def open_storage(settings: Settings) -> Storage:
     from .objects import LocalObjectStore
     from .postgres_store import PostgresStore
 
-    return PostgresStore(settings.database_url, LocalObjectStore(settings.objects_path))
+    if settings.object_backend == "supabase":
+        from .remote_objects import SupabaseObjectStore
+
+        objects = SupabaseObjectStore(
+            settings.storage_url,
+            settings.storage_bucket,
+            settings.storage_key,
+            allow_loopback=settings.runtime_target == "local",
+        )
+    else:
+        objects = LocalObjectStore(settings.objects_path)
+    return PostgresStore(settings.database_url, objects)

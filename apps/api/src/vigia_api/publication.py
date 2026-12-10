@@ -8,6 +8,7 @@ import re
 import subprocess
 from datetime import timedelta
 from pathlib import Path
+from uuid import uuid4
 
 from .config import REPO_ROOT
 from .contracts import validate_risk_cells
@@ -23,14 +24,26 @@ def sha(raw: bytes) -> str:
 
 
 def code_version() -> str:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
-    )
+    revision = os.environ.get("VIGIA_CODE_REVISION")
+    if revision and not re.fullmatch(r"[a-f0-9]{40}", revision):
+        raise ValueError("VIGIA_CODE_REVISION debe ser el SHA del código.")
+    if not revision:
+        try:
+            result = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            revision = result.stdout.strip() if result.returncode == 0 else "no-git"
+        except OSError:
+            revision = "no-git"
     code = hashlib.sha256()
     for file in sorted(Path(__file__).parent.glob("*.py")):
         code.update(file.name.encode())
         code.update(file.read_bytes())
-    return result.stdout.strip() + "+source-" + code.hexdigest()[:16]
+    return revision + "+source-" + code.hexdigest()[:16]
 
 
 def put_verified(objects, raw: bytes) -> dict:
@@ -122,7 +135,13 @@ def read_bundle(folder: Path, source: Path) -> dict:
 
 
 def publish_bundle(
-    store, folder: Path, source: Path, *, version: str | None = None, cycle: str | None = None
+    store,
+    folder: Path,
+    source: Path,
+    *,
+    version: str | None = None,
+    cycle: str | None = None,
+    claim_token: str | None = None,
 ) -> dict:
     bundle = read_bundle(folder, source)
     manifest = bundle["manifest"]
@@ -167,6 +186,8 @@ def publish_bundle(
         }
         capture_ids.append(store.save_weather(metadata, raw))
     with store._connect() as db:
+        if cycle:
+            assert_cycle_owner(db, cycle, claim_token)
         # Serializar también publicaciones manuales: nunca retroceder el puntero de la provincia.
         db.execute("SELECT pg_advisory_xact_lock(hashtext('vigia:publication'))")
         db.execute(
@@ -235,6 +256,7 @@ def publish_bundle(
         if latest is None or latest["reference_time"] <= reference:
             db.execute("SELECT vigia.publish_run(%s)", (run,))
         if cycle:
+            assert_cycle_owner(db, cycle, claim_token)
             db.execute(
                 "UPDATE vigia.pipeline_cycles SET status='published', run_id=%s, "
                 "finished_at=now() WHERE cycle_key=%s",
@@ -296,50 +318,68 @@ def refresh_shared(store, *, clock=utc_now, builder=None) -> dict:
 
     start = clock().replace(minute=0, second=0, microsecond=0)
     key = "damas_pilot:" + iso(start)
+    token = str(uuid4())
     with store._connect() as db:
         claimed = db.execute(
-            "SELECT pg_try_advisory_lock(hashtext(%s)) AS claimed", (key,)
-        ).fetchone()["claimed"]
+            "INSERT INTO vigia.pipeline_cycles(cycle_key,status,worker,claim_token,lease_until)"
+            " VALUES(%s,'claimed',%s,%s,clock_timestamp()+interval '20 minutes')"
+            " ON CONFLICT(cycle_key) DO UPDATE SET status='claimed',"
+            " attempts=pipeline_cycles.attempts+1,claimed_at=clock_timestamp(),finished_at=NULL,"
+            " worker=EXCLUDED.worker,claim_token=EXCLUDED.claim_token,"
+            " lease_until=EXCLUDED.lease_until"
+            " WHERE pipeline_cycles.status='failed' OR (pipeline_cycles.status='claimed' AND"
+            " (pipeline_cycles.lease_until IS NULL OR"
+            " pipeline_cycles.lease_until<=clock_timestamp()))"
+            " RETURNING cycle_key",
+            (key, "worker-" + str(os.getpid()), token),
+        ).fetchone()
         if not claimed:
-            return {"status": "in_progress", "reference": iso(start)}
-        try:
             row = db.execute(
                 "SELECT status,run_id FROM vigia.pipeline_cycles WHERE cycle_key=%s", (key,)
             ).fetchone()
-            if row and row["status"] == "published":
-                return {
-                    "status": "already_published",
-                    "run": row["run_id"],
-                    "reference": iso(start),
-                }
-            db.execute(
-                "INSERT INTO vigia.pipeline_cycles(cycle_key, status, worker) VALUES(%s, "
-                "'claimed', %s) ON CONFLICT(cycle_key) DO UPDATE SET status='claimed', "
-                "attempts=pipeline_cycles.attempts+1, claimed_at=now(), finished_at=NULL,"
-                " worker=EXCLUDED.worker",
-                (key, "local-" + str(os.getpid())),
-            )
-            db.commit()
-            try:
-                actual, run, source = (builder or produce)()
-                if instant(actual) != start or clock() >= start + timedelta(hours=1):
-                    raise ValueError("La captura pertenece a otra hora o ya venció.")
-                return publish_bundle(
-                    store, REPO_ROOT / "data/evidence/preventive" / run, Path(source), cycle=key
-                )
-            except Exception as error:
-                # No copiar mensajes externos que puedan contener URL, SQL o credenciales.
+            return {
+                "status": "already_published" if row["status"] == "published" else "in_progress",
+                "reference": iso(start),
+                "run": row["run_id"],
+            }
+    # No connection/session is held during network requests or geoprocessing.
+    try:
+        actual, run, source = (builder or produce)()
+        if instant(actual) != start or clock() >= start + timedelta(hours=1):
+            raise ValueError("La captura pertenece a otra hora o ya venció.")
+        return publish_bundle(
+            store,
+            REPO_ROOT / "data/evidence/preventive" / run,
+            Path(source),
+            cycle=key,
+            claim_token=token,
+        )
+    except Exception as error:
+        with store._connect() as db:
+            changed = db.execute(
+                "UPDATE vigia.pipeline_cycles SET status='failed',finished_at=clock_timestamp()"
+                " WHERE cycle_key=%s AND claim_token=%s AND status='claimed' RETURNING cycle_key",
+                (key, token),
+            ).fetchone()
+            if changed:
                 db.execute(
-                    "INSERT INTO vigia.pipeline_failures(cycle_key, stage, reason) VALUES(%s,"
-                    " 'capture_calculate_publish', %s)",
+                    "INSERT INTO vigia.pipeline_failures(cycle_key,stage,reason)"
+                    " VALUES(%s,'capture_calculate_publish',%s)",
                     (key, type(error).__name__),
                 )
-                db.execute(
-                    "UPDATE vigia.pipeline_cycles SET status='failed',finished_at=now()"
-                    " WHERE cycle_key=%s",
-                    (key,),
-                )
-                db.commit()
-                raise
-        finally:
-            db.execute("SELECT pg_advisory_unlock(hashtext(%s))", (key,))
+        raise
+
+
+def assert_cycle_owner(db, cycle, token):
+    row = db.execute(
+        "SELECT claim_token,status,lease_until>clock_timestamp() AS alive"
+        " FROM vigia.pipeline_cycles WHERE cycle_key=%s FOR UPDATE",
+        (cycle,),
+    ).fetchone()
+    if (
+        not row
+        or str(row["claim_token"]) != token
+        or row["status"] != "claimed"
+        or not row["alive"]
+    ):
+        raise ValueError("La reclamación del worker venció o fue reemplazada; no se publicó.")
