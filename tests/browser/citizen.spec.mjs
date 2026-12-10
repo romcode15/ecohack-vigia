@@ -151,5 +151,16 @@ test('A11Y-01 web estrecha: teclado, encabezados, zoom y lista alternativa', asy
   await page.getByRole('button', { name: 'Zona provincial 26', exact: true }).click();
   await page.getByRole('button', { name: 'Continuar con descripción', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Descripción sin datos personales', exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    { message: 'El formulario ampliado debe caber después de completar el cambio de paso.' }).toBeLessThanOrEqual(1)
+    .catch(async error => {
+      console.error('Zoom layout diagnostic:', await page.evaluate(() => ({
+        viewport: window.innerWidth, documentWidth: document.documentElement.scrollWidth,
+        elements: [...document.querySelectorAll('[role="heading"],[role="button"],[role="tablist"],input,textarea')]
+          .map(element => ({ tag: element.tagName, label: (element.getAttribute('aria-label') || element.textContent || '').slice(0, 70),
+            left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right }))
+          .filter(element => element.right > window.innerWidth + 1 || element.left < -1).slice(0, 20),
+      })));
+      throw error;
+    });
 });
