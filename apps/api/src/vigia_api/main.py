@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import sqlite3
 from collections import Counter
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -173,6 +174,8 @@ def create_app(
             "service": "vigia-fastapi",
             "checked_at": iso(clock()),
             "channel": config.channel,
+            "runtime_target": config.runtime_target,
+            "code_revision": config.code_revision,
             "risk_mode": config.risk_mode,
             "storage": store.counts(),
             "capabilities": {
@@ -191,6 +194,29 @@ def create_app(
             },
             "pilot": load_json((REPO_ROOT / "data/pilot/candidates.json").read_bytes()),
         }
+
+    @app.get("/api/v1/pipeline/status")
+    def pipeline_status_view():
+        from .pipeline_status import pipeline_status
+
+        return pipeline_status(store, config, clock())
+
+    @app.get("/ready")
+    def ready():
+        try:
+            store.counts()
+        except sqlite3.Error:
+            raise StorageUnavailable("El almacenamiento no está disponible.") from None
+        pipeline = pipeline_status_view()
+        return JSONResponse(
+            status_code=200 if pipeline["fresh"] else 503,
+            content={
+                "api": "ready",
+                "database": "reachable",
+                "pipeline": pipeline,
+                "ready_for": "exploratory_prevention" if pipeline["fresh"] else "reports_only",
+            },
+        )
 
     @app.post("/api/v1/reports", status_code=201)
     def create_report(report: CitizenReport, request: Request):

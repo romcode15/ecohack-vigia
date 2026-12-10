@@ -9,11 +9,17 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations/postgres"
+from .config import REPO_ROOT
+
+MIGRATIONS = REPO_ROOT / "apps/api/migrations/postgres"
+if not MIGRATIONS.is_dir():
+    MIGRATIONS = REPO_ROOT / "migrations/postgres"
 _NAME = re.compile(r"(\d{4})_[a-z0-9_]+\.sql")
 
 
 def available() -> list[tuple[str, Path]]:
+    if not MIGRATIONS.is_dir():
+        raise ValueError("Faltan los archivos de migración del paquete de ejecución.")
     found = []
     for path in sorted(MIGRATIONS.glob("*.sql")):
         match = _NAME.fullmatch(path.name)

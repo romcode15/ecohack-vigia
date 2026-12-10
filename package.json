@@ -50,6 +50,7 @@
     "api:publish": "node scripts/backend.mjs publish-replay",
     "api:dataset:export": "node scripts/backend.mjs export-dataset",
     "api:lint": "node scripts/backend.mjs lint",
+    "api:bundle": "node scripts/backend.mjs bundle",
     "api:smoke": "node --experimental-strip-types scripts/check-api-integration.mjs",
     "api:check:v1": "node --experimental-strip-types scripts/check-local-v1.mjs",
     "api:check:h09": "node --experimental-strip-types scripts/check-h09-local.mjs",

@@ -1,0 +1,131 @@
+{
+  "checked_at": "2026-12-10T14:34:40.743194+00:00",
+  "base_commit": "ac02349150b6b50def78e383f6f1e6a3d6ca456f",
+  "branch": "feat/preparacion-remota-base",
+  "source_hash_normalization": "CRLF normalized to LF",
+  "source_files_sha256": {
+    ".github/workflows/dataset.yml": "26a073a79fd2fa24619687a336e784b0fd6ed80833041a546da2408608779eab",
+    "apps/api/migrations/postgres/0003_worker_leases.sql": "47c4596f0f2607fcee0ba55be63fdd5ef9233e13fff78137dff2a45f230be82c",
+    "apps/api/src/vigia_api/cli.py": "e0b4562c4372f59c656fae42aaf4878745124ce45372bb5fb5aa191fe44bc33d",
+    "apps/api/src/vigia_api/config.py": "40b4e68977a1a7009ba0c46d95dcf50f95372c90e7084b60061b7a8b5850b5af",
+    "apps/api/src/vigia_api/main.py": "b3b724166bdcf2f1d51bb5d5cd3b3d8d76eba1070fa2e146fdca3b07f5088908",
+    "apps/api/src/vigia_api/migrations.py": "3f6053ad8c637f67ac90a0f92f37cbddf713e368bc82641d33308b338f6c4d14",
+    "apps/api/src/vigia_api/pipeline_status.py": "49fd3f0da53b8dba9b217b95a35fd4d6eb60b7403c8b84a32c9998d4538d5388",
+    "apps/api/src/vigia_api/publication.py": "a6ef9ae8c1599cb888f145105ff6b8c9bd8b9a51732b32914cbefd29e9d896e3",
+    "apps/api/src/vigia_api/remote_objects.py": "4fc57f8bba68e5a3e2526ecc3f09e8629fc7d1bacc84c05e2a054ff030c62135",
+    "apps/api/src/vigia_api/runtime_bundle.py": "e8f420027fff2c073a4651f576f512ce1aca38845cf1c2601e1138cd066bab43",
+    "apps/api/src/vigia_api/storage.py": "abfb6ad866a54783833b33191d114d568bbd342058013409c7bb8931c57210c1",
+    "apps/api/tests/test_remote_processes.py": "04ababd2c4daf83bd5aaca01fd3a8a68f3328065f7d22fdf7d1623089933afb5",
+    "apps/api/tests/test_remote_runtime.py": "785f42e7912bf44e7dfa44cda9b52fbaf0e6418a729ace27672c86a7a475ac2f",
+    "apps/api/tests/test_worker_runtime.py": "7948bb06967ea904dfbc75ff6b2e999e82cbeee4b590c4461655ee4b9b9d1f84",
+    "package.json": "b934b718867f775cc401ff73d79fc0b2dcaee453db2857a5f5087475d83b1e08",
+    "scripts/backend.mjs": "aa104b5af30d809fddc7b605d0f87fffed39c557acb0b93438b64da4e21dfee0",
+    "apps/api/src/vigia_api/basin_weather.py": "3b746a5ed29c1a24f439aa6a0a2928af42c633a2b498ce8a9c7b70163c2c7817",
+    "apps/api/tests/test_basin_weather.py": "bc4cfe5b1526cc1bee01e2f2f095f17a8208db792a9f74e43937ae6b6d806904"
+  },
+  "environment": {
+    "node": "24.13.0",
+    "api_python": "3.13.18",
+    "uv": "0.13.13",
+    "os": "Windows local; clean CI is a separate acceptance"
+  },
+  "backend_full_before_last_origin_guards": {
+    "cases": 182,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "backend_final_preparation_selection": {
+    "cases": 39,
+    "deselected": 147,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "report": "tmp/remote-prep-portability-final.xml"
+  },
+  "mobile_domain_maps": {
+    "passed": 63
+  },
+  "mobile_network": {
+    "passed": 9
+  },
+  "public_http": {
+    "checked_at": "2026-12-10T14:18:38.524Z",
+    "scope": "API HTTP y repositorio móvil reales; base SQLite temporal, sin teléfonos físicos ni Gemini real.",
+    "channel": "publico",
+    "assertions": {
+      "public_channel_boundary": true,
+      "anonymous_submission": true,
+      "pending_private": true,
+      "authenticated_review": true,
+      "public_projection": true,
+      "idempotent_retry": true,
+      "persists_after_restart": true,
+      "withdrawal_hides": true,
+      "logout_revokes": true
+    },
+    "test_data": "synthetic_in_isolated_database"
+  },
+  "checks": {
+    "ruff": "passed",
+    "evidence_integrity": "passed",
+    "tracked_dataset": "passed",
+    "api_fresh_install": "37 packages; no NumPy or Rasterio; imports succeeded"
+  },
+  "artifacts": {
+    "api": {
+      "profile": "api",
+      "sha256": "85c879dd9bfe9b513afb6b07cd57816e3ee7bf17b86d2412ca52e29562ae6682",
+      "files": 52,
+      "uncompressed_bytes": 931606
+    },
+    "worker": {
+      "profile": "worker",
+      "sha256": "87d1053b6a17aed9ce1370e7c34191d55242d0389099a48fbaef41a8fc7f72c1",
+      "files": 60,
+      "uncompressed_bytes": 2115661
+    }
+  },
+  "artifacts_note": "Final code candidate 292ea49 verified locally. Archives are ignored tmp outputs; hashes change when source changes. No secrets, runtime database or raw DEM tiles included.",
+  "process_integration": "Restored worker computed pinned historical inputs and published into an isolated PostgreSQL database using a local Storage-compatible HTTP service. Restored API in another directory read all four layers by HTTP without worker files.",
+  "dataset_version": "df591068f42d8bc30bd030612ec00fcd6ee5be5e4dbf6c26120e24b833ba2a0c",
+  "personal_database_migrated": false,
+  "supabase_or_gemini_requests": false,
+  "pending": [
+    "Choose/configure hosting and database connections/TLS",
+    "Create private bucket and accept real Storage permissions",
+    "Apply migration 0003 with verified backup and previous workers stopped",
+    "Transfer existing local object references or publish a fresh cycle in target",
+    "Configure and test scheduled single-cycle job",
+    "Accept HTTPS/CORS/staff cookie and four hosted layers",
+    "Physical acceptance and usability from prior milestones"
+  ],
+  "not_claimed": [
+    "Supabase/Vercel deployment",
+    "Managed-provider acceptance",
+    "Operational predictive accuracy",
+    "Gemini integration with real provider",
+    "Photos or push notifications"
+  ],
+  "portability_correction": {
+    "scope": "Only reaches[*].section_wgs84",
+    "absolute_tolerance_degrees": 1e-12,
+    "relative_tolerance": 0,
+    "other_fields": "exact",
+    "reason": "Linux/Windows PROJ roundoff at 1e-16 degrees; source evidence unchanged"
+  },
+  "ci": {
+    "url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48568976436",
+    "tested_code_commit": "292ea49f88e89baaa9ec1079001e8219e8a2ec2d",
+    "verify": "passed",
+    "moderation": {
+      "passed": 68
+    },
+    "remote_preparation": {
+      "passed": 49
+    },
+    "clean_api_install_without_geo": "passed",
+    "provider_acceptance": false
+  },
+  "ci_runner": "ubuntu-24.04 pinned after latest selected 26.04 and browser dependency installation failed"
+}

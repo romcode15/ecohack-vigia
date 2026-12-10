@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import math
+import re
 from collections import Counter
 from datetime import timedelta
 from pathlib import Path
@@ -200,6 +202,37 @@ def weighted(counts, zones, grids, pixel_km2):
     }
 
 
+def reconstruction_difference(actual, expected, path="inputs"):
+    """Compare replay values; only inverse-projected section coordinates allow roundoff."""
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            return path + ": different fields"
+        for key in actual:
+            difference = reconstruction_difference(actual[key], expected[key], path + "." + key)
+            if difference:
+                return difference
+    elif isinstance(actual, list) and isinstance(expected, list):
+        if len(actual) != len(expected):
+            return path + ": different lengths"
+        for i, (a, b) in enumerate(zip(actual, expected, strict=True)):
+            difference = reconstruction_difference(a, b, f"{path}[{i}]")
+            if difference:
+                return difference
+    elif canonical(actual) != canonical(expected):
+        if (
+            re.fullmatch(r"inputs\.reaches\[\d+\]\.section_wgs84\[[01]\]", path)
+            and type(actual) is float
+            and type(expected) is float
+            and math.isclose(actual, expected, rel_tol=0, abs_tol=1e-12)
+        ):
+            # PROJ platform roundoff: < 0.12 micrometres, versus 30 m terrain pixels.
+            return None
+        if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+            return f"{path}: {actual!r} != {expected!r}"
+        return path + ": different values"
+    return None
+
+
 def basin_weather(replay: Path | None = None):
     terrain_id, counts, pixel_km2, reaches = load_terrain()
     if replay is None:
@@ -236,7 +269,9 @@ def basin_weather(replay: Path | None = None):
     if replay is None:
         save_json(output, result)
     elif canonical(result) != canonical(load_json(output.read_bytes())):
-        raise ValueError("La reconstrucción difiere del dataset guardado.")
+        difference = reconstruction_difference(result, load_json(output.read_bytes()))
+        if difference:
+            raise ValueError("La reconstrucción difiere del dataset guardado: " + difference)
     return {
         "dataset": str(output),
         "zones": len(zones),

@@ -71,7 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        config = Settings.from_env()
+        config = Settings.from_env(
+            component="worker"
+            if args.command in {"refresh-pilot", "publish-replay", "build-indices", "basin-weather"}
+            else "api"
+        )
         if config.channel == "publico" and args.command == "seed-demo":
             raise ValueError("El canal público no permite sembrar demostraciones.")
         if args.command == "migrate-db":

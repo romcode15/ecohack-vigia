@@ -44,6 +44,7 @@ if (command === 'setup') {
     'python', '-m', 'vigia_api.acceptance', ...extra];
   else if (command === 'load-demo') args = [...base, 'python', '-m', 'vigia_api.load_demo', ...extra];
   else if (command === 'moderate') args = [...base, '--group', 'postgres', 'python', '-m', 'vigia_api.moderation', ...extra];
+  else if (command === 'bundle') args = [...base, 'python', '-m', 'vigia_api.runtime_bundle', ...extra];
   else if (command === 'lint') args = [...base, 'ruff', 'check',
     'apps/api/src', 'apps/api/tests', '--no-cache', ...extra];
   else {
