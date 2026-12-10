@@ -40,6 +40,7 @@ CI Linux del código `292ea49`: **49 pruebas de preparación y 68 de moderación
 4. Los archivos necesitaban una raíz de ejecución portable. Se admite `VIGIA_DATA_ROOT`, se incluyen recursos y migraciones, y el punto ASGI establece su raíz antes de importar.
 5. Las claves nuevas no son JWT. `sb_secret_*` se envía por `apikey`, sin Bearer; JWT legacy conserva el formato previo. La configuración real todavía se debe aceptar con el proveedor elegido.
 6. CI Linux detectó redondeo de PROJ en la latitud de una sección (`-0.3927248974322237` frente a `-0.39272489743222383`). La reconstrucción admite únicamente en `reaches[*].section_wgs84` una tolerancia absoluta de `1e-12` grados (menos de 0,12 micras), sin tolerancia relativa. Los demás campos, lluvias, áreas, pesos y resultados conservan comparación exacta. Una prueba rechaza desplazamientos mayores y cambios minúsculos de lluvia/área; no se cambian ni reescriben los archivos de evidencia.
+7. Una ejecución posterior de `ubuntu-latest` usó Ubuntu 26.04 y falló al instalar fuentes del navegador, antes de ejecutar las pruebas web. Los tres jobs se fijan en `ubuntu-24.04` para evitar cambios implícitos de sistema durante la presentación; se conserva la instalación y ejecución completa de Playwright.
 
 ## Pruebas para continuar
 

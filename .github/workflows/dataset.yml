@@ -8,7 +8,8 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Playwright's locked browser dependencies require the supported 24.04 image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,7 +43,7 @@ jobs:
             tmp/citizen-browser-*.png
           retention-days: 14
   moderation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:18
@@ -80,7 +81,7 @@ jobs:
       - run: npm --prefix apps/mobile ci
       - run: npm run api:check:citizen
   remote-preparation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:18

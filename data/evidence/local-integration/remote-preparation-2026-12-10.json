@@ -4,7 +4,7 @@
   "branch": "feat/preparacion-remota-base",
   "source_hash_normalization": "CRLF normalized to LF",
   "source_files_sha256": {
-    ".github/workflows/dataset.yml": "b5c881b3c3143df82935dc20324991ba86d8fb44962d8118548eb2b8fb5c39cd",
+    ".github/workflows/dataset.yml": "26a073a79fd2fa24619687a336e784b0fd6ed80833041a546da2408608779eab",
     "apps/api/migrations/postgres/0003_worker_leases.sql": "47c4596f0f2607fcee0ba55be63fdd5ef9233e13fff78137dff2a45f230be82c",
     "apps/api/src/vigia_api/cli.py": "e0b4562c4372f59c656fae42aaf4878745124ce45372bb5fb5aa191fe44bc33d",
     "apps/api/src/vigia_api/config.py": "40b4e68977a1a7009ba0c46d95dcf50f95372c90e7084b60061b7a8b5850b5af",
@@ -126,5 +126,6 @@
     },
     "clean_api_install_without_geo": "passed",
     "provider_acceptance": false
-  }
+  },
+  "ci_runner": "ubuntu-24.04 pinned after latest selected 26.04 and browser dependency installation failed"
 }
