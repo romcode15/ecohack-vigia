@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, KeyboardAvoidingView, Platform,
+  AccessibilityInfo, ActivityIndicator, Image, KeyboardAvoidingView, Platform,
   Pressable, ScrollView, StyleSheet, Switch, Text, View, findNodeHandle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,11 +39,22 @@ function SourceBadge() {
   return null;
 }
 
+const brandHex = require('../../assets/images/brand-hex.png');
+const brandWave = require('../../assets/images/brand-wave.png');
+
 export function BrandBar({ sourceLabel }: { sourceLabel?: string }) {
   return <View style={s.brandBar}>
     <View accessible accessibilityLabel="Vigía, Santo Domingo de los Tsáchilas" style={{ flexShrink: 1 }}>
-      <Text style={s.brand}>VIGÍA<Text accessible={false} importantForAccessibility="no" style={s.brandDot}> ·</Text></Text>
-      <Text style={s.region}>Santo Domingo de los Tsáchilas</Text>
+      <View style={s.brandRow}>
+        <View style={s.brandLogo} accessible={false} importantForAccessibility="no">
+          <Image source={brandHex} style={s.brandLogoLayer} />
+          <Image source={brandWave} style={s.brandLogoLayer} />
+        </View>
+        <View style={{ flexShrink: 1 }}>
+          <Text style={s.brand}>VIGÍA<Text accessible={false} importantForAccessibility="no" style={s.brandDot}> ·</Text></Text>
+          <Text style={s.region}>Santo Domingo de los Tsáchilas</Text>
+        </View>
+      </View>
     </View>
     {sourceLabel ? <Tag text={sourceLabel} /> : <SourceBadge />}
   </View>;
@@ -66,7 +77,7 @@ export function ScreenFootnote() {
 export function ScreenFrame({ children, sourceLabel }: { children: ReactNode; sourceLabel?: string }) {
   return <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
     <BrandBar sourceLabel={sourceLabel} />
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={s.body0} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {children}
     </KeyboardAvoidingView>
   </SafeAreaView>;
@@ -107,7 +118,7 @@ export function Button({ label, onPress, secondary = false, danger = false, disa
       danger && !secondary && { backgroundColor: colors.error },
       { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
     ]}>
-    <Text style={[s.buttonText, secondary && { color: danger ? colors.error : colors.ink }]}>{label}</Text>
+    <Text style={[s.buttonText, secondary && { color: danger ? colors.error : colors.brand }]}>{label}</Text>
   </Pressable>;
 }
 
@@ -116,7 +127,7 @@ export function Disclosure({ title, children }: { title: string; children: React
   return <View style={{ gap: 12 }}>
     <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: open }} aria-expanded={open}
       onPress={() => setOpen(value => !value)} style={[s.button, s.secondary]}>
-      <Text style={[s.buttonText, { color: colors.ink }]}>{open ? '− ' : '+ '}{title}</Text>
+      <Text style={[s.buttonText, { color: colors.brand }]}>{open ? '− ' : '+ '}{title}</Text>
     </Pressable>
     {open ? children : null}
   </View>;
@@ -189,7 +200,7 @@ export function SwitchRow({ label, hint, value, onValueChange }: {
       value={value}
       onValueChange={onValueChange}
       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-      trackColor={{ false: colors.line, true: colors.ink }}
+      trackColor={{ false: colors.line, true: colors.brand }}
       thumbColor={colors.paper}
     />
   </View>;
@@ -211,7 +222,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 }
 export function Loading({ label = 'Cargando la combinación seleccionada…' }: { label?: string }) {
   return <Card><View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
-    <ActivityIndicator color={colors.ink} accessibilityLabel={label} />
+    <ActivityIndicator color={colors.brand} accessibilityLabel={label} />
     <Body muted>{label}</Body>
   </View></Card>;
 }
@@ -229,29 +240,35 @@ export function Empty({ title, children }: { title: string; children: ReactNode 
 }
 
 export const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  // El fondo verde cubre también la zona de la barra de estado, sobre el encabezado.
+  screen: { flex: 1, backgroundColor: colors.brand },
+  body0: { flex: 1, backgroundColor: colors.background },
   brandBar: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.line,
-    backgroundColor: colors.paper, gap: 8,
+    paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14, backgroundColor: colors.brand, gap: 8,
   },
-  brand: { fontSize: 22, fontWeight: '900', letterSpacing: 3, color: colors.ink },
-  brandDot: { color: '#5A7826' },
-  region: { color: colors.muted, fontSize: 11, marginTop: 2 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  brandLogo: { width: 34, height: 34 },
+  brandLogoLayer: { position: 'absolute', top: 0, left: 0, width: 34, height: 34 },
+  brand: { fontSize: 20, fontWeight: '900', letterSpacing: 3, color: colors.paper },
+  brandDot: { color: colors.accent },
+  region: { color: colors.brandSoft, fontSize: 12, marginTop: 1 },
   content: { padding: 20, paddingBottom: 28, gap: 16, width: '100%', maxWidth: 1000, alignSelf: 'center' },
-  eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.6, color: colors.muted, textTransform: 'uppercase' },
+  eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.6, color: colors.brand, textTransform: 'uppercase' },
   title: { fontSize: 30, lineHeight: 36, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
   description: { color: colors.muted, fontSize: 14, lineHeight: 21, maxWidth: 640 },
   card: {
     backgroundColor: colors.paper, padding: 18, gap: 12, borderRadius: 20,
     borderColor: colors.line, borderWidth: 1, alignItems: 'stretch',
+    // Sombra suave con tinte de marca: da profundidad sin endurecer el contraste.
+    shadowColor: colors.brand, shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2,
   },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   between: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   tag: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 7, alignSelf: 'flex-start', maxWidth: '100%' },
   tagText: { fontSize: 11, lineHeight: 15, letterSpacing: 0.4, fontWeight: '800', flexShrink: 1 },
   button: {
-    backgroundColor: colors.ink, borderRadius: 12, minHeight: 48,
+    backgroundColor: colors.brand, borderRadius: 12, minHeight: 48,
     paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', justifyContent: 'center',
   },
   secondary: { backgroundColor: colors.soft },
@@ -264,14 +281,14 @@ export const s = StyleSheet.create({
     flexGrow: 1, minWidth: 96, minHeight: 48, paddingVertical: 10, paddingHorizontal: 10,
     borderRadius: 9, alignItems: 'center', justifyContent: 'center',
   },
-  segmentActive: { backgroundColor: colors.ink },
+  segmentActive: { backgroundColor: colors.brand },
   segmentText: { color: colors.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
   segmentTextActive: { color: colors.paper },
   label: { color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   body: { color: colors.ink, fontSize: 14, lineHeight: 20 },
   sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '700' },
   input: {
-    backgroundColor: '#F7F9F5', borderWidth: 1, borderColor: colors.line, borderRadius: 12,
+    backgroundColor: colors.input, borderWidth: 1, borderColor: colors.line, borderRadius: 12,
     minHeight: 48, paddingHorizontal: 14, paddingVertical: 12, color: colors.ink, fontSize: 15,
   },
   errorBox: {

@@ -11,7 +11,7 @@ const tabs = [
 export default function TabLayout() {
   return <Tabs screenOptions={{
     headerShown: false,
-    tabBarActiveTintColor: colors.ink,
+    tabBarActiveTintColor: colors.brand,
     tabBarInactiveTintColor: colors.muted,
     tabBarAllowFontScaling: true,
     tabBarStyle: {
