@@ -20,6 +20,7 @@ Comprobación local del candidato:
 - `npm.cmd run mobile:typecheck`: aprobado. `npm.cmd run test:mobile-network`: **9 aprobadas**.
 - `npm.cmd run test:citizen:build`: exportación web pública aprobada. `npm.cmd run test:citizen:web`: **7 recorridos aprobados** en Edge, ventana de 390 × 844. Incluyen ausencia de los textos de consulta, vigencia, Actualizar, desconexión/vencimiento, navegación, favoritas, formulario y ampliación web.
 - Se revisó la captura local `tmp/citizen-browser-inicio.png` después de desaparecer la pantalla animada de carga. El reloj de Playwright avanza desde la fecha de la captura histórica para que la animación termine; el caso de vencimiento cambia la hora del sistema simulado sin congelar las animaciones. No se modifica la pantalla de carga de PR #37.
+- En CI la primera comprobación de ampliación se ejecutó durante la salida animada del splash (visible en su captura). El recorrido espera ahora su retirada antes de interactuar y medir el formulario; se conserva la comprobación de ancho, sin omitirla ni ampliar su tolerancia.
 - Evidencia de navegador en `tmp/citizen-browser-results.json` y capturas locales; CI conserva sus propios artefactos. La API está interceptada con las capas históricas versionadas: no se envían reportes a la base habitual.
 
 Los primeros intentos de Node dentro del sandbox no pudieron crear procesos (`EPERM`); se repitieron fuera del sandbox y pasaron. La aceptación física de este candidato en teléfonos sigue pendiente. No se atribuye a este cambio una prueba de carga del backend.

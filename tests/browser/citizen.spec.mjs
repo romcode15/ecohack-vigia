@@ -138,6 +138,7 @@ test('DAT-02/03 captura parcial que vence durante un fallo queda gris y conserva
 test('A11Y-01 web estrecha: teclado, encabezados, zoom y lista alternativa', async ({ page }) => {
   await api(page);
   await page.goto('/report');
+  await expect(page.getByRole('progressbar', { name: 'Vigía. Cargando la información de tu zona.', exact: true })).toHaveCount(0);
   await page.getByRole('radio', { name: 'Nuevo reporte', exact: true }).focus();
   await page.keyboard.press('Space');
   await page.getByRole('button', { name: 'Continuar con ubicación', exact: true }).click();
