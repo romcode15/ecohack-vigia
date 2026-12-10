@@ -23,7 +23,7 @@ Actualizado el 9 de diciembre de 2026. La app integra FastAPI, el motor explorat
 | Área | Disponible | Límite actual |
 | --- | --- | --- |
 | Prevención | Cuatro capas del Damas, 78 hexágonos, fuentes, fechas y cobertura | Reconstrucción exploratoria con parámetros provisionales; no avisos operativos |
-| Actualización | Worker horario en el backend; consulta móvil cada minuto en primer plano y al regresar | Requiere los servicios locales activos y conexión; conserva la vigencia original ante errores |
+| Actualización | Worker horario en el backend; mapa cada cinco minutos en primer plano, al regresar y mediante Actualizar; reportes con su intervalo independiente | Requiere los servicios locales activos y conexión; conserva la vigencia original ante errores. [Ajuste del mapa](milestones/consulta-mapa-5min.md) |
 | Gestión | Envío anónimo, mapa de publicaciones reales aprobadas, moderación con roles y propuesta de ubicación | Aprobar contenido no verifica hechos, vigencia ni atención. GPS físico pendiente |
 | Datos de prueba | Modo obligatorio por reporte, filtros separados y base demo distinta por defecto | Filas antiguas sin marca quedan sin clasificar y fuera de ambos listados |
 | Avisos | La API y la pantalla informan que la emisión no está habilitada | Sin reglas de emisión implementadas ni push |
