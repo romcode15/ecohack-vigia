@@ -4,7 +4,7 @@
   "branch": "feat/preparacion-remota-base",
   "source_hash_normalization": "CRLF normalized to LF",
   "source_files_sha256": {
-    ".github/workflows/dataset.yml": "7f05784f408a7880af7d7b13f9f8d338779419b331c0198ee6dabe053de8622d",
+    ".github/workflows/dataset.yml": "b5c881b3c3143df82935dc20324991ba86d8fb44962d8118548eb2b8fb5c39cd",
     "apps/api/migrations/postgres/0003_worker_leases.sql": "47c4596f0f2607fcee0ba55be63fdd5ef9233e13fff78137dff2a45f230be82c",
     "apps/api/src/vigia_api/cli.py": "e0b4562c4372f59c656fae42aaf4878745124ce45372bb5fb5aa191fe44bc33d",
     "apps/api/src/vigia_api/config.py": "40b4e68977a1a7009ba0c46d95dcf50f95372c90e7084b60061b7a8b5850b5af",
@@ -19,7 +19,9 @@
     "apps/api/tests/test_remote_runtime.py": "785f42e7912bf44e7dfa44cda9b52fbaf0e6418a729ace27672c86a7a475ac2f",
     "apps/api/tests/test_worker_runtime.py": "7948bb06967ea904dfbc75ff6b2e999e82cbeee4b590c4461655ee4b9b9d1f84",
     "package.json": "b934b718867f775cc401ff73d79fc0b2dcaee453db2857a5f5087475d83b1e08",
-    "scripts/backend.mjs": "aa104b5af30d809fddc7b605d0f87fffed39c557acb0b93438b64da4e21dfee0"
+    "scripts/backend.mjs": "aa104b5af30d809fddc7b605d0f87fffed39c557acb0b93438b64da4e21dfee0",
+    "apps/api/src/vigia_api/basin_weather.py": "3b746a5ed29c1a24f439aa6a0a2928af42c633a2b498ce8a9c7b70163c2c7817",
+    "apps/api/tests/test_basin_weather.py": "bc4cfe5b1526cc1bee01e2f2f095f17a8208db792a9f74e43937ae6b6d806904"
   },
   "environment": {
     "node": "24.13.0",
@@ -102,5 +104,12 @@
     "Operational predictive accuracy",
     "Gemini integration with real provider",
     "Photos or push notifications"
-  ]
+  ],
+  "portability_correction": {
+    "scope": "Only reaches[*].section_wgs84",
+    "absolute_tolerance_degrees": 1e-12,
+    "relative_tolerance": 0,
+    "other_fields": "exact",
+    "reason": "Linux/Windows PROJ roundoff at 1e-16 degrees; source evidence unchanged"
+  }
 }

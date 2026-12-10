@@ -105,6 +105,7 @@ jobs:
           uv run --project apps/api --locked --group postgres --group geo pytest
           apps/api/tests/test_remote_runtime.py apps/api/tests/test_worker_runtime.py
           apps/api/tests/test_remote_processes.py apps/api/tests/test_h09_local.py
+          apps/api/tests/test_basin_weather.py
           -c apps/api/pyproject.toml --junitxml=tmp/remote-preparation.xml
         env:
           VIGIA_TEST_DATABASE_URL: postgresql://postgres:ci-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/vigia_test_remote

@@ -2,9 +2,25 @@ import pytest
 
 pytest.importorskip("pyflwdir", exc_type=ModuleNotFoundError)
 
-from vigia_api.basin_weather import WINDOWS, read_grids, weighted
+from vigia_api.basin_weather import WINDOWS, read_grids, reconstruction_difference, weighted
 from vigia_api.config import REPO_ROOT
 from vigia_api.timeutil import load_json
+
+
+def test_replay_tolerates_only_inverse_projection_roundoff():
+    latitude = -0.39272489743222383
+    expected = {"reaches": [{"section_wgs84": [-79.0, latitude], "area_km2": 1.0}]}
+    actual = {"reaches": [{"section_wgs84": [-79.0, -0.3927248974322237], "area_km2": 1.0}]}
+    assert reconstruction_difference(actual, expected) is None
+    actual["reaches"][0]["section_wgs84"][1] += 1e-10
+    assert "section_wgs84" in reconstruction_difference(actual, expected)
+    actual["reaches"][0]["section_wgs84"][1] = latitude
+    actual["reaches"][0]["area_km2"] += 1e-15
+    assert "area_km2" in reconstruction_difference(actual, expected)
+    assert reconstruction_difference({"rain": 1.0}, {"rain": 1})
+    assert reconstruction_difference({"rain": 1.0}, {"rain": 1.0 + 1e-15})
+    assert reconstruction_difference({"grids": []}, {"grids": {}})
+    assert reconstruction_difference({"missing": None}, {})
 
 
 def test_window_with_gap_keeps_its_missing_area():
