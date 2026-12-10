@@ -1,6 +1,6 @@
 # Continuar la preparación remota
 
-Esta fase prepara el código y los artefactos; **no ha desplegado servicios ni probado una cuenta real de Supabase/Vercel**. Se mantiene la versión local y el esquema de datos anterior hasta que el propietario aplique la migración con respaldo. El código está en una rama propia; no se modifica la base personal durante los tests.
+La preparación está integrada en `dev` mediante [PR #35](https://github.com/romcode15/ecohack-vigia/pull/35). Prepara código y artefactos, pero **no acredita un despliegue ni permisos reales de Supabase/Vercel**. El 10 de diciembre se respaldó, restauró y migró la base del equipo del líder a 0003; ver la [entrega local](../project/milestones/actualizacion-local-0003.md). Las bases de los demás integrantes se actualizan por separado siguiendo [LOCAL_SETUP](LOCAL_SETUP.md).
 
 ## Qué cambia
 
@@ -17,9 +17,9 @@ Esta fase prepara el código y los artefactos; **no ha desplegado servicios ni p
 
 Se añade `0003_worker_leases.sql`: `claim_token` y `lease_until` en `pipeline_cycles`. No se borran registros ni se publican reportes pendientes. La API solo comprueba versiones; no migra automáticamente.
 
-Después de integrar la rama, antes de arrancar el backend nuevo:
+En una instalación PostgreSQL que aún no tenga 0003, antes de arrancar el backend actualizado:
 
-1. Detener los workers anteriores y obtener un respaldo verificable de la base indicada en el entorno.
+1. Detener API y workers anteriores y obtener un [respaldo verificable](BACKUP_LOCAL.md) de la base indicada en el entorno.
 2. Revisar destino y migración con `npm.cmd run api:db:migrate -- --dry-run`.
 3. Aplicar con `npm.cmd run api:db:migrate` y arrancar el código nuevo.
 4. Comprobar reportes y pipeline. La versión anterior del backend rechazará un esquema posterior: no basta con volver al commit anterior para revertir la base. Preparar la recuperación antes de cambiar producción.
@@ -65,11 +65,11 @@ API: código, migraciones, contrato, zonas provinciales, catálogo, manifiesto/b
 Restaurar con el hash de la entrega revisada:
 
 ```powershell
-npm.cmd run api:bundle -- restore --archive tmp/api-runtime.zip --destination tmp/api-runtime --sha256 <SHA-DEL-PAQUETE>
-npm.cmd run api:bundle -- restore --archive tmp/worker-runtime.zip --destination tmp/worker-runtime --sha256 <SHA-DEL-PAQUETE>
+npm.cmd run api:bundle -- restore --archive tmp/api-runtime.zip --destination tmp/api-runtime --sha256 'REEMPLAZAR-POR-SHA256-DE-64-CARACTERES'
+npm.cmd run api:bundle -- restore --archive tmp/worker-runtime.zip --destination tmp/worker-runtime --sha256 'REEMPLAZAR-POR-SHA256-DE-64-CARACTERES'
 ```
 
-La restauración exige un directorio que no exista y valida el ZIP completo antes de crearlo. El hash comprueba integridad; obtenerlo de la entrega revisada, no de una fuente desconocida. Los archivos conservan su procedencia y las limitaciones del terreno.
+Sustituir cada texto entre comillas por el hash real que produjo la construcción del paquete correspondiente. La restauración exige un directorio que no exista y valida el ZIP completo antes de crearlo. El hash comprueba integridad; obtenerlo de la entrega revisada, no de una fuente desconocida. Los archivos conservan su procedencia y las limitaciones del terreno.
 
 En un entorno limpio con `uv` disponible:
 

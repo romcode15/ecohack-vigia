@@ -1,10 +1,12 @@
 # Continuar H09 con PostgreSQL local
 
+Para la instalación completa y las tres terminales del equipo, comenzar por [LOCAL_SETUP](LOCAL_SETUP.md). Este documento conserva los procedimientos especializados de persistencia, importación y exportación. El esquema PostgreSQL vigente incluye 0001, 0002 y 0003.
+
 Requisitos: Node.js compatible con el repo, Python/uv preparados por `api:setup` y PostgreSQL instalado con `initdb`, `pg_ctl` y `createdb`. En Windows se detecta `Program Files/PostgreSQL`; en otros sistemas se usa `pg_config --bindir`. Puede declararse `VIGIA_PG_BIN` para otra ubicación.
 
 ## Primera preparación
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio, únicamente para una copia que todavía no tenga cluster propio ni `apps/api/.env.local`:
 
 ```powershell
 npm.cmd run api:setup -- --group geo --group postgres
@@ -20,15 +22,11 @@ Las pruebas y `api:demo` no cargan esa configuración personal. La demostración
 
 ## Uso diario
 
-```powershell
-npm.cmd run db:local:start
-npm.cmd run api:refresh
-npm.cmd run api:serve -- --host 0.0.0.0
-```
+Comprobar `npm.cmd run db:local:status`; si está detenido, ejecutar `npm.cmd run db:local:start`. Si la base sigue activa, no repetir `start`. Para una copia existente sin actualizar, [respaldar](BACKUP_LOCAL.md), ejecutar `api:db:migrate -- --dry-run`, aplicar `api:db:migrate` y comprobar esquema 3 antes de arrancar la API.
 
-Si la base sigue activa, no repetir `start`. `db:local:status` permite comprobarla. La API se abre en el puerto 8000; el teléfono usa la IP LAN de esa computadora. PostgreSQL permanece accesible solo desde localhost. Para navegador, configurar `VIGIA_DEV_ORIGINS` con los orígenes web usados.
+Seguir las [tres terminales de LOCAL_SETUP](LOCAL_SETUP.md): API en 8000, worker con `npm.cmd run api:refresh -- --watch` y Expo en 8082. El teléfono usa la IP LAN de la computadora; PostgreSQL permanece accesible solo desde localhost. La guía incluye los orígenes web y variables por terminal.
 
-En otra terminal puede mantenerse `npm.cmd run api:refresh -- --watch`. El worker comprueba cada cinco minutos si falta el ciclo de la hora; la base impide duplicarlo o publicar resultados a medias. Requiere los derivados de terreno de H03/H04B. El DEM no se recalcula por consulta del usuario.
+El worker PostgreSQL comprueba cada cinco minutos si falta el ciclo de la hora; la base impide duplicarlo o publicar resultados a medias. Los recortes de terreno requeridos por el piloto están versionados. El DEM completo no se recalcula por consulta del usuario. `api:refresh` sin `--watch` ejecuta un solo ciclo y termina.
 
 La vigencia sigue siendo una hora desde la referencia original. Si el siguiente ciclo se retrasa o falla, la API devuelve indisponibilidad al vencer: no se prolongan fechas. El modo permanece `historical_replay`, con parámetros provisionales y emisión meteorológica desconocida. La ventana meteorológica de 6/24 h no es la duración de vigencia de la captura.
 

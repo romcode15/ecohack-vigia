@@ -1,6 +1,12 @@
-# Estado del proyecto · integración local v1
+# Estado actual de Vigía
 
-**Preparación remota en rama propia:** configuración local/remote, adaptador de objetos externo, migración 0003 para leases del worker, diagnóstico y paquetes API/worker. No se configura infraestructura ni se migra la base personal. [Guía](../team/REMOTE_PREPARATION_LOCAL.md) · [Plan](milestones/preparacion-remota-plan.md) · [Entrega](milestones/preparacion-remota-entrega.md).
+Consolidado el **10 de diciembre de 2026**, con referencia funcional `dev` en `274c1f9` (PR #39). [Entrada del equipo](../team/START_HERE.md) · [Instalar/actualizar y arrancar](../team/LOCAL_SETUP.md) · [Pendientes actuales](PENDING.md) · [Índice documental](../README.md).
+
+**Preparación remota integrada:** PR #35 incorpora configuración local/remote, adaptador de objetos externo, migración 0003 para leases del worker, diagnóstico y paquetes API/worker. La API y el worker se comprobaron en procesos separados; no hay aceptación de servicios Supabase/Vercel ni cron remoto. [Guía](../team/REMOTE_PREPARATION_LOCAL.md) · [Entrega](milestones/preparacion-remota-entrega.md).
+
+**Actualización local comprobada:** se respaldó y restauró la base del equipo del líder, se aplicó 0003 y se conservaron registros y objetos. Se ejecutó un ciclo real del worker, sin dejarlo continuo. Este resultado no migra las bases de los demás ni garantiza que aquel ciclo siga vigente. [Registro](milestones/actualizacion-local-0003.md) · [Respaldo](../team/BACKUP_LOCAL.md).
+
+**Front actual:** tres pestañas; pantalla de carga de PR #37, paleta de PR #40 y consulta del mapa cada cinco minutos de PR #39. Inicio ya no muestra frecuencia/hora de consulta; mantiene vigencia y Actualizar. Los códigos H3 todavía pueden aparecer en controles internos: mejorar su comprensión está [pendiente](PENDING.md), no implementado.
 
 **Issue 33 · experiencia ciudadana:** integrado por PR #34 y cerrado en alcance técnico por indicación del líder. Incluye tres pestañas, formulario por pasos y separación interno/público. La reconstrucción sigue siendo exploratoria y la moderación no verifica hechos. [Continuar y probar](../team/CITIZEN_LOCAL.md) · [Entrega y evidencias](milestones/33-experiencia-ciudadana-entrega.md). Aceptación física/usabilidad siguen pendientes y no se declaran aprobadas; H08/H10 conservan sus condiciones.
 
@@ -18,7 +24,7 @@
 
 El líder eligió incluir la aceptación física ahora. [Guion y formulario](../team/H08_H10_PHYSICAL.md). Los ciclos de H10 usan fuentes reales y referencias no contiguas; no prueban observación horaria continua ni cron remoto. [Plan previo](../validation/h10-local-plan.md).
 
-Actualizado el 9 de diciembre de 2026. La app integra FastAPI, el motor exploratorio del Damas y la recepción y consulta de reportes provinciales. **Los puntos 1 y 2, pruebas funcionales y conexión/actualización, están cerrados para la v1 local.** El usuario confirmó los recorridos en Android e iPhone. [Aceptación H07 y alcance de la evidencia](milestones/H07-aceptacion-funcional-local.md) · [Implementación H06](milestones/H06-integracion-local-v1.md).
+La aceptación H07 del 9 de diciembre cerró los recorridos básicos de la v1 local reportados por el usuario en Android/iPhone. No acredita automáticamente la usabilidad, accesibilidad o rendimiento de las pantallas y candidatos posteriores. [Alcance H07](milestones/H07-aceptacion-funcional-local.md) · [Integración H06](milestones/H06-integracion-local-v1.md).
 
 | Área | Disponible | Límite actual |
 | --- | --- | --- |
@@ -31,9 +37,11 @@ Actualizado el 9 de diciembre de 2026. La app integra FastAPI, el motor explorat
 
 Se mantienen 12 respuestas nuevas de Open-Meteo para reproducir el motor y el caso histórico. Los 16 originales anteriores siguen ausentes y su auditoría permanece documentada. [H05B](milestones/H05B-recaptura-reproducible.md) · [Política de datos](../data/repository-data.md).
 
-En H06, la suite geográfica obtuvo 77 pruebas aprobadas. Las comprobaciones de dominio y ciclo de primer plano obtuvieron 52 aprobadas y las de transporte 6, también ejecutadas con Node 22.21.0. TypeScript, Ruff, integridad de evidencia y exportaciones web y Android se comprobaron. La exportación Android genera el bundle; no es un APK instalado. El recorrido HTTP utilizó el repositorio real del front contra FastAPI con bases temporales y reloj de prueba; no certifica operación meteorológica en vivo. H07 añadió dos regresiones de desconexión y recuperación y ejecutó la selección técnica de aceptación descrita a continuación.
+## Comprobaciones y límites de la última entrega funcional
 
-La herramienta de revisión visual automática no pudo iniciarse. Posteriormente, el usuario confirmó la visualización y los recorridos de reportes, filtros, separación de modos, desconexión, recuperación y regreso de segundo plano en Android e iPhone. La aceptación física es reportada, sin observación directa del asistente ni modelos o versiones registrados. La comprobación técnica de cierre obtuvo 12 pruebas del cliente y 21 del backend aprobadas. Accesibilidad y rendimiento siguen pendientes.
+PR #39 registra 86 pruebas móviles, 9 de transporte, TypeScript, exportación web y 7 recorridos de navegador aprobados. El [CI de dev](https://github.com/romcode15/ecohack-vigia/actions/runs/48589656391) terminó correctamente en los jobs verify, moderation y remote-preparation. [Entrega detallada](milestones/consulta-mapa-5min.md).
+
+Los conteos anteriores de H06/H07 permanecen en sus entregas históricas. Las pruebas web usan API interceptada/capturas versionadas; las de integración utilizan bases de aceptación. No equivalen a teléfonos físicos, proveedor cloud real, APK instalado ni exactitud predictiva. La aceptación física actual y la capacidad ante picos de 50 clientes siguen pendientes. El intervalo de cinco minutos no implementa caché ni elimina la descarga repetida de capas.
 
 Supabase, despliegue, simulador, fotos y notificaciones tienen fases posteriores. La revisión humana de contenido está implementada; Gemini requiere configuración y evaluación real posteriores. La recepción local de reportes no debe presentarse como una plataforma completa de respuesta a emergencias.
 
