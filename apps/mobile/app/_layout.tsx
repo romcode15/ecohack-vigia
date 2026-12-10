@@ -26,8 +26,8 @@ export default function RootLayout() {
   }, [loaded, error, hideNativeSplash]);
   if (!loaded && !error) return null;
   return <SafeAreaProvider><AppProvider>
-    <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.ink } }}>
-      <StatusBar style="dark" />
+    <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.brand } }}>
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }}><Stack.Screen name="(tabs)" /></Stack>
       {!splashDone && <BrandSplash onShown={hideNativeSplash} onDone={finishSplash} />}
     </ThemeProvider>

@@ -378,7 +378,7 @@ export default function ReportScreen() {
               style={({ pressed }) => [{
                 minHeight: 48, padding: 12, borderRadius: 12,
                 borderWidth: isSelected ? 2 : 1,
-                borderColor: isSelected ? colors.ink : colors.line,
+                borderColor: isSelected ? colors.brand : colors.line,
                 backgroundColor: isSelected ? colors.soft : colors.paper,
                 gap: 4, opacity: pressed ? 0.8 : 1,
               }]}>
