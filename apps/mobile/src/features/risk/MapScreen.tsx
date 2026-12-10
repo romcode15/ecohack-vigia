@@ -5,7 +5,7 @@ import {
   Screen, Segmented, SwitchRow, Tag, s, useReducedMotion,
 } from '../../components/ui';
 import {
-  formatTime, levelColors, levelLabels, levelTagBackgrounds, levelTextColors, viewLevel,
+  levelColors, levelLabels, levelTagBackgrounds, levelTextColors, viewLevel,
 } from '../../domain/risk.ts';
 import type { Hazard, Horizon, Level } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
@@ -94,7 +94,6 @@ export default function MapScreen() {
       {data && app.channel === 'interno' ? <View style={s.row}>
         <Tag text={app.riskSource === 'replay' ? 'RECONSTRUCCIÓN DEL MOTOR'
           : app.riskSource === 'demo-server' ? 'RESPALDO · DEMO DEL SERVIDOR' : 'EJEMPLOS INCLUIDOS'} />
-        <Body muted>{app.asOf === data.metadata.reference_time ? 'Reloj del ejemplo: ' : 'Hora de consulta: '}{formatTime(app.asOf)}</Body>
       </View> : null}
     </Card>
     {data && app.selected ? <>
@@ -102,9 +101,7 @@ export default function MapScreen() {
     </> : null}
     <ExplanationPanel />
     {app.dataMode === 'api' ? <Card>
-      <Body muted>{app.load.refreshing ? 'Buscando una actualización…' : 'Consulta automática cada minuto mientras la app está activa.'}
-        {app.load.updatedAt ? '\nÚltima consulta completada: ' + formatTime(app.load.updatedAt) : ''}</Body>
-      <Button label="Actualizar ahora" secondary disabled={app.load.refreshing || app.load.status === 'loading'}
+      <Button label={app.load.refreshing ? 'Actualizando…' : 'Actualizar ahora'} secondary disabled={app.load.refreshing || app.load.status === 'loading'}
         onPress={() => { app.reload(); announceImportant('Actualizando mapa preventivo.'); }} />
       {data && app.load.error ? <FieldError message={`${app.load.error} Se conserva la captura anterior con su vigencia original.`} /> : null}
     </Card> : null}

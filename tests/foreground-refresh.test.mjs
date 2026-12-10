@@ -36,3 +36,26 @@ test('Los ejemplos incluidos no activan consultas periódicas', t => {
   assert.equal(calls, 0);
   assert.equal(globalThis.__vigiaCleanup, undefined);
 });
+
+test('El mapa espera cinco minutos, pausa las consultas en segundo plano y consulta al regresar', t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  let calls = 0;
+  useForegroundRefresh(() => calls++, true, 5 * 60_000);
+  t.after(() => globalThis.__vigiaCleanup?.());
+  t.mock.timers.tick(60_000);
+  assert.equal(calls, 0);
+  t.mock.timers.tick(239_999);
+  assert.equal(calls, 0);
+  t.mock.timers.tick(1);
+  assert.equal(calls, 1);
+  t.mock.timers.tick(300_000);
+  assert.equal(calls, 2);
+  globalThis.__vigiaListener('background');
+  t.mock.timers.tick(600_000);
+  assert.equal(calls, 2);
+  globalThis.__vigiaListener('active');
+  assert.equal(calls, 3);
+  globalThis.__vigiaCleanup();
+  t.mock.timers.tick(300_000);
+  assert.equal(calls, 3);
+});

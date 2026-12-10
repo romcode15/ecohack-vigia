@@ -69,7 +69,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useForegroundRefresh(() => {
     setNow(new Date().toISOString());
     if (!busy.current) setRevision(value => value + 1);
-  }, dataMode === 'api');
+  }, dataMode === 'api', 5 * 60_000);
 
   // Never trigger periodic whole-tree re-renders when the effective clock is fixed to the synthetic reference time.
   const currentLoad: LoadState = load.key !== requestKey ? pending(requestKey) : load;

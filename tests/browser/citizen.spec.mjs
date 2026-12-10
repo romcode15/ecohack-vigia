@@ -20,7 +20,7 @@ test('CAN-04 bundle público no contiene los cuatro datasets sintéticos canóni
 
 async function api(page, options = {}) {
   const calls = [], submissions = [];
-  await page.clock.setFixedTime(new Date(layers['flood:24'].metadata.reference_time));
+  await page.clock.install({ time: new Date(layers['flood:24'].metadata.reference_time) });
   await page.route('https://*.tile.openstreetmap.org/**', route => route.abort());
   await page.route('http://127.0.0.1:18782/**', async route => {
     const request = route.request(), url = new URL(request.url());
@@ -48,6 +48,9 @@ test('NAV-01 público: tres pestañas, resultado antes del mapa y rutas internas
   await expect(page.getByText('RECONSTRUCCIÓN EXPLORATORIA', { exact: true })).toBeVisible();
   await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toBeVisible();
   await expect(page.getByText(/Lluvia estimada por modelos, no medición local de estación/)).toBeVisible();
+  await expect(page.getByText(/Consulta automática cada|Última consulta completada|Hora de consulta:/)).toHaveCount(0);
+  await expect(page.getByText(/Vigencia del cálculo hasta:/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Actualizar ahora', exact: true })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Ver datos del cálculo', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
   await expect(page.getByRole('button', { name: 'Herramientas internas', exact: true })).toHaveCount(0);
@@ -59,6 +62,7 @@ test('NAV-01 público: tres pestañas, resultado antes del mapa y rutas internas
   await expect(page.getByRole('heading', { name: 'Conoce tu zona.' })).toBeVisible();
   await page.goto('/assistant');
   await expect(page.getByRole('heading', { name: 'Conoce tu zona.' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Vigía. Cargando la información de tu zona.', exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'tmp/citizen-browser-inicio.png', fullPage: true });
 });
 
@@ -123,7 +127,7 @@ test('DAT-02/03 captura parcial que vence durante un fallo queda gris y conserva
   await page.goto('/');
   await expect(page.getByText('ESTIMACIÓN PARCIAL', { exact: true })).toBeVisible();
   const cell = layers['flood:24'].features[0];
-  await page.clock.setFixedTime(new Date(Date.parse(cell.properties.valid_until) + 1));
+  await page.clock.setSystemTime(new Date(Date.parse(cell.properties.valid_until) + 1));
   options.offline = true;
   await page.getByRole('button', { name: 'Actualizar ahora', exact: true }).click();
   await expect(page.getByText('ESTIMACIÓN VENCIDA · NO ES UN NIVEL ACTUAL', { exact: true })).toBeVisible();

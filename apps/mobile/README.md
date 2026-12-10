@@ -24,7 +24,7 @@ Usa los comandos `mobile:*` de la raíz: sincronizan los ejemplos canónicos y L
 
 ## Conexión con el backend (v1)
 
-Por defecto la app usa el modo **Servidor Vigía** contra FastAPI (`npm.cmd run api:serve`, puerto 8000). Consulta la última reconstrucción del Damas y, si no hay una vigente, usa la demostración del puerto 8001, con su etiqueta visible. Consulta automáticamente cada minuto en primer plano y al regresar a la app. Una pérdida de conexión conserva los datos previos con su vigencia original y muestra el error.
+Por defecto la app usa el modo **Servidor Vigía** contra FastAPI (`npm.cmd run api:serve`, puerto 8000). Consulta la última reconstrucción del Damas y, si no hay una vigente, usa la demostración del puerto 8001, con su etiqueta visible. El mapa consulta automáticamente cada cinco minutos en primer plano y al regresar a la app; el botón Actualizar permite consultar de inmediato. La frecuencia y la hora de la consulta no se muestran en Inicio; la ficha conserva las fechas del cálculo y su vigencia. Los reportes mantienen su intervalo independiente de un minuto. Una pérdida de conexión conserva los datos previos con su vigencia original y muestra el error. [Entrega del ajuste](../../docs/project/milestones/consulta-mapa-5min.md).
 
 **Reportar usa siempre el servidor configurado en Favoritas**, independientemente del respaldo del mapa preventivo. Incluye mapa provincial, selección de zona, categorías, consulta paginada y envío con confirmación. Demostración es el modo inicial; reportes reales y pruebas se consultan separados. Las coordenadas elegidas se convierten localmente en una zona aproximada antes de enviar. La descripción no se publica en el listado.
 
