@@ -200,6 +200,29 @@ def weighted(counts, zones, grids, pixel_km2):
     }
 
 
+def reconstruction_difference(actual, expected, path="inputs"):
+    """Locate the first replay mismatch without dumping captured response bodies."""
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            return path + ": different fields"
+        for key in actual:
+            difference = reconstruction_difference(actual[key], expected[key], path + "." + key)
+            if difference:
+                return difference
+    elif isinstance(actual, list) and isinstance(expected, list):
+        if len(actual) != len(expected):
+            return path + ": different lengths"
+        for i, (a, b) in enumerate(zip(actual, expected, strict=True)):
+            difference = reconstruction_difference(a, b, f"{path}[{i}]")
+            if difference:
+                return difference
+    elif actual != expected:
+        if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+            return f"{path}: {actual!r} != {expected!r}"
+        return path + ": different values"
+    return None
+
+
 def basin_weather(replay: Path | None = None):
     terrain_id, counts, pixel_km2, reaches = load_terrain()
     if replay is None:
@@ -236,7 +259,8 @@ def basin_weather(replay: Path | None = None):
     if replay is None:
         save_json(output, result)
     elif canonical(result) != canonical(load_json(output.read_bytes())):
-        raise ValueError("La reconstrucción difiere del dataset guardado.")
+        difference = reconstruction_difference(result, load_json(output.read_bytes()))
+        raise ValueError("La reconstrucción difiere del dataset guardado: " + str(difference))
     return {
         "dataset": str(output),
         "zones": len(zones),
