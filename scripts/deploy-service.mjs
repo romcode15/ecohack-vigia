@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { serviceOrigin } from './cloud-service.mjs';
+import { verifyDeployment } from './lib/deployment-acceptance.mjs';
 const { values } = parseArgs({ options: { directory: { type: 'string' } } });
 const directory = resolve(values.directory || '');
 if (!directory.startsWith(resolve('tmp') + sep) || !process.env.VERCEL_TOKEN || !process.env.VERCEL_ORG_ID || !process.env.VERCEL_PROJECT_ID) throw new Error('Configure the reviewed artifact and private Vercel environment first.');
@@ -22,12 +23,5 @@ await new Promise((done, reject) => {
   child.on('error', () => reject(new Error('Could not start Vercel CLI.')));
   child.on('exit', code => code === 0 ? done() : reject(new Error('The deployment failed.')));
 });
-for (const path of ['/', '/health', '/api/v1/status']) {
-  const response = await fetch(origin + path, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error('HTTPS acceptance failed at ' + path + ': ' + response.status);
-  if (path === '/api/v1/status') {
-    const status = await response.json();
-    if (status.code_revision !== release.revision || status.channel !== 'publico' || status.runtime_target !== 'remote') throw new Error('The deployed API does not match the reviewed revision/configuration.');
-  }
-}
-console.log(JSON.stringify({ deployed: true, origin, notification_provider_enabled: false }));
+const verified = await verifyDeployment(origin, release.revision);
+console.log(JSON.stringify({ deployed: true, origin, verified, notification_provider_enabled: false }));
