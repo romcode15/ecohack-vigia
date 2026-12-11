@@ -117,13 +117,13 @@ export default function MapScreen() {
         <View style={s.row}>
           <Button
             label={showZoneList ? 'Ocultar lista accesible de zonas' : `Elegir zona en lista (${data.features.length})`}
-            variant="secondary"
+            variant="secondary" tone="utility" expanded={showZoneList}
             hint="Alternativa accesible para seleccionar cualquier celda sin depender del mapa táctil"
             onPress={() => setShowZoneList(v => !v)}
           />
           <Button
             label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
-            variant="tertiary"
+            variant="secondary" tone="utility" expanded={showMap}
             hint="Oculta o muestra el mapa para evitar quedar dentro del visor cartográfico con lector de pantalla"
             onPress={() => setShowMap(v => !v)}
           />

@@ -36,3 +36,9 @@ La landing compiló con `npm exec --yes --cache ../../.cache/npm --package=node@
 ## Pendiente
 
 Completar la aceptación física del candidato en Android/iPhone con lector y texto ampliado. La revisión visual del panel autenticado queda pendiente; se comprobaron su código y sintaxis. No se publica ni se recompila el APK con esta entrega local. No cambia el estado de cierre de F6/F7.
+
+## Ajuste de controles de vista
+
+Mostrar/ocultar mapa, lista accesible y coordenadas internas usan ahora un acento azul grisáceo (`#405F78`) con borde fino. Cuando el panel está abierto, el fondo es azul muy tenue (`#EAF0F5`); cerrado, transparente. Se mantiene la jerarquía secundaria y el verde de las acciones principales. El texto sigue indicando la acción y `aria-expanded`/`accessibilityState.expanded` comunica el estado sin depender del color. Se conservan los 48 de altura mínima.
+
+Comprobaciones del ajuste: TypeScript aprobado y 17 pruebas de paleta aprobadas, incluidas las tres combinaciones nuevas con contraste de texto mínimo 4,5:1. Exportación web aprobada. En Edge headless a 390 × 844 se comprobó ocultar/reabrir el mapa, la retirada/reaparición del iframe y ambos valores de `aria-expanded`; se inspeccionaron `tmp/map-toggle-open.png` y `tmp/map-toggle-closed.png`. El recorrido posterior del formulario conserva el envío primario verde y el regreso terciario. La aceptación física con lectores de pantalla sigue pendiente.

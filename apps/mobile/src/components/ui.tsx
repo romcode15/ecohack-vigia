@@ -108,21 +108,27 @@ export function Tag({ text, background = colors.soft, color = colors.ink }: {
   </View>;
 }
 
-export function Button({ label, onPress, variant = 'primary', danger = false, disabled = false, hint }: {
+export function Button({ label, onPress, variant = 'primary', tone = 'brand', expanded, danger = false, disabled = false, hint }: {
   label: string; onPress?: () => void; variant?: 'primary' | 'secondary' | 'tertiary'; danger?: boolean; disabled?: boolean; hint?: string;
+  tone?: 'brand' | 'utility'; expanded?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
-  const foreground = danger ? colors.error : colors.brand;
+  const foreground = danger ? colors.error : tone === 'utility' ? colors.utility : colors.brand;
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint}
-    accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={4}
+    accessibilityState={{ disabled, ...(expanded === undefined ? {} : { expanded }) }} aria-expanded={expanded}
+    disabled={disabled} onPress={onPress} hitSlop={4}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
     style={({ pressed }) => [
       s.button,
       variant === 'secondary' && s.secondary,
       variant === 'tertiary' && s.tertiary,
+      tone === 'utility' && variant !== 'primary' && {
+        borderColor: colors.utility,
+        backgroundColor: expanded ? colors.utilitySoft : 'transparent',
+      },
       danger && variant === 'primary' && { backgroundColor: colors.error },
       danger && variant === 'secondary' && { borderColor: colors.error },
-      focused && s.buttonFocus,
+      focused && [s.buttonFocus, { outlineColor: foreground }],
       { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
     ]}>
     <Text style={[s.buttonText, variant !== 'primary' && { color: foreground }]}>{label}</Text>

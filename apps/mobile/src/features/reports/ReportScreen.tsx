@@ -304,13 +304,13 @@ export default function ReportScreen() {
       <View style={s.row}>
         <Button
           label={showZoneList ? 'Ocultar selector accesible de zonas' : 'Elegir zona en lista accesible'}
-          variant="secondary"
+          variant="secondary" tone="utility" expanded={showZoneList}
           hint="Permite elegir cualquiera de las 732 zonas provinciales sin tocar el mapa"
           onPress={() => setShowZoneList(v => !v)}
         />
         <Button
           label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
-          variant="tertiary"
+          variant="secondary" tone="utility" expanded={showMap}
           hint="Evita quedar dentro del visor cartográfico al navegar con lector de pantalla"
           onPress={() => setShowMap(v => !v)}
         />
@@ -400,7 +400,7 @@ export default function ReportScreen() {
         <Button label="Zonas anteriores" variant="tertiary" disabled={currentZonePage === 0} onPress={() => setZonePage(currentZonePage - 1)} />
         <Button label="Más zonas" variant="tertiary" disabled={currentZonePage + 1 >= zonePages} onPress={() => setZonePage(currentZonePage + 1)} />
       </View> : null}
-      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} variant="tertiary" onPress={() => setCoordinates(value => !value)} /> : null}
+      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} variant="secondary" tone="utility" expanded={coordinates} onPress={() => setCoordinates(value => !value)} /> : null}
       {coordinates && app.channel === 'interno' ? <>
         <Label>Latitud</Label>
         <TextInput accessibilityLabel="Latitud para elegir zona" style={s.input} value={latitude} onChangeText={setLatitude}
