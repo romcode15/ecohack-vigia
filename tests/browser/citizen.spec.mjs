@@ -23,7 +23,7 @@ test('CAN-04 bundle público no contiene los cuatro datasets sintéticos canóni
 async function api(page, options = {}) {
   const calls = [], submissions = [];
   await page.clock.install({ time: new Date(layers['flood:24'].metadata.generated_at) });
-  await page.route('https://*.tile.openstreetmap.org/**', route => route.abort());
+  await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.route('http://127.0.0.1:18782/**', async route => {
     const request = route.request(), url = new URL(request.url());
     calls.push(url.href);
@@ -151,7 +151,9 @@ test('ZON-01 pregunta primero y conserva la zona elegida entre amenazas, periodo
 });
 
 test('ZON-02 tocar el mapa revela la ficha debajo del selector sin un resultado previo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await api(page); await page.goto('/');
+  await expect(page.getByRole('progressbar', { name: 'Vigía. Cargando la información de tu zona.', exact: true })).toHaveCount(0);
   const map = page.frameLocator('iframe[title="Mapa preventivo por zonas"]');
   await expect(map.locator('path.leaflet-interactive')).toHaveCount(78);
   // The installed clock also pauses Leaflet's initial fitBounds animation.

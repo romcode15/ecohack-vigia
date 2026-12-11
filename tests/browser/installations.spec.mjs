@@ -15,7 +15,7 @@ async function setup(page) {
       subscriptions: [], preferences: { enabled: true, preventive_24h: true, yellow_24h: false, updates: true },
       push_status: 'not_enabled', csrf_token: 'c'.repeat(64) },
   };
-  await page.route('https://*.tile.openstreetmap.org/**', route => route.abort());
+  await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.route('http://127.0.0.1:18782/**', async route => {
     const request = route.request(), url = new URL(request.url());
     const headers = { 'Access-Control-Allow-Origin': 'http://127.0.0.1:18781', 'Access-Control-Allow-Credentials': 'true',
