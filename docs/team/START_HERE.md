@@ -22,6 +22,8 @@ El alcance objetivo es prevención delimitada en el sector del Damas y gestión 
 
 ## Continuar el front
 
+La [actualización 0.1.2](../project/milestones/avisos-internos-v012.md) añade avisos globales y Mis reportes. Conservar el proveedor global, pausa en segundo plano y credenciales privadas; no mover la consulta a cada pantalla ni guardar secretos en AsyncStorage. Actualizar la base local a PostgreSQL 0007/SQLite 9 con respaldo. [Contrato, pruebas y transición cloud](../contracts/report-receipts-v1.md).
+
 La [consulta por zona 0.1.1](../project/milestones/consulta-zonas-v011.md) elimina la selección inicial automática: elegir en mapa/lista/Mis zonas precede a la ficha. Conservar la numeración versionada y la procedencia de sus referencias, los periodos históricos diferenciados y el reintento del fondo sin perder borradores. `mobile:sync` incluye esos datos abiertos; no requiere credenciales nuevas ni migración de base. Generar assets y exportar secuencialmente.
 
 El [hito de usuarios y moderación](MODERATION_LOCAL.md) añade el panel privado de gestión y la propuesta de ubicación del reporte. Las publicaciones reales se filtran por aprobación; conservar recibo, modo y estado sin afirmar que el hecho fue verificado. Gemini queda para configuración posterior y las fotos siguen pendientes.

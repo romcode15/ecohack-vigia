@@ -59,11 +59,35 @@ async function setup(page) {
   await selectZone(page);
   await page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true }).click();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
-  return model;
+  return { model, alert };
 }
 
+test('INT-01 aviso global con la app activa, pausa al ocultarla y sin duplicados', async ({ page }) => {
+  await page.clock.install({ time: new Date() });
+  const { model, alert } = await setup(page);
+  await page.getByRole('button', { name: 'Autorizar y compartir mis zonas', exact: true }).click();
+  await expect(page.getByText('ZONAS SINCRONIZADAS', { exact: true })).toBeVisible();
+  await expect.poll(() => model.alertsRead).toBeGreaterThan(0);
+  await page.getByRole('tab', { name: /Reportar/ }).click();
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
+  const before = model.alertsRead;
+  alert.status = 'active';
+  alert.original.title = 'Aviso preventivo disponible';
+  alert.original.created_at = new Date().toISOString();
+  alert.original.valid_until = new Date(Date.now() + 4 * 3600_000).toISOString();
+  await page.clock.runFor(120_000);
+  expect(model.alertsRead).toBe(before);
+  await expect(page.getByRole('heading', { name: 'Aviso preventivo disponible', exact: true })).toHaveCount(0);
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
+  await expect(page.getByRole('heading', { name: 'Aviso preventivo disponible', exact: true })).toBeVisible();
+  await page.screenshot({ path: 'tmp/internal-notice-risk.png', fullPage: true });
+  await page.getByRole('button', { name: 'Cerrar aviso', exact: true }).click();
+  await page.clock.runFor(61_000);
+  await expect(page.getByRole('heading', { name: 'Aviso preventivo disponible', exact: true })).toHaveCount(0);
+});
+
 test('F3 bandeja privada distingue aviso original, condiciones actuales y apertura explícita', async ({ page }) => {
-  const model = await setup(page);
+  const { model } = await setup(page);
   await page.getByRole('button', { name: 'Ver mis avisos', exact: true }).click();
   await expect(page.getByText('Vincula tus zonas para consultar los avisos.', { exact: true })).toBeVisible();
   expect(model.alertsRead).toBe(0);
@@ -84,7 +108,7 @@ test('F3 bandeja privada distingue aviso original, condiciones actuales y apertu
 });
 
 test('F3 error de consulta permite reintentar sin afirmar que no hay avisos', async ({ page }) => {
-  const model = await setup(page);
+  const { model } = await setup(page);
   await page.getByRole('button', { name: 'Autorizar y compartir mis zonas', exact: true }).click();
   await expect(page.getByText('ZONAS SINCRONIZADAS', { exact: true })).toBeVisible();
   model.offline = true;

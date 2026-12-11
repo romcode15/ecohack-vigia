@@ -77,7 +77,7 @@
     "api:case": "node scripts/backend.mjs study-case",
     "api:alerts": "node scripts/backend.mjs evaluate-alerts",
     "api:refresh": "node scripts/backend.mjs refresh-pilot",
-    "test": "node --experimental-strip-types --test tests/mobile-domain.test.mjs tests/risk-cells.test.mjs tests/rainfall-windows.test.mjs tests/fixture-server.test.mjs tests/reports-domain.test.mjs tests/foreground-refresh.test.mjs tests/h08-accessibility-perf.test.mjs tests/map-lifecycle.test.mjs tests/splash.test.mjs tests/palette.test.mjs tests/zone-reference.test.mjs"
+    "test": "node --experimental-strip-types --test tests/mobile-domain.test.mjs tests/risk-cells.test.mjs tests/rainfall-windows.test.mjs tests/fixture-server.test.mjs tests/reports-domain.test.mjs tests/foreground-refresh.test.mjs tests/h08-accessibility-perf.test.mjs tests/map-lifecycle.test.mjs tests/splash.test.mjs tests/palette.test.mjs tests/zone-reference.test.mjs tests/zone-summary.test.mjs tests/territory-text.test.mjs tests/internal-notices.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

@@ -1,28 +1,137 @@
 ---
 import { VERSION } from '../config';
+
+// Pestañas de navegación: cada una lleva a una sección de la página.
+const links = [
+  { id: 'inicio', label: 'Inicio' },
+  { id: 'funciones', label: 'Funciones' },
+  { id: 'como-funciona', label: 'Cómo funciona' },
+  { id: 'piloto', label: 'Piloto' },
+];
 ---
 <header class="nav">
   <div class="container nav-inner">
-    <a href="#" class="brand" aria-label="Vigía, inicio">
+    <a href="#inicio" class="brand" aria-label="Vigía, ir al inicio">
       <img src="/logo-horizontal.png" alt="Vigía" width="413" height="162" />
       <span class="badge">v{VERSION.replace(/\.0$/, '')}</span>
     </a>
-    <a class="btn btn-outline" href="#descargar">Descargar</a>
+
+    <nav class="menu" id="nav-menu" aria-label="Secciones de la página">
+      <ul>
+        {links.map(link => <li><a class="tab" href={'#' + link.id} data-tab={link.id}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn-cta" href="#descargar" data-tab="descargar">Descargar</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú de secciones">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </header>
 
+<script is:inline>
+  (() => {
+    const nav = document.querySelector('.nav');
+    const toggle = nav.querySelector('.menu-toggle');
+    const tabs = [...document.querySelectorAll('[data-tab]')];
+    const desktop = matchMedia('(min-width: 900px)');
+
+    const setOpen = open => {
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú de secciones' : 'Abrir menú de secciones');
+    };
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    tabs.forEach(tab => tab.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); }
+    });
+    desktop.addEventListener('change', () => setOpen(false));
+
+    // Resalta la pestaña de la sección que se está viendo. La barra se carga antes que las secciones,
+    // por eso se espera a que la página esté lista para buscarlas.
+    if (!('IntersectionObserver' in window)) return;
+    const mark = id => tabs.forEach(tab => {
+      const active = tab.dataset.tab === id;
+      tab.classList.toggle('active', active);
+      if (active) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
+    });
+    const watch = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) mark(entry.target.id);
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    const start = () => tabs.map(tab => document.getElementById(tab.dataset.tab)).filter(Boolean)
+      .forEach(section => watch.observe(section));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>
+
 <style>
   .nav {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--mint);
   }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .brand img { height: 36px; width: auto; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+  .brand img { height: 34px; width: auto; }
   .badge {
     background: var(--forest); color: var(--white);
-    font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
     padding: 3px 8px; border-radius: 999px;
+  }
+
+  .menu ul { list-style: none; padding: 0; display: flex; gap: 4px; }
+  .tab {
+    display: block; padding: 10px 14px; border-radius: 10px;
+    font-family: var(--font-title); font-weight: 700; font-size: 0.95rem;
+    color: var(--muted); text-decoration: none; position: relative;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .tab:hover { color: var(--ink); background: var(--mint); }
+  .tab.active { color: var(--forest); }
+  .tab.active::after {
+    content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px;
+    height: 3px; border-radius: 3px; background: var(--forest);
+  }
+
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .btn-cta {
+    min-height: 44px; padding: 8px 18px; font-size: 0.95rem;
+    background: var(--forest); color: var(--white);
+  }
+  .btn-cta:hover, .btn-cta.active { background: var(--ink); }
+
+  .menu-toggle {
+    display: inline-grid; place-content: center; gap: 5px;
+    width: 44px; height: 44px; border-radius: 10px;
+    border: 1.5px solid var(--mint); background: var(--white); cursor: pointer;
+  }
+  .menu-toggle span { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform 0.2s ease, opacity 0.2s ease; }
+  .menu-toggle:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+  .open .menu-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .open .menu-toggle span:nth-child(2) { opacity: 0; }
+  .open .menu-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Celular y tablet: las pestañas van en un panel desplegable bajo la barra. */
+  @media (max-width: 899px) {
+    .menu {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--white); border-bottom: 1px solid var(--mint);
+      box-shadow: 0 16px 32px rgba(24, 61, 50, 0.12);
+      display: none;
+    }
+    .open .menu { display: block; }
+    .menu ul { flex-direction: column; gap: 2px; width: min(100% - 40px, var(--container)); margin: 0 auto; padding: 10px 0 16px; }
+    .tab { padding: 14px 12px; font-size: 1.05rem; }
+    .tab.active { background: var(--mint); }
+    .tab.active::after { left: 0; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+  }
+  @media (min-width: 900px) {
+    .menu-toggle { display: none; }
+  }
+  @media (max-width: 380px) {
+    .badge { display: none; }
   }
 </style>

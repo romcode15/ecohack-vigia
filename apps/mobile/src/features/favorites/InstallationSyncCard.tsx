@@ -23,9 +23,9 @@ export function InstallationSyncCard() {
       {!sync.revocationPending ? <Button label="Dejar de compartir mis zonas" variant="secondary" danger
         disabled={busy} onPress={sync.disconnect} /> : null}
     </>}
-    <Body muted>La vinculación permite consultar la bandeja de avisos. No activa notificaciones ni seguimiento de ubicación. Las favoritas se conservan al desvincular.</Body>
+    <Body muted>La vinculación permite ver avisos de tus zonas mientras Vigía esté abierta. Las favoritas se conservan al desvincular. No se sigue tu ubicación.</Body>
     <Disclosure title="Preferencias de avisos">
-      <Body>Se aplican a los avisos de la bandeja. Las notificaciones al teléfono aún no están habilitadas.</Body>
+      <Body>Se aplican a la bandeja y a los avisos internos con Vigía abierta. No se envían notificaciones con la app cerrada.</Body>
       <SwitchRow label="Incluir mis zonas en los avisos" value={sync.preferences.enabled}
         onValueChange={enabled => update({ enabled })} />
       <SwitchRow label="Incluir avisos preventivos de 24 horas" value={sync.preferences.preventive_24h}

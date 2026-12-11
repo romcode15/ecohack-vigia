@@ -17,6 +17,7 @@
 | Revisar evidencia, coordinación, atención y vigencia provincial | [Guía F4](team/F4_INCIDENTS_LOCAL.md) y [contrato de incidentes](contracts/incidents-v1.md) |
 | Respaldar antes de actualizar PostgreSQL | [Respaldo y recuperación local](team/BACKUP_LOCAL.md) |
 | Administrar o moderar contenido | [Usuarios y moderación](team/MODERATION_LOCAL.md) |
+| Avisos con la app abierta y seguimiento de envíos propios | [Entrega 0.1.2](project/milestones/avisos-internos-v012.md) y [contrato de comprobantes](contracts/report-receipts-v1.md) |
 | Preparar el siguiente entorno remoto | [Preparación remota](team/REMOTE_PREPARATION_LOCAL.md) |
 | Operar la web/API y el motor en la nube | [Operación F5](team/F5_CLOUD_OPERATIONS.md) |
 | Revisar reloj, renovación del token y recuperación del worker | [Programación cloud](deployment/SCHEDULER.md) |

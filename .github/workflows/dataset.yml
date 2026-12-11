@@ -112,6 +112,7 @@ jobs:
       - run: >-
           uv run --project apps/api --locked --group postgres pytest
           apps/api/tests/test_governance.py apps/api/tests/test_reports_alerts.py
+          apps/api/tests/test_report_receipts.py
           apps/api/tests/test_storage.py apps/api/tests/test_storage_parity.py
           apps/api/tests/test_channels.py
           apps/api/tests/test_installations.py

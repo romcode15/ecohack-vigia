@@ -1,30 +1,100 @@
 ---
-import { VERSION } from '../config';
+import { APK_AVAILABLE, APK_URL, RELEASE_URL, VERSION, WEB_APP_URL } from '../config';
+
 const team = ['Romel Yugcha', 'Henry Sosapanta', 'Sebastián Lanche', 'Diego Párraga'];
+const links = [
+  { href: '#inicio', label: 'Inicio' },
+  { href: '#funciones', label: 'Funciones' },
+  { href: '#como-funciona', label: 'Cómo funciona' },
+  { href: '#piloto', label: 'Piloto' },
+  { href: '#descargar', label: 'Descargar' },
+];
+const year = new Date().getFullYear();
 ---
 <footer class="footer">
-  <div class="container footer-inner">
-    <div>
-      <p class="brand">VIGÍA · v{VERSION}</p>
+  <div class="container footer-grid">
+    <section class="col about" aria-labelledby="footer-vigia">
+      <a href="#inicio" class="footer-brand" aria-label="Vigía, ir al inicio">
+        <img src="/logo-icon.png" alt="" width="40" height="40" />
+        <span id="footer-vigia">VIGÍA</span>
+      </a>
+      <p>Prevención de inundaciones y deslizamientos en el río Damas, Alluriquín, y reportes ciudadanos en Santo Domingo de los Tsáchilas.</p>
+      <p class="version">Versión {VERSION}</p>
+    </section>
+
+    <nav class="col" aria-labelledby="footer-nav">
+      <h2 id="footer-nav">Navegación</h2>
+      <ul>{links.map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+    </nav>
+
+    <section class="col" aria-labelledby="footer-download">
+      <h2 id="footer-download">Descargar</h2>
+      <div class="buttons">
+        {APK_AVAILABLE
+          ? <a class="btn btn-primary btn-block" href={APK_URL}><span aria-hidden="true">↓</span> Android</a>
+          : <p class="pending" role="status">Android en preparación</p>}
+        <a class:list={['btn', 'btn-block', APK_AVAILABLE ? 'btn-secondary' : 'btn-primary']} href={WEB_APP_URL}>Versión web <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="col" aria-labelledby="footer-project">
+      <h2 id="footer-project">Proyecto</h2>
       <p>EcoHack ESPE 2026 · Territorio y Sostenibilidad</p>
-      <p>Prevención y Gestión de Riesgos Naturales</p>
-    </div>
-    <div>
-      <p><strong>Equipo:</strong> {team.join(' · ')}</p>
-      <p>ESPE · Santo Domingo de los Tsáchilas · Ecuador</p>
-    </div>
-    <div class="note">
-      <p>Las estimaciones no garantizan seguridad.</p>
-      <p>Prevención en el Damas, Alluriquín. Gestión de reportes provincial.</p>
+      <p class="team">{team.join(' · ')}</p>
+      <a class="text-link" href={RELEASE_URL}>Ver publicación en GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container bottom-inner">
+      <p>© {year} Vigía · ESPE Santo Domingo · Ecuador</p>
+      <p class="notice">Las estimaciones no garantizan seguridad. En una emergencia llama al <strong>ECU 911</strong>.</p>
+      <a class="to-top" href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer { background: var(--ink); color: rgba(255, 255, 255, 0.78); border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.9rem; }
-  .footer-inner { display: grid; gap: 22px; padding: 40px 0 48px; }
-  @media (min-width: 820px) { .footer-inner { grid-template-columns: 1fr 1.3fr 1.2fr; } }
-  .brand { font-family: var(--font-title); font-weight: 800; letter-spacing: 0.08em; color: var(--white); font-size: 1.05rem; margin-bottom: 6px; }
-  strong { color: var(--white); font-weight: 600; }
-  .note { color: rgba(255, 255, 255, 0.62); }
+  /* Un tono más oscuro que la sección de descarga y una línea de acento, para que no se fundan. */
+  .footer { background: #10291F; color: rgba(255, 255, 255, 0.78); font-size: 0.92rem; border-top: 3px solid var(--accent); }
+  .footer-grid { display: grid; gap: 36px; padding: 56px 0 44px; }
+  @media (min-width: 640px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 980px) { .footer-grid { grid-template-columns: 1.5fr 0.9fr 1.1fr 1.3fr; gap: 40px; } }
+
+  .col { display: grid; align-content: start; gap: 12px; }
+  h2 {
+    font-family: var(--font-title); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+  }
+  .footer-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); }
+  .footer-brand img { width: 40px; height: 40px; border-radius: 10px; }
+  .footer-brand span { font-family: var(--font-title); font-weight: 800; letter-spacing: 0.12em; font-size: 1.2rem; }
+  .about p { max-width: 38ch; }
+  .version { font-family: var(--font-mono); font-size: 0.82rem; color: rgba(255, 255, 255, 0.62); }
+
+  ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+  @media (max-width: 639px) { ul { grid-template-columns: 1fr 1fr; column-gap: 16px; } }
+  ul a, .text-link, .to-top {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+    color: rgba(255, 255, 255, 0.85); text-decoration: none; border-radius: 6px;
+    transition: color 0.2s ease;
+  }
+  ul a:hover, .text-link:hover, .to-top:hover { color: var(--accent); }
+
+  .buttons { display: grid; gap: 10px; max-width: 260px; }
+  .btn-block { width: 100%; min-height: 46px; padding: 10px 18px; font-size: 0.95rem; }
+  .pending { font-family: var(--font-mono); font-size: 0.82rem; color: rgba(255, 255, 255, 0.62); }
+  .team { color: var(--white); }
+
+  .footer-bottom { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .bottom-inner {
+    display: grid; gap: 10px; padding: 20px 0 26px; font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+  .notice strong { color: var(--white); }
+  .to-top { font-weight: 600; color: var(--white); }
+  @media (min-width: 860px) {
+    .bottom-inner { grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; }
+    .notice { text-align: center; }
+  }
 </style>

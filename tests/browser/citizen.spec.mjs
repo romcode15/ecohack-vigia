@@ -28,16 +28,27 @@ async function api(page, options = {}) {
     const request = route.request(), url = new URL(request.url());
     calls.push(url.href);
     if (options.offline) return route.abort('internetdisconnected');
+    const headers = { 'Access-Control-Allow-Origin': 'http://127.0.0.1:18781', 'Access-Control-Allow-Credentials': 'true',
+      'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'content-type,x-vigia-report-csrf' };
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     let body;
     if (url.pathname.endsWith('/risk/current')) body = liveDescriptor(layers['flood:24']);
     else if (url.pathname.endsWith('risk-cells')) body = layers[url.searchParams.get('hazard') + ':' + url.searchParams.get('horizon_hours')];
+    else if (url.pathname.endsWith('/reports/receipt')) return route.fulfill({ json: { schema_version: 'report-receipt-1', csrf_token: 'd'.repeat(64) },
+      headers: { ...headers, 'Set-Cookie': `vigia_report_receipt=rpt_${'r'.repeat(43)}; Path=/api/v1/reports; HttpOnly; SameSite=Strict` } });
+    else if (url.pathname.endsWith('/reports/mine')) body = { schema_version: 'report-receipts-1', retention_days: 30,
+      generated_at: layers['flood:24'].metadata.reference_time, reports: submissions.length ? [{ report_id: 'rep_' + 'a'.repeat(32),
+        hazard: submissions[0].hazard, cell_id: submissions[0].cell_id, received_at: submissions[0].reported_at,
+        publication_status: options.decision || 'pending', version: options.decision ? 1 : 0,
+        reason: options.decision === 'rejected' ? 'Publicidad o contenido no relacionado con el reporte.' : '',
+        decided_at: options.decision ? layers['flood:24'].metadata.reference_time : null }] : [] };
     else if (url.pathname.endsWith('/reports') && request.method() === 'POST') {
       submissions.push(request.postDataJSON());
       if (options.loseFirstResponse && submissions.length === 1) return route.abort('connectionreset');
-      body = { report_id: 'rep_' + 'a'.repeat(32), status: 'received', data_mode: 'real', publication_status: 'pending' };
+      body = { report_id: 'rep_' + 'a'.repeat(32), status: 'received', data_mode: 'real', publication_status: 'pending', receipt_tracking: true };
     } else if (url.pathname.endsWith('/reports')) body = { reports: [], next_cursor: null, data_mode: 'real', generated_at: layers['flood:24'].metadata.reference_time, review_available: true };
     else return route.fulfill({ status: 404, json: {} });
-    return route.fulfill({ status: 200, json: body, headers: { 'Access-Control-Allow-Origin': '*' } });
+    return route.fulfill({ status: 200, json: body, headers });
   });
   return { calls, submissions };
 }
@@ -50,14 +61,22 @@ test('NAV-01 público: tres pestañas, selección antes del resultado y rutas in
   await expect(page.getByText('Selecciona una zona para consultar sus condiciones.', { exact: true })).toBeVisible();
   await expect(page.getByText('ESTIMACIÓN DE LA ZONA', { exact: true })).toHaveCount(0);
   await selectZone(page);
-  await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
+  // Arriba, lenguaje simple: nivel, periodo y qué hacer. Lo técnico queda en "Ver datos del cálculo".
+  await expect(page.getByText(/^(Riesgo (bajo|intermedio|alto) de (inundación|deslizamiento)|Sin información suficiente)$/)).toBeVisible();
+  await expect(page.getByText(/^En las próximas \d+ horas\.$/)).toBeVisible();
+  await expect(page.getByText('Es una estimación automática con lluvia pronosticada. No garantiza seguridad.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Hora de emisión meteorológica desconocida/)).toHaveCount(0);
+  await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/Consulta automática cada|Última consulta completada|Hora de consulta:/)).toHaveCount(0);
+  await expect(page.getByText(/Válido hasta:/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Actualizar ahora', exact: true })).toBeEnabled();
+  const details = page.getByRole('button', { name: 'Ver datos del cálculo', exact: true });
+  await expect(details).toHaveAttribute('aria-expanded', 'false');
+  await details.click();
   await expect(page.getByText(/Hora de emisión meteorológica desconocida/)).toBeVisible();
   await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toBeVisible();
   await expect(page.getByText(/Lluvia estimada por modelos, no medición local de estación/)).toBeVisible();
-  await expect(page.getByText(/Consulta automática cada|Última consulta completada|Hora de consulta:/)).toHaveCount(0);
-  await expect(page.getByText(/Vigencia del cálculo hasta:/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Actualizar ahora', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Ver datos del cálculo', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText(/Código de zona: [0-9a-f]{15}/)).toBeVisible();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
   await expect(page.getByRole('button', { name: 'Herramientas internas', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Acceso para personal de moderación', exact: true }).click();
@@ -98,6 +117,37 @@ test('REP-01/04 formulario conserva borrador y reintenta la misma identidad sin 
   await page.screenshot({ path: 'tmp/citizen-browser-recibo.png', fullPage: true });
 });
 
+for (const decision of ['approved', 'rejected']) test(`INT-02 ${decision}: resultado privado en otra pantalla y sin repetición`, async ({ page }) => {
+  const options = {};
+  const model = await api(page, options);
+  await page.goto('/report');
+  await page.getByRole('radio', { name: 'Nuevo reporte', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar con ubicación', exact: true }).click();
+  await page.getByRole('button', { name: 'Elegir zona en lista accesible', exact: true }).click();
+  await page.getByRole('button', { name: 'Zona provincial 20', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar con descripción', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Descripción sin datos personales', exact: true }).fill('Prueba aislada del seguimiento privado.');
+  await page.getByRole('button', { name: 'Enviar reporte real', exact: true }).click();
+  await expect(page.getByText('REPORTE REAL RECIBIDO', { exact: true })).toBeVisible();
+  await expect.poll(() => model.calls.filter(c => c.includes('/reports/mine')).length).toBeGreaterThan(0);
+  await page.getByRole('tab', { name: /Inicio/ }).click();
+  options.decision = decision;
+  await page.clock.runFor(16_000);
+  const title = decision === 'approved' ? 'Tu reporte fue publicado' : 'Tu reporte fue rechazado';
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  if (decision === 'rejected') await expect(page.getByText('Publicidad o contenido no relacionado con el reporte.', { exact: true })).toBeVisible();
+  await page.screenshot({ path: `tmp/internal-notice-${decision}.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Ver mis reportes', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Mis reportes.', exact: true })).toBeVisible();
+  await expect(page.getByText(decision === 'approved' ? 'PUBLICADO' : 'RECHAZADO', { exact: true })).toBeVisible();
+  const credentialsInJs = await page.evaluate(() => JSON.stringify({ storage: { ...localStorage }, cookie: document.cookie }));
+  expect(credentialsInJs).not.toContain('rpt_' + 'r'.repeat(43));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Mis reportes.', exact: true })).toBeVisible();
+  await expect(page.getByText(decision === 'approved' ? 'PUBLICADO' : 'RECHAZADO', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
+});
+
 test('CAN-02 error público no muestra demo ni comandos ni un estado bajo', async ({ page }) => {
   const options = { offline: true };
   const { calls } = await api(page, options);
@@ -108,7 +158,7 @@ test('CAN-02 error público no muestra demo ni comandos ni un estado bajo', asyn
   options.offline = false;
   await page.getByRole('button', { name: 'Volver a intentar', exact: true }).click();
   await selectZone(page);
-  await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
+  await expect(page.getByText('Es una estimación automática con lluvia pronosticada. No garantiza seguridad.', { exact: true })).toBeVisible();
 });
 
 test('DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y horizonte', async ({ page }) => {
@@ -144,7 +194,8 @@ test('ZON-01 pregunta primero y conserva la zona elegida entre amenazas, periodo
   await expect(page.getByText('Aprox. 4 km al sur de Alluriquín', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'Deslizamiento', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Zona 43', exact: true })).toBeVisible();
-  await expect(page.getByText('Deslizamiento · Próximas 6 horas', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^(Riesgo (bajo|intermedio|alto) de deslizamiento|Sin información suficiente)$/)).toBeVisible();
+  await expect(page.getByText('En las próximas 6 horas.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Actualizar ahora', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Zona 43', exact: true })).toBeVisible();
   await expect(page.getByText('Aprox. 4 km al sur de Alluriquín', { exact: true })).toBeVisible();

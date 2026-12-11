@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Location from 'expo-location';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ActivityIndicator, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import {
   announceImportant, Body, Button, Card, FieldError, Label, ScreenFootnote,
@@ -15,6 +15,7 @@ import type { CitizenReport, ReportCategory, ReportMode, ReportPage, ReportTerri
 import { reportingTerritory } from '../../generated/report-territory';
 import { formatTime } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
+import { useInternalNotices } from '../../state/InternalNoticesProvider';
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
 import { colors } from '../../theme';
 import ReportMap from './ReportMap';
@@ -49,6 +50,7 @@ const ReportCardItem = memo(function ReportCardItem({ report }: { report: Citize
 });
 
 export default function ReportScreen() {
+  const internalNotices = useInternalNotices();
   const app = useVigia();
   const reducedMotion = useReducedMotion();
   // The map's automatic demo fallback must never redirect report submissions.
@@ -98,6 +100,20 @@ export default function ReportScreen() {
     setSend({ status: 'idle' });
   }, [server, mode]);
   useEffect(() => { pendingReport.current = null; }, [category, description, zone?.id]);
+
+  /** Sale del formulario (cancelar o terminar) y deja todo listo para un reporte nuevo. */
+  function finishReport(next: 'map' | 'new') {
+    locationRequest.current += 1;
+    setLocating(false);
+    setProposed(null);
+    setLocationError(null);
+    setDescription('');
+    setSend({ status: 'idle' });
+    setStep(1);
+    if (next === 'new') { setZone(null); setCategory('flood'); }
+    setView(next);
+    announceImportant(next === 'map' ? 'Mostrando reportes de la comunidad.' : 'Nuevo reporte. Paso 1 de 3.');
+  }
 
   function moveStep(next: 1 | 2 | 3) {
     locationRequest.current += 1;
@@ -195,18 +211,20 @@ export default function ReportScreen() {
     const sequence = ++sendingSequence.current;
     const controller = new AbortController();
     sendController.current = controller;
-    const timeout = setTimeout(() => controller.abort(), 12_000);
+    const timeout = setTimeout(() => controller.abort(), 20_000);
     setSend({ status: 'sending' });
     try {
       pendingReport.current = prepareReport(pendingReport.current, server, {
         hazard: category, description: description.trim(),
         cell_id: zone.id, data_mode: mode,
       });
-      const result = await sendReport(server, pendingReport.current.body, controller.signal);
+      const authorization = mode === 'real' ? await internalNotices.authorization(controller.signal) : undefined;
+      const result = await sendReport(server, pendingReport.current.body, controller.signal, authorization);
       if (sequence !== sendingSequence.current) return;
       pendingReport.current = null;
       setSend({ status: 'sent', id: result.report_id, mode: result.data_mode, zone: zone.id, publication: result.publication_status });
       setDescription('');
+      if (result.receipt_tracking) internalNotices.reportSent();
       announceImportant(`${result.data_mode === 'demonstration' ? 'Demostración recibida' : 'Reporte recibido para moderación'}. Zona ${zone.properties.label}.`);
       refresh(false);
     } catch (error) {
@@ -255,13 +273,17 @@ export default function ReportScreen() {
     [],
   );
 
+  const cancelButton = <Button label="Cancelar reporte" variant="secondary" disabled={send.status === 'sending'}
+    hint="Descarta este reporte y vuelve a la lista de reportes" onPress={() => finishReport('map')} />;
+
   const listHeader = <View style={{ gap: 16, marginBottom: view === 'map' && visibleReports.length ? 12 : 0 }}>
     <ScreenHeader
       eyebrow="GESTIÓN · PROVINCIA"
       title="Reportes de la comunidad."
       description="Ubica y consulta hechos reportados en Santo Domingo de los Tsáchilas. No modifican el índice preventivo."
     />
-    <Card>
+    <Button label="Mis reportes y resultados" variant="secondary" onPress={() => router.navigate('/my-reports')} />
+    {view === 'new' ? null : <Card>
       {app.channel === 'interno' ? <>
       <Label>Modo de reportes</Label>
       <Segmented<ReportMode> label="Modo de reportes" value={mode}
@@ -291,14 +313,15 @@ export default function ReportScreen() {
           ? 'Revisión de reportes: coordinación activa hasta ' + formatTime(state.page.coordination.active_until) + '.'
           : 'Revisión de reportes: sin coordinación en este momento.'
         : 'Disponibilidad de revisión: sin información reciente.'} La prevención continúa de forma independiente.</Body>
-    </Card>
-    {view === 'new' ? <StepHeading>{`Paso ${step} de 3 · ${step === 1 ? '¿Qué ocurrió?' : step === 2 ? '¿Dónde ocurrió?' : 'Describe, revisa y envía'}`}</StepHeading> : null}
+    </Card>}
+    {view === 'new' && send.status !== 'sent' ? <StepHeading>{`Paso ${step} de 3 · ${step === 1 ? '¿Qué ocurrió?' : step === 2 ? '¿Dónde ocurrió?' : 'Describe, revisa y envía'}`}</StepHeading> : null}
     {view === 'new' && step === 1 ? <Card>
       <Label>Situación observada</Label>
       <Segmented<ReportCategory> label="Situación observada" value={category} onChange={setCategory}
         options={Object.entries(reportLabels).map(([value, label]) => ({ value: value as ReportCategory, label }))} />
       <Body muted>No incluyas solicitudes de emergencia. Si hay personas en peligro inmediato, comunícate con el ECU 911.</Body>
       <Button label="Continuar con ubicación" onPress={() => moveStep(2)} />
+      {cancelButton}
     </Card> : null}
     {view === 'map' || step === 2 ? <><Card style={{ padding: 12 }}>
       <View style={s.row}>
@@ -319,8 +342,9 @@ export default function ReportScreen() {
         <ReportMap
           key={mapEpoch}
           territory={territory}
-          reports={reports}
-          selectedId={zone?.id || null}
+          // Durante un reporte nuevo no se dibujan los reportes existentes: confundían con la ubicación propia.
+          reports={view === 'new' ? noReports : reports}
+          selectedId={proposed?.zone.id || zone?.id || null}
           onMessage={handleMapMessage}
           showTiles
           onTileStatus={setTileError}
@@ -329,12 +353,17 @@ export default function ReportScreen() {
         {tileError ? <><Body muted>No se pudo cargar el fondo del mapa. Las zonas y los reportes siguen disponibles.</Body>
           <Button label="Reintentar fondo del mapa" variant="tertiary" tone="utility"
             onPress={() => { setTileError(false); setMapEpoch(value => value + 1); }} /></> : null}
+        {/* La atribución del límite provincial solo hace falta cuando el mapa está a la vista. */}
+        <Text style={[s.footnote, { textAlign: 'left', paddingTop: 0 }]}>
+          {territory.metadata.source.attribution} · {territory.metadata.source.notice}
+        </Text>
       </> : <Body muted>Mapa interactivo oculto. Usa el selector accesible de zonas, la zona del mapa preventivo o coordenadas.</Body>}
-      <Body muted>Toca una zona o usa la lista accesible. Los símbolos identifican categorías y recepción pendiente de revisión; no son niveles preventivos ni incidentes confirmados. Varios reportes de una zona pueden superponerse.</Body>
-      <View style={s.row}>
-        {Object.entries(reportLabels).map(([id, label]) => <Tag key={id} text={label} color={reportColors[id as ReportCategory]} />)}
-      </View>
-      <Body muted>{territory.metadata.source.attribution}. {territory.metadata.source.notice}</Body>
+      {view === 'new' ? <Body muted>Toca en el mapa el lugar donde ocurrió, usa tu ubicación o elige en la lista.</Body> : <>
+        <Body muted>Toca una zona o usa la lista accesible. Los puntos de colores son reportes ya enviados, según su categoría; no son niveles preventivos ni incidentes confirmados. Varios reportes de una zona pueden superponerse.</Body>
+        <View style={s.row}>
+          {Object.entries(reportLabels).map(([id, label]) => <Tag key={id} text={'● ' + label} color={reportColors[id as ReportCategory]} />)}
+        </View>
+      </>}
     </Card>
 
     <Card>
@@ -343,13 +372,22 @@ export default function ReportScreen() {
         hint="Solicita permiso de ubicación en primer plano y propone una zona para confirmar. Puedes elegir manualmente." />
       <Body muted>Tu ubicación puede ser distinta del lugar del incidente. Solo se envía la zona aproximada, sin coordenadas exactas.</Body>
       {proposed ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
-        <Label>¿El incidente ocurrió aquí?</Label><Body>{zoneLabel(proposed.zone.id)}</Body>
+        <View style={locationBox}>
+          <Text style={locationTitle}>Tu ubicación aproximada</Text>
+          <Text style={locationZone}>{zoneLabel(proposed.zone.id)}</Text>
+          <Body muted>Está resaltada en el mapa de arriba.</Body>
+        </View>
+        <Label>¿El incidente ocurrió aquí?</Label>
         {proposed.accuracy !== null ? <Body muted>Precisión indicada por el teléfono: aproximadamente {Math.round(proposed.accuracy)} m. Revisa la zona.</Body> : null}
         <Button label="Confirmar esta zona" onPress={() => { choose(proposed.zone, true); setProposed(null); }} />
         <Button label="Elegir otro lugar" variant="tertiary" onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
       </View> : null}
       <View accessibilityLiveRegion="polite">
-        <Body>{zone ? `${zoneLabel(zone.id)} · referencia aproximada en la provincia` : 'Ninguna. Elige un lugar en el mapa o en el selector accesible.'}</Body>
+        {zone && !proposed ? <View style={locationBox}>
+          <Text style={locationTitle}>Lugar elegido</Text>
+          <Text style={locationZone}>{zoneLabel(zone.id)}</Text>
+          <Body muted>Zona aproximada, resaltada en el mapa.</Body>
+        </View> : !proposed ? <Body>Todavía no elegiste un lugar. Toca el mapa, usa tu ubicación o elige en la lista.</Body> : null}
       </View>
       <FieldError message={locationError} />
       {app.selected?.properties.subscription_cell ? <Button label="Usar zona del mapa preventivo" variant="secondary"
@@ -415,8 +453,22 @@ export default function ReportScreen() {
     {view === 'new' && step === 2 ? <Card>
       <Button label="Continuar con descripción" variant={proposed ? 'secondary' : 'primary'} disabled={!zone || locating || !!proposed} onPress={() => moveStep(3)} />
       <Button label="Volver a situación" variant="tertiary" onPress={() => moveStep(1)} />
+      {cancelButton}
     </Card> : null}
-    {view === 'new' && step === 3 ? <Card>
+    {view === 'new' && send.status === 'sent' ? <Card>
+      <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
+        <Tag text={send.mode === 'demonstration' ? 'DEMOSTRACIÓN RECIBIDA' : 'REPORTE REAL RECIBIDO'} />
+        <Text accessibilityRole="header" style={sentTitle}>¡Gracias! Recibimos tu reporte.</Text>
+        <Body>{send.mode === 'demonstration' ? 'Prueba guardada por separado.'
+          : send.publication === 'approved' ? 'Contenido aprobado para publicar; el hecho sigue sin verificar.'
+            : send.publication === 'rejected' || send.publication === 'withdrawn' ? 'Recibido. Su publicación no está habilitada.'
+              : 'Recibido para moderación. Aún no aparece públicamente.'} {zoneLabel(send.zone)}.</Body>
+        <Body muted>Código de recepción: {send.id}</Body>
+        <Body muted>Si hay personas en peligro, llama al ECU 911.</Body>
+        <Button label="Hacer otro reporte" onPress={() => finishReport('new')} />
+        <Button label="Ver reportes" variant="secondary" onPress={() => finishReport('map')} />
+      </View>
+    </Card> : view === 'new' && step === 3 ? <Card>
       <Tag text={mode === 'demonstration' ? 'NUEVO REPORTE DE DEMOSTRACIÓN' : 'NUEVO REPORTE REAL'} />
       <Body>{reportLabels[category]} · {zone ? zoneLabel(zone.id) : 'Sin zona seleccionada'}</Body>
       <Label>Describe lo observado</Label>
@@ -427,17 +479,13 @@ export default function ReportScreen() {
         placeholderTextColor={colors.muted}
         editable={send.status !== 'sending'} value={description} onChangeText={value => { setDescription(value); setSend({ status: 'idle' }); }} />
       <Body muted>{description.length}/500 caracteres. La descripción queda privada para moderación. El mapa público muestra categoría, zona, fechas y estado.</Body>
+      {mode === 'real' ? <Body muted>Guardaremos el seguimiento en este dispositivo para mostrarte el resultado en Mis reportes y avisarte mientras Vigía esté abierta.</Body> : null}
       {missingForSubmit ? <Body muted>Pendiente para enviar: {missingForSubmit}</Body> : null}
       <Button label={send.status === 'sending' ? 'Enviando…' : mode === 'demonstration' ? 'Enviar demostración' : 'Enviar reporte real'}
         disabled={Boolean(missingForSubmit) || send.status === 'sending'} onPress={submit} />
-      {send.status === 'sent' ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
-        <Tag text={send.mode === 'demonstration' ? 'DEMOSTRACIÓN RECIBIDA' : 'REPORTE REAL RECIBIDO'} />
-        <Body>{send.mode === 'demonstration' ? 'Prueba guardada por separado.'
-          : send.publication === 'approved' ? 'Contenido aprobado para publicar; el hecho sigue sin verificar.'
-            : send.publication === 'rejected' || send.publication === 'withdrawn' ? 'Recibido. Su publicación no está habilitada.'
-              : 'Recibido para moderación. Aún no aparece públicamente.'} Código de recepción: {send.id}. {zoneLabel(send.zone)}.</Body>
-      </View> : send.status === 'error' ? <FieldError message={send.error} /> : null}
+      {send.status === 'error' ? <FieldError message={send.error} /> : null}
       <Button label="Volver a ubicación" variant="tertiary" disabled={send.status === 'sending'} onPress={() => moveStep(2)} />
+      {cancelButton}
     </Card> : view === 'map' ? <Card>
       <Label>Filtrar por categoría</Label>
       <Segmented<ReportCategory | 'all'> label="Filtrar reportes" value={filter} onChange={value => {
@@ -478,3 +526,13 @@ export default function ReportScreen() {
     />
   </ScreenFrame>;
 }
+
+const noReports: CitizenReport[] = [];
+
+const locationBox = {
+  backgroundColor: colors.soft, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: colors.brand,
+  paddingVertical: 10, paddingHorizontal: 12, gap: 2,
+};
+const locationTitle = { color: colors.brand, fontSize: 13, fontWeight: '800' as const };
+const locationZone = { color: colors.ink, fontSize: 17, fontWeight: '800' as const };
+const sentTitle = { color: colors.ink, fontSize: 20, lineHeight: 26, fontWeight: '800' as const };
