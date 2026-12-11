@@ -7,8 +7,8 @@ export const RELEASE_URL = 'https://github.com/romcode15/ecohack-vigia/releases/
 export const RELEASE_REVISION = process.env.PUBLIC_RELEASE_REVISION || 'local';
 
 /**
- * URL pública de la página (también la del QR). En Vercel se toma sola del dominio de producción,
- * así el QR siempre apunta al sitio desplegado aunque el nombre del proyecto cambie.
+ * URL pública de la página (enlace canónico y Open Graph). En Vercel se toma sola del dominio de producción,
+ * así siempre apunta al sitio desplegado aunque el nombre del proyecto cambie.
  */
 export const SITE_URL = process.env.PUBLIC_SITE_URL
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '')
