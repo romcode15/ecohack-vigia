@@ -1,6 +1,6 @@
 # F5 · Preparación real de Supabase
 
-Primer tramo comprobado el **10 de diciembre de 2026**, 23:10 de Ecuador (11 de diciembre 04:10 UTC), con el código `0b45c8f` de F1–F4. Rama de continuación: `feat/f5-supabase-preparacion`. **F5 sigue abierta**: esta entrega no despliega API/web ni programa el worker.
+Primer tramo comprobado el **10 de diciembre de 2026**, 23:10 de Ecuador (11 de diciembre 04:10 UTC), con el código `0b45c8f` de F1–F4. Rama: `feat/f5-supabase-preparacion`. **Estado de ese checkpoint: F5 abierta**, sin API/web ni worker desplegados todavía. La continuación se registra en la [entrega HTTPS](F5-despliegue-entrega.md); este documento conserva la evidencia inicial.
 
 ## Resultado comprobado
 

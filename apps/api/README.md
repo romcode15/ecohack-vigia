@@ -1,5 +1,7 @@
 # Vigía · Backend FastAPI
 
+**Candidato HTTPS F5:** https://ecohack-vigia.vercel.app, API/web bajo un mismo origen, Supabase privado y worker en Actions. [Operación, despliegue y recuperación](../../docs/team/F5_CLOUD_OPERATIONS.md) · [Entrega](../../docs/project/milestones/F5-despliegue-entrega.md). El desarrollo local conserva su perfil y base. No ejecutar pytest contra la conexión cloud; los Secret/roles de ejecución se administran por separado. F6–F7 siguen pendientes.
+
 **F4 local, versión vigente:** PostgreSQL **0006** o SQLite **8**; evidencia aceptada por personal con permiso explícito, coordinación acotada, atención/vigencia separadas y avisos de gestión en `alerts-2`. Aprobar contenido no verifica hechos ni activa por sí solo un aviso. Actualizar API y móvil juntos, con respaldo previo. [Guía F4](../../docs/team/F4_INCIDENTS_LOCAL.md) · [Contrato](../../docs/contracts/incidents-v1.md) · [Entrega](../../docs/project/milestones/F4-evidencia-incidentes.md). Las entradas F1–F3 siguientes conservan el alcance de cada incorporación; el esquema vigente es 0006/8. Continúa F5; todavía no hay proveedor push ni aceptación cloud.
 
 **F3 local:** bandeja privada `alerts-1`, estados/episodios/versiones, evaluación durable y outbox con adaptador exclusivamente de prueba. Requiere PostgreSQL **0005** o SQLite 7. `api:refresh` recupera evaluaciones; `api:alerts` las procesa sin capturar lluvia. [Guía F3](../../docs/team/F3_ALERTS_LOCAL.md) · [Contrato](../../docs/contracts/alerts-v1.md). Push/proveedores y aceptación física nuevos continúan pendientes.

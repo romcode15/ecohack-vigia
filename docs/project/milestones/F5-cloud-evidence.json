@@ -1,0 +1,155 @@
+{
+  "schema_version": "f5-cloud-evidence-1",
+  "checked_at": "2026-12-11T05:25:10.001Z",
+  "timezone": "America/Guayaquil",
+  "source_sha": "d77f80f6c6b8c88fab538cd090be23b3d4acc3a4",
+  "origin": "https://ecohack-vigia.vercel.app",
+  "ci": {
+    "conclusion": "success",
+    "url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48718732300"
+  },
+  "deployment": {
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48719349052"
+  },
+  "launchers": {
+    "default_branch": "main",
+    "previous_sha": "c20dd0bc2f5eb9bdc41ce5009929ed5d73f6efcc",
+    "launcher_commit": "15f507a0350c82a0efa28e9b156e8620bcd03618",
+    "application_promoted_to_main": false,
+    "workflow_files": [
+      ".github/workflows/refresh-risk.yml",
+      ".github/workflows/deploy-service.yml"
+    ],
+    "worker_enabled": false
+  },
+  "manual_worker": {
+    "workflow_url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48718683155",
+    "event": "workflow_dispatch",
+    "checked_at": "2026-12-11T05:11:23.623106+00:00",
+    "code_revision": "90290d83c6d5c10da4ba5feafcb2d4ed590e3a6c",
+    "cycle": {
+      "status": "published",
+      "run": "20261211T051108061825Z",
+      "reference": "2026-12-11T05:00:00.000Z",
+      "objects": 17,
+      "execution_mode": "operational"
+    },
+    "alerts": {
+      "evaluations": [
+        {
+          "run": "20261211T051108061825Z",
+          "status": "evaluated",
+          "events": 0
+        }
+      ],
+      "push_enabled": false
+    },
+    "notification_transport": "test_only",
+    "provider_requests_sent": 0
+  },
+  "scheduled_worker": {
+    "workflow_state": "active",
+    "first_automatic_run_observed": false
+  },
+  "roles": {
+    "api_worker_separate": true,
+    "passwords_generated_privately": true,
+    "schema_version_unchanged": true,
+    "roles": {
+      "api": {
+        "connected": true,
+        "owner_or_superuser": false,
+        "can_create_schema_objects": false
+      },
+      "worker": {
+        "connected": true,
+        "owner_or_superuser": false,
+        "can_create_schema_objects": false
+      }
+    },
+    "api_cannot_publish_engine_data": true,
+    "worker_cannot_manage_staff_or_review_incidents": true
+  },
+  "consumer_browser": {
+    "checked_at": "2026-12-11T05:20:33.250Z",
+    "origin": "https://ecohack-vigia.vercel.app",
+    "actual_https": true,
+    "actual_browser": true,
+    "api_mocked": false,
+    "map_loaded": true,
+    "installation_consent": true,
+    "secure_httponly_samesite_cookie": true,
+    "preferences_saved": true,
+    "inbox_opened": true,
+    "installation_revoked": true,
+    "favorite_names_not_sent": true,
+    "reports_created": 0,
+    "physical_device_acceptance": false,
+    "provider_requests_sent": 0
+  },
+  "administrative_browser": {
+    "checked_at": "2026-12-11T05:12:22.504Z",
+    "actual_https": true,
+    "actual_browser": true,
+    "api_mocked": false,
+    "staff_login": true,
+    "private_moderation_queue_loaded": true,
+    "secure_httponly_samesite_cookie": true,
+    "staff_logout": true,
+    "reports_created": 0,
+    "reports_approved": 0,
+    "evidence_accepted": 0,
+    "coordination_activated": false
+  },
+  "expiry": {
+    "checked_at": "2026-12-11T05:03:49.286Z",
+    "ready_status": 503,
+    "pipeline_state": "expired",
+    "reference_time": "2026-12-11T04:00:00.000Z",
+    "valid_until": "2026-12-11T05:00:00.000Z",
+    "ready_for": "reports_only",
+    "reports_status": 200,
+    "dates_extended": false
+  },
+  "recovery": {
+    "read_only_mobile_client_verified": true,
+    "layers": 4,
+    "run": "20261211T051108061825Z",
+    "reference_time": "2026-12-11T05:00:00.000Z",
+    "valid_until": "2026-12-11T06:00:00.000Z"
+  },
+  "backup": {
+    "checked_at": "2026-12-11T05:18:11.653067+00:00",
+    "remote_source": true,
+    "restored_to_owned_local_test_database": true,
+    "all_tables_matching": 35,
+    "rows_matching": 362,
+    "objects_backed_up_and_hash_verified": 33,
+    "dump_bytes": 147566,
+    "dump_sha256": "0dae1f383888a2dc35af78c2c7913a37875f4f9b3c95a680ba3fd80ef0233850",
+    "rls_restored": true,
+    "remote_source_modified": false,
+    "local_usual_database_modified": false,
+    "runtime_role_grants_restored": false,
+    "schema_from_versioned_migrations": true,
+    "vendor_column_metadata_not_applied_locally": [
+      "pg_attver"
+    ],
+    "restoration_scope": "versioned application schema plus original data and object hashes; original provider dump retained unchanged"
+  },
+  "cloud_build_tests_passed": 5,
+  "notification_transport": "test_only",
+  "provider_requests_sent": 0,
+  "fictitious_reports_created": 0,
+  "local_private_accounts_or_reports_imported": false,
+  "physical_device_acceptance": false,
+  "push_delivery_acceptance": false,
+  "f5_complete": false,
+  "source_pull_requests": {
+    "f1_f4": 42,
+    "f5": 43,
+    "merged_to_dev": false
+  }
+}

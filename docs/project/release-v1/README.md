@@ -1,6 +1,6 @@
 # Ruta de implementación hacia la versión desplegada
 
-Preparada el 10 de diciembre de 2026 sobre la base de PR #41 (`66cdd72`). **F1–F4 implementadas localmente; F5–F7 pendientes.** Las entregas [F1](../milestones/F1-motor-operativo.md), [F2](../milestones/F2-instalaciones-suscripciones.md), [F3](../milestones/F3-avisos-bandeja-outbox.md) y [F4](../milestones/F4-evidencia-incidentes.md) registran alcance y pruebas. El [estado actual](../STATUS.md) conserva lo comprobado. Esta ruta sustituye el orden anterior de pendientes; no modifica sus evidencias históricas.
+Ruta iniciada el 10 de diciembre de 2026 sobre PR #41 (`66cdd72`), actualizada el 11 de diciembre. F1–F4 tienen sus entregas locales y [F5 un candidato HTTPS comprobado](../milestones/F5-despliegue-entrega.md); F6–F7 siguen pendientes. Las entregas [F1](../milestones/F1-motor-operativo.md), [F2](../milestones/F2-instalaciones-suscripciones.md), [F3](../milestones/F3-avisos-bandeja-outbox.md) y [F4](../milestones/F4-evidencia-incidentes.md) conservan sus pruebas históricas. [STATUS](../STATUS.md) registra el estado vigente.
 
 [Registro de esta entrega documental](../milestones/estructura-servicio-despliegue.md).
 
@@ -108,6 +108,8 @@ Sin coordinación continúan cálculo, avisos del modelo y recepción de reporte
 **Pruebas de cierre:** aprobación de contenido no notifica; recepción/revisión no reinician vigencia; una evidencia antigua vence inmediatamente si corresponde; renovación sin evidencia nueva rechazada; vencimiento no marca resuelto; renovación sin cambios no genera mensaje automáticamente; solo personas autorizadas revisan; fecha futura/inválida rechazada; reporte de demostración nunca entra en un aviso real; retirar contenido actualiza su visibilidad y avisos relacionados sin borrar auditoría.
 
 ## F5 · Integrar infraestructura en un entorno HTTPS de aceptación
+
+**Entrega real:** [candidato HTTPS, pruebas y evidencia](../milestones/F5-despliegue-entrega.md) · [Guía operativa](../../team/F5_CLOUD_OPERATIONS.md). API/web bajo un origen en Vercel, PostgreSQL/Storage privados y roles de ejecución limitados. Despliegue y worker ejecutados desde Actions; respaldo/restauración portable comprobados. F6–F7 conservan proveedores push, experiencia y aceptación física. La entrega registra el cron antes de cerrar la fase.
 
 **Entrada:** esquema y contratos estables de F1–F4; paquetes locales existentes. **Salida:** candidato real accesible por red externa, preparado para probar push sin mezclar pruebas con usuarios.
 

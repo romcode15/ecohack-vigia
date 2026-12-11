@@ -12,9 +12,17 @@ Continuación de la [preparación Supabase](F5-supabase-preparacion.md). Origen 
 - Respaldo de 35 tablas, 336 filas y 17 objetos. Restauración a una base local propia de prueba con coincidencia de todas las filas y hashes; la base temporal se eliminó y la fuente remota no se modificó.
 - Workflows de despliegue explícito y ciclo programado, con Secret/entorno separados, SHA revisado, permisos de lectura del repositorio, lease, concurrencia y timeout. Dos pruebas del constructor de artefactos y lint de las herramientas cloud aprobados.
 
-## Aceptación en curso
+## Revisión aceptada y pruebas externas
 
-Falta registrar la ejecución real de estos workflows y el candidato construido desde su SHA versionado antes de declarar el cierre de F5. Los permisos de runtime y la publicación pública se ejecutaron tras la autorización expresa del líder. La publicación de los lanzadores en `main` y los Secrets de Actions también fueron autorizados; no equivalen a promover toda la app.
+El código aceptado es `d77f80f6c6b8c88fab538cd090be23b3d4acc3a4`. [CI completo](https://github.com/romcode15/ecohack-vigia/actions/runs/48718732300) y [despliegue desde Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48719349052) terminaron correctamente. La API y el worker quedaron fijados a esa revisión. [PR #43](https://github.com/romcode15/ecohack-vigia/pull/43) depende del PR #42; ninguno se ha fusionado a `dev` por esta entrega. `main` solo recibió los dos lanzadores de infraestructura autorizados.
+
+El [primer ciclo real de Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48718683155) publicó la referencia de las 05:00 UTC. La ejecución posterior de la revisión final reconcilió la misma hora sin duplicar. El cron está activo a los minutos 07/22/37/52, pero todavía falta observar y registrar su primer evento automático `schedule` antes de cerrar la fase. Disparar manualmente el mismo archivo no prueba ese evento.
+
+[Recibo saneado del candidato](F5-cloud-evidence.json). El recorrido ciudadano se repitió sobre el candidato publicado; también se comprobaron login administrativo, cola privada y logout por HTTPS. No se insertaron, publicaron ni aprobaron reportes ficticios. No se aceptó evidencia ni se activó coordinación automáticamente.
+
+El respaldo final incluyó el administrador y las dos publicaciones reales: **35 tablas, 362 filas y 33 objetos** comparados correctamente el 11 de diciembre a las 00:18 de Ecuador. Las cifras del primer checkpoint se conservan arriba como historial, no como el tamaño actual permanente de la base.
+
+Durante la aceptación se corrigieron dos fallos: el sondeo de puertos F4 confundía `TIME_WAIT` de Linux con un servidor activo, y el verificador de despliegue comprobaba el alias antes de su propagación. El sondeo mantiene el rechazo de listeners activos; la verificación ahora espera de forma acotada y sigue exigiendo SHA/canal/runtime correctos. Cinco pruebas del constructor/verificador y el CI nuevo pasaron.
 
 ## Límites que se conservan
 

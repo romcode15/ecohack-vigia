@@ -22,6 +22,12 @@ La aplicación sigue con parámetros provisionales y emisión meteorológica des
 
 Todos los archivos `.env.*.local`, certificados locales, dumps y logs privados quedan fuera de Git. El artefacto incluye únicamente el certificado CA público verificado y código/recursos permitidos. `cloud:build` busca credenciales reales y archivos privados antes de permitir el paquete.
 
+## Panel administrativo
+
+El primer administrador cloud fue creado de forma independiente, tras elección del líder. Su usuario y contraseña generada están únicamente en `apps/api/.env.staff-cloud.local`, que no se publica ni se importa en el frontend. Abrir https://ecohack-vigia.vercel.app/admin para ingresar. Los nombres de usuario admiten letras minúsculas, números y guion bajo.
+
+Se comprobaron login, cola privada, cookie segura y logout por HTTPS sin crear ni aprobar reportes ficticios. No se concedió automáticamente permiso de evidencia ni se activó coordinación. El administrador decide después quién revisa evidencia y durante qué ventanas; las contraseñas de moderadores y sus permisos no se comparten en Git.
+
 ## Publicar un cambio
 
 1. Crear rama/PR y ejecutar el CI. Conservar migraciones aditivas, contratos 0.1.3 y `alerts-2`, y actualizar app/API de forma compatible.

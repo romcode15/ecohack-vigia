@@ -1,13 +1,13 @@
 # Arquitectura objetivo del despliegue
 
-Fecha de revisión: 10 de diciembre de 2026. **Objetivo pendiente de configurar y aceptar**. La preparación local existe; no se han creado servicios, cargado secretos ni probado proveedores reales mediante este documento. Seguir las [fases F1–F7](../project/release-v1/README.md) y la [decisión 0009](../decisions/0009-servicio-territorial-y-despliegue.md).
+Revisión: 11 de diciembre de 2026. **F5 tiene un candidato HTTPS real** en https://ecohack-vigia.vercel.app, con Supabase y Actions. [Entrega/evidencias](../project/milestones/F5-despliegue-entrega.md) · [Operación](../team/F5_CLOUD_OPERATIONS.md). Las secciones de proveedores push, Android y aceptación física continúan como objetivo F6–F7. Seguir la [ruta](../project/release-v1/README.md) y la [decisión 0009](../decisions/0009-servicio-territorial-y-despliegue.md).
 
 ## Responsabilidades
 
 | Componente | Destino propuesto | Responsabilidad y límite |
 | --- | --- | --- |
 | Web ciudadana e instalación iPhone | Vercel, exportación Expo Web | Interfaz, manifiesto y service worker Web Push. Sin acceso directo a tablas privadas |
-| API FastAPI y panel de personal | Vercel, despliegue backend separado | Lectura de resultados, reportes, revisión, suscripciones y bandeja; procesos HTTP breves |
+| API FastAPI y panel de personal | Vercel, mismo proyecto/origen que la web en F5 | Lectura de resultados, reportes, revisión, suscripciones y bandeja; procesos HTTP breves |
 | Base relacional | Supabase PostgreSQL | Datos persistentes y transacciones; permisos privados, migraciones desde el repositorio |
 | Objetos | Supabase Storage privado | Capturas, resultados, trazas y exportaciones permitidas, por hash. API controla acceso |
 | Motor territorial | GitHub Actions | Un ciclo por ejecución: captura → validación → cálculo → publicación → trabajo durable de avisos |
@@ -41,12 +41,12 @@ Etiquetar la release y guardar compatibilidad entre SHA de API, worker, contrato
 
 ## Workflows que faltan
 
-La verificación existente en `.github/workflows/dataset.yml` se conserva. Los siguientes nombres son propuestas, **no archivos ya implementados**:
+La verificación en `.github/workflows/dataset.yml` se conserva. F5 implementa `deploy-service.yml` y `refresh-risk.yml`; despacho push y APK continúan como propuestas:
 
 | Archivo propuesto | Disparo | Comprobaciones |
 | --- | --- | --- |
-| `deploy-api-web.yml` | Promoción del candidato/tag o ejecución manual controlada | Instalar versiones fijadas, verificar contrato/tipos/build, publicar API/web compatibles y smoke HTTPS. Elegir esta vía o integración Git de Vercel, evitando dos despliegues por commit |
-| `refresh-risk.yml` | `schedule` + `workflow_dispatch` | Un ciclo, concurrencia por entorno, lease DB y timeout menor a 20 min actuales, resultado saneado y aviso operativo al equipo si falla |
+| `deploy-service.yml` · F5 | Ejecución manual de SHA con CI correcto | Versiones fijadas, artefacto permitido, verificación de secretos, publicación web/API conjunta y smoke HTTPS con espera acotada de propagación del alias; no se duplica con integración Git |
+| `refresh-risk.yml` · F5 | `schedule` + `workflow_dispatch` | SHA fijado, ciclo acotado, concurrencia, lease DB y timeout de 10 minutos, resultado saneado; consultar fallos en Actions y diagnóstico |
 | `dispatch-notifications.yml` | Cadencia definida y disparo manual; tras ciclo de riesgo cuando corresponda | Trabajos persistentes, reintentos acotados, recibos, vencimiento y consentimiento. No enviar directamente contenido no auditado de eventos de PR |
 | `android-release.yml` | Release/tag aceptado | Generar APK con package/firma definidos, verificar instalación, guardar hash y artefacto; nada de claves dentro del repositorio |
 

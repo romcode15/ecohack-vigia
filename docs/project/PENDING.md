@@ -1,6 +1,6 @@
 # Pendientes del proyecto
 
-Actualizado el 10 de diciembre de 2026. La [ruta de release F1–F7](release-v1/README.md) es el plan vigente; [STATUS](STATUS.md) indica qué está implementado. **F1–F4 están implementadas localmente; F5–F7 pendientes**, sin calendario impuesto. La bandeja privada incluye avisos del modelo e incidentes revisados; push y servicios cloud todavía no están habilitados.
+Actualizado el 11 de diciembre de 2026. La [ruta F1–F7](release-v1/README.md) sigue vigente; [STATUS](STATUS.md) registra implementación y pruebas. F1–F4 están integradas en el candidato cloud de F5; F6–F7 siguen pendientes. La bandeja privada incluye avisos del modelo e incidentes revisados. Web/API, Supabase y worker ya se comprobaron con proveedores reales; el cierre F5 registra el primer disparo programado. Push todavía no está habilitado.
 
 | Fase | Trabajo | Condición de cierre |
 | --- | --- | --- |
@@ -8,11 +8,11 @@ Actualizado el 10 de diciembre de 2026. La [ruta de release F1–F7](release-v1/
 | F2 · completada localmente | Instalaciones, suscripciones y preferencias | [Entrega F2](milestones/F2-instalaciones-suscripciones.md): paridad SQLite/PostgreSQL, consentimiento, baja/rotación, HTTP real y navegador conectado a FastAPI/PostgreSQL; nombres permanecen locales |
 | F3 · completada localmente | Estados, avisos, bandeja y outbox | [Entrega F3](milestones/F3-avisos-bandeja-outbox.md): reglas versionadas, historial propio, destinatarios, recuperación e integridad; cola de prueba sin proveedor |
 | F4 · completada localmente | Evidencia y vigencia de incidentes notificables | [Entrega F4](milestones/F4-evidencia-incidentes.md): permisos, coordinación, renovación, vencimiento, resolución y retirada; aceptación por HTTP y navegador con PostgreSQL aislado |
-| F5 · en curso | Integración HTTPS de aceptación | [PostgreSQL 0006 y Storage privado comprobados](milestones/F5-supabase-preparacion.md); faltan API/web HTTPS, roles de ejecución, cron y respaldo/restauración con proveedores reales |
+| F5 · aceptación final | Infraestructura HTTPS real | [Web/API, roles, Storage, motor y respaldo/restauración comprobados](milestones/F5-despliegue-entrega.md); registrar el cron antes del cierre |
 | F6 | Android nativo y Web Push | Recepción real con app cerrada en APK Android y web instalada iPhone; consentimiento, errores, recibos y enlaces comprobados |
 | F7 | Experiencia final, aceptación y publicación | Lenguaje comprensible, dispositivos reales, CI, recuperación y release compatible; promoción del candidato aceptado |
 
-La siguiente implementación es F5: integración HTTPS, persistencia/objetos privados, worker y recuperación con proveedores reales. Seguir antes la [actualización F4](../team/F4_INCIDENTS_LOCAL.md) de cada copia local. Identidad de app, revisión de textos y experiencia ciudadana pueden adelantarse; los identificadores se fijan antes de generar credenciales nativas. Los detalles están en la ruta, el [contrato de avisos](../contracts/avisos-notificaciones-v1.md) y la [arquitectura](../deployment/ARCHITECTURE.md).
+La siguiente implementación es F6: identidad nativa, APK y entrega real Android/Web Push, usando la bandeja y outbox existentes. Conservar la [operación F5](../team/F5_CLOUD_OPERATIONS.md) y seguir la [actualización F4](../team/F4_INCIDENTS_LOCAL.md) de cada copia local. F7 conserva el lenguaje ciudadano, revisión de textos y aceptación física. Los detalles están en la ruta, el [contrato de avisos](../contracts/avisos-notificaciones-v1.md) y la [arquitectura](../deployment/ARCHITECTURE.md).
 
 ## Alcance de publicación
 
