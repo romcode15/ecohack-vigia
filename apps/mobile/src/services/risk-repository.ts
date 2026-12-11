@@ -159,13 +159,14 @@ export async function loadReports(serverUrl: string, mode: ReportMode, territory
 }
 export async function sendReport(serverUrl: string, report: {
   hazard: ReportCategory; description: string; cell_id: string; reported_at: string; data_mode: ReportMode; submission_key?: string;
-}, signal: AbortSignal): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode;
+}, signal: AbortSignal, authorization?: { headers: Record<string, string>; credentials: 'include' | 'omit' }): Promise<{ report_id: string; status: 'received'; data_mode: ReportMode;
+  receipt_tracking?: boolean;
   publication_status?: 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'demonstration' }> {
   assertReportChannel(report.data_mode);
   let response: Response;
   try {
     response = await fetch(normalizeApiUrl(serverUrl) + '/api/v1/reports', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report), signal,
+      ...(authorization || {}), method: 'POST', headers: { 'Content-Type': 'application/json', ...authorization?.headers }, body: JSON.stringify(report), signal,
     });
   } catch (error) {
     if (signal.aborted) throw new Error('El envío tardó demasiado. Revisa la conexión y vuelve a intentar.');
@@ -178,6 +179,7 @@ export async function sendReport(serverUrl: string, report: {
   const body = await response.json();
   if (typeof body?.report_id !== 'string' || !/^rep_[a-f0-9]{32}$/.test(body.report_id)
     || body.status !== 'received' || body.data_mode !== report.data_mode
+    || (body.receipt_tracking !== undefined && typeof body.receipt_tracking !== 'boolean')
     || (body.publication_status !== undefined && !['pending', 'approved', 'rejected', 'withdrawn', 'demonstration'].includes(body.publication_status))) throw new Error('La confirmación del servidor no es válida.');
   return body;
 }

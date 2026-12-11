@@ -65,7 +65,7 @@ def test_sqlite_v7_to_v8_preserves_existing_f3_deliveries_and_foreign_keys(tmp_p
     check_existing_alert_after_upgrade(store, token, now, before)
     with store.connection() as db:
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 9
         assert db.execute("SELECT count(*) FROM incidents").fetchone()[0] == 0
 
 
@@ -81,5 +81,5 @@ def test_postgres_0005_to_0006_preserves_existing_f3_deliveries(postgres_schema,
     token, _ = link(store)
     _, now = run_eval(store)
     before = snapshot(store)
-    assert migrate(postgres_schema)["applied"] == ["0006"]
+    assert migrate(postgres_schema)["applied"] == ["0006", "0007"]
     check_existing_alert_after_upgrade(store, token, now, before)

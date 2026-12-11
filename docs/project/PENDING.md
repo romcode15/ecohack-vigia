@@ -16,6 +16,8 @@ La siguiente implementación de F6 conecta proveedores de Android/Web Push, usan
 
 ## Alcance de publicación
 
+Los [avisos internos 0.1.2](milestones/avisos-internos-v012.md) y Mis reportes añaden entrega visible con la app activa. No cierran F6 push: no vibran ni aparecen con la app cerrada. Revisar aceptación física, política Gemini y fotos como trabajos separados. Las migraciones de cada copia son explícitas; [contrato y transición cloud](../contracts/report-receipts-v1.md).
+
 Prevención en la geometría aceptada del sector del río Damas, en Alluriquín; gestión de reportes en toda la provincia. La gestión provincial no amplía la estimación preventiva ni promete atención institucional. El producto se preparará como aplicación real con cobertura delimitada, según la [decisión 0009](../decisions/0009-servicio-territorial-y-despliegue.md).
 
 Los avisos y push dejan de figurar como extras posteriores. Cambiar etiquetas «demo/piloto» no reemplaza completar el recorrido operativo ni permite ocultar parámetros provisionales, emisión desconocida o límites de cobertura.
