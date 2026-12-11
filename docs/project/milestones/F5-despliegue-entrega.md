@@ -22,6 +22,8 @@ La prueba inicial de ese reloj produjo HTTP 204 y un [ciclo real correcto](https
 
 **Cierre técnico F5:** el [ciclo automático del transporte definitivo](https://github.com/romcode15/ecohack-vigia/actions/runs/48727258275) terminó correctamente el 11 de diciembre a las 01:18 de Ecuador. Reconcilió la publicación vigente de las 06:00 UTC sin duplicados. Se comprobó el recibo del reloj, HTTP 204, artefacto de Actions y estado operativo público, sin reportes ficticios ni envíos externos. El programador permanente queda activo; F6 y F7 continúan pendientes.
 
+Además, el [primer ciclo de la cadencia permanente](https://github.com/romcode15/ecohack-vigia/actions/runs/48727725562) terminó correctamente a las 01:22 de Ecuador: job `vigia-worker`, HTTP 204 y reconciliación sin duplicados. A continuación pasaron otra vez la consulta de cuatro capas con el cliente móvil y el recorrido ciudadano en navegador real, sin interceptar la API ni crear reportes.
+
 [Recibo saneado del candidato](F5-cloud-evidence.json). El recorrido ciudadano se repitió sobre el candidato publicado; también se comprobaron login administrativo, cola privada y logout por HTTPS. No se insertaron, publicaron ni aprobaron reportes ficticios. No se aceptó evidencia ni se activó coordinación automáticamente.
 
 El respaldo final incluyó el administrador y las dos publicaciones reales: **35 tablas, 362 filas y 33 objetos** comparados correctamente el 11 de diciembre a las 00:18 de Ecuador. Las cifras del primer checkpoint se conservan arriba como historial, no como el tamaño actual permanente de la base.
