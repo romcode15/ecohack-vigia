@@ -1,0 +1,57 @@
+name: Publicar servicio revisado
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: SHA completo que pasó CI y se desea desplegar
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: vigia-vercel-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: vigia-cloud
+    steps:
+      - name: Check explicit revision
+        env:
+          REVISION: ${{ inputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/dataset.yml/runs?head_sha=$REVISION&per_page=30" --jq '.workflow_runs | any(.conclusion == "success")' | grep -qx true
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install uv==0.13.13
+      - run: uv sync --project apps/api --locked --no-dev --group postgres
+      - run: npm ci --ignore-scripts
+      - run: npm --prefix apps/mobile ci
+      - run: npm run test:cloud
+      - name: Build allowlisted web and API
+        env:
+          REVISION: ${{ inputs.revision }}
+          WEB_ORIGIN: ${{ vars.VIGIA_WEB_ORIGIN }}
+        run: npm run cloud:build -- --origin "$WEB_ORIGIN" --output tmp/cloud-service --revision "$REVISION"
+      - name: Install pinned deployment CLI
+        run: npm install --global vercel@69.0.0
+      - name: Deploy artifact and verify read-only HTTPS
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VIGIA_WEB_ORIGIN: ${{ vars.VIGIA_WEB_ORIGIN }}
+        run: node scripts/deploy-service.mjs --directory tmp/cloud-service
