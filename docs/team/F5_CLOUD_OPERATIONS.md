@@ -50,9 +50,11 @@ La salida debe ser una carpeta nueva dentro de `tmp`. No ejecutar el build norma
 
 El lanzador debe existir en la rama predeterminada `main`; el código ejecutado se fija mediante `VIGIA_RELEASE_SHA`. Publicar ese archivo operativo no promueve toda la app a `main`. `VIGIA_WORKER_ENABLED=false` detiene los siguientes ciclos sin borrar publicaciones ni reportes. El workflow verifica la CA y usa TLS completo.
 
-GitHub puede demorar o descartar un disparo programado. El cron expresa intentos; no garantiza disponibilidad continua ni una alarma inmediata. Las capas vencen al terminar su hora de referencia: habrá falta de estimación entre ese vencimiento y una nueva publicación si el ciclo llega después. Nunca ampliar fechas para ocultar ese intervalo.
+GitHub puede demorar o descartar un disparo programado. Se activó además un [programador de respaldo en Supabase](../deployment/SCHEDULER.md), con token restringido en Vault y la misma cadencia. El cálculo continúa en Actions. El respaldo se comprobó desde el reloj real, no solo con un despacho manual. El cron expresa intentos; no garantiza disponibilidad continua ni una alarma inmediata. Las capas vencen al terminar su hora de referencia: habrá falta de estimación entre ese vencimiento y una nueva publicación si el ciclo llega después. Nunca ampliar fechas para ocultar ese intervalo.
 
 Consultar `/api/v1/pipeline/status` y el último run de Actions. `/health` puede responder 200 mientras `/ready` responde 503 porque no hay prevención vigente. Los reportes siguen funcionando si su almacenamiento está disponible. Los resultados saneados del ciclo se guardan como artefactos; no se suben capturas crudas o bases privadas al repositorio.
+
+El campo heredado `capabilities.scheduled_updates=false` de `/api/v1/status` indica que la API no incorpora un temporizador propio; no monitoriza el reloj externo de Supabase/Actions. Usar los registros del programador y la vigencia del pipeline para comprobar esa operación.
 
 ## Respaldo y restauración comprobable
 

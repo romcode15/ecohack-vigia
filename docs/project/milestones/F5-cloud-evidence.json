@@ -1,6 +1,6 @@
 {
   "schema_version": "f5-cloud-evidence-1",
-  "checked_at": "2026-12-11T05:25:10.001Z",
+  "checked_at": "2026-12-11T06:20:05.203789+00:00",
   "timezone": "America/Guayaquil",
   "source_sha": "d77f80f6c6b8c88fab538cd090be23b3d4acc3a4",
   "origin": "https://ecohack-vigia.vercel.app",
@@ -22,7 +22,7 @@
       ".github/workflows/refresh-risk.yml",
       ".github/workflows/deploy-service.yml"
     ],
-    "worker_enabled": false
+    "worker_enabled": true
   },
   "manual_worker": {
     "workflow_url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48718683155",
@@ -51,7 +51,98 @@
   },
   "scheduled_worker": {
     "workflow_state": "active",
-    "first_automatic_run_observed": false
+    "first_automatic_run_observed": true,
+    "trigger": "supabase_pg_cron",
+    "github_event": "workflow_dispatch",
+    "native_github_schedule_observed": false,
+    "workflow_url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48727258275",
+    "cycle": {
+      "checked_at": "2026-12-11T06:18:47.908019+00:00",
+      "code_revision": "d77f80f6c6b8c88fab538cd090be23b3d4acc3a4",
+      "cycle": {
+        "status": "already_published",
+        "reference": "2026-12-11T06:00:00.000Z",
+        "run": "20261211T060919649765Z"
+      },
+      "alerts": {
+        "evaluations": [],
+        "push_enabled": false
+      },
+      "notification_transport": "test_only",
+      "provider_requests_sent": 0
+    },
+    "scheduler_receipt": {
+      "checked_at": "2026-12-11T06:18:32.538369+00:00",
+      "jobs": [
+        {
+          "id": 1,
+          "name": "vigia-worker",
+          "schedule": "7,22,37,52 * * * *",
+          "active": true
+        }
+      ],
+      "runs": [
+        {
+          "job_id": 3,
+          "run_id": 2,
+          "status": "succeeded",
+          "start": "2026-12-11 06:18:23.157754+00:00",
+          "end": "2026-12-11 06:18:24.339252+00:00"
+        },
+        {
+          "job_id": 2,
+          "run_id": 1,
+          "status": "succeeded",
+          "start": "2026-12-11 06:12:29.164497+00:00",
+          "end": "2026-12-11 06:12:29.179078+00:00"
+        }
+      ],
+      "requests": [
+        {
+          "id": 1000,
+          "at": "2026-12-11 06:18:24.335463+00:00",
+          "source": "proof",
+          "http_status": 204,
+          "timed_out": null,
+          "has_error": false,
+          "transport": "http"
+        },
+        {
+          "id": 1,
+          "at": "2026-12-11 06:12:29.175842+00:00",
+          "source": "proof",
+          "http_status": 204,
+          "timed_out": false,
+          "has_error": false,
+          "transport": "pg_net"
+        }
+      ]
+    },
+    "permissions": {
+      "vigia_api_runtime": {
+        "ops_schema_usage": false,
+        "can_execute_dispatch": false,
+        "can_read_vault": false
+      },
+      "vigia_worker_runtime": {
+        "ops_schema_usage": false,
+        "can_execute_dispatch": false,
+        "can_read_vault": false
+      },
+      "anon": {
+        "ops_schema_usage": false,
+        "can_execute_dispatch": false,
+        "can_read_vault": false
+      },
+      "authenticated": {
+        "ops_schema_usage": false,
+        "can_execute_dispatch": false,
+        "can_read_vault": false
+      }
+    },
+    "token_expires_at": "2027-01-10T06:09:12Z",
+    "credential_transport": "bounded_http_without_shared_queue",
+    "cadence": "7,22,37,52 * * * *"
   },
   "roles": {
     "api_worker_separate": true,
@@ -116,9 +207,9 @@
   "recovery": {
     "read_only_mobile_client_verified": true,
     "layers": 4,
-    "run": "20261211T051108061825Z",
-    "reference_time": "2026-12-11T05:00:00.000Z",
-    "valid_until": "2026-12-11T06:00:00.000Z"
+    "run": "20261211T060919649765Z",
+    "reference_time": "2026-12-11T06:00:00.000Z",
+    "valid_until": "2026-12-11T07:00:00.000Z"
   },
   "backup": {
     "checked_at": "2026-12-11T05:18:11.653067+00:00",
@@ -146,7 +237,7 @@
   "local_private_accounts_or_reports_imported": false,
   "physical_device_acceptance": false,
   "push_delivery_acceptance": false,
-  "f5_complete": false,
+  "f5_complete": true,
   "source_pull_requests": {
     "f1_f4": 42,
     "f5": 43,
