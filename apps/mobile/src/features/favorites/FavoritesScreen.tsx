@@ -14,12 +14,14 @@ import { demoServerUrl, normalizeApiUrl } from '../../services/risk-repository';
 import { InstallationSyncCard } from './InstallationSyncCard';
 import { geographicReference } from '../../domain/zone-reference.ts';
 import { horizonText } from '../../domain/presentation.ts';
+import { useAppearance } from '../../state/AppearanceProvider';
 
 function demoServerUrlSafe(apiUrl: string): string {
   try { return demoServerUrl(apiUrl); } catch { return 'el puerto 8001'; }
 }
 
 function FavoriteCard({ favorite }: { favorite: Favorite }) {
+  useAppearance();
   const app = useVigia();
   const [label, setLabel] = useState(favorite.label);
   const [notice, setNotice] = useState('');
@@ -83,6 +85,7 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
 }
 
 export function InternalSettings() {
+  useAppearance();
   const app = useVigia();
   const [url, setUrl] = useState(app.apiUrl);
   const [urlError, setUrlError] = useState<string | null>(null);
@@ -161,6 +164,7 @@ export function InternalSettings() {
 }
 
 export default function FavoritesScreen() {
+  useAppearance();
   const app = useVigia();
   return <Screen eyebrow="MIS ZONAS" title="Lugares que te importan."
     description={'Guarda hasta ' + MAX_FAVORITES + ' zonas desde Inicio. Los nombres personales solo quedan en este dispositivo.'}>

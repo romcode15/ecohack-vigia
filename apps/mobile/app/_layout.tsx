@@ -1,11 +1,13 @@
 import { useFonts } from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BrandSplash } from '../src/features/splash/BrandSplash';
 import { AppProvider } from '../src/state/AppProvider';
+import { AppearanceProvider, useAppearance } from '../src/state/AppearanceProvider';
 import { colors } from '../src/theme';
 export { ErrorBoundary } from 'expo-router';
 
@@ -25,11 +27,19 @@ export default function RootLayout() {
     return () => clearTimeout(fallback);
   }, [loaded, error, hideNativeSplash]);
   if (!loaded && !error) return null;
-  return <SafeAreaProvider><AppProvider>
-    <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.brand } }}>
+  return <SafeAreaProvider><AppearanceProvider><AppProvider>
+    <ThemedNavigation>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }}><Stack.Screen name="(tabs)" /></Stack>
       {!splashDone && <BrandSplash onShown={hideNativeSplash} onDone={finishSplash} />}
-    </ThemeProvider>
-  </AppProvider></SafeAreaProvider>;
+    </ThemedNavigation>
+  </AppProvider></AppearanceProvider></SafeAreaProvider>;
+}
+
+/** Tema de la navegación (fondo entre pantallas) según el modo claro u oscuro elegido. */
+function ThemedNavigation({ children }: { children: ReactNode }) {
+  const { dark } = useAppearance();
+  const base = dark ? DarkTheme : DefaultTheme;
+  return <ThemeProvider value={{ ...base, colors: { ...base.colors, background: colors.background, card: colors.paper,
+    text: colors.ink, border: colors.line, primary: colors.brand } }}>{children}</ThemeProvider>;
 }

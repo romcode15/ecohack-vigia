@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useAppearance } from '../../state/AppearanceProvider';
 import { Body, Card, Disclosure, Label, SectionTitle, Tag, s } from '../../components/ui';
 import { formatTime, isExpired, levelColors, levelLabels, levelTagBackgrounds,
   levelTextColors, viewLevel } from '../../domain/risk.ts';
@@ -7,7 +8,7 @@ import { dataAge } from '../../domain/presentation.ts';
 import { levelAdvice, levelHeadline, periodText, plainReasonText } from '../../domain/zone-summary.ts';
 import { geographicReference, zoneLabel, zoneReferenceSource } from '../../domain/zone-reference.ts';
 import type { RiskCell, RiskCollection } from '../../domain/risk.ts';
-import { colors } from '../../theme';
+import { colors, fs, themed } from '../../theme';
 
 /**
  * Ficha de una zona. Arriba va lo que la persona necesita (nivel, qué significa y qué hacer);
@@ -16,6 +17,7 @@ import { colors } from '../../theme';
 export const CellCard = memo(function CellCard({ data, cell, asOf, compact = false }: {
   data: RiskCollection; cell: RiskCell; asOf: string; compact?: boolean;
 }) {
+  useAppearance();
   const level = viewLevel(cell, asOf);
   const p = cell.properties;
   const meta = data.metadata;
@@ -108,11 +110,11 @@ export const CellCard = memo(function CellCard({ data, cell, asOf, compact = fal
   </Card>;
 });
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   summary: { borderLeftWidth: 5, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, gap: 4 },
-  headline: { fontSize: 18, lineHeight: 24, fontWeight: '800' },
-  period: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: '600' },
-  advice: { color: colors.ink, fontSize: 15, lineHeight: 22 },
+  headline: { fontSize: fs(18), lineHeight: fs(24), fontWeight: '800' },
+  period: { color: colors.ink, fontSize: fs(14), lineHeight: fs(20), fontWeight: '600' },
+  advice: { color: colors.ink, fontSize: fs(15), lineHeight: fs(22) },
   group: { gap: 6, paddingTop: 4 },
-  tech: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-});
+  tech: { color: colors.muted, fontSize: fs(12), lineHeight: fs(18) },
+}));

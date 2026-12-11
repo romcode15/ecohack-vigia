@@ -23,6 +23,14 @@ test('El cliente rechaza reportes de otro modo, zonas ajenas y duplicados', () =
   assert.throws(() => parseReportPage({ ...page, reports: [{ ...row, cell_id: 'fake' }] }, 'real', territory));
   assert.throws(() => parseReportPage({ ...page, reports: [{ ...row, data_mode: 'demonstration' }] }, 'real', territory));
 });
+test('Socavón y Otro son categorías válidas; una categoría desconocida se rechaza', () => {
+  const row = { report_id: 'rep_' + 'b'.repeat(32), hazard: 'sinkhole', cell_id: territory.features[0].id,
+    reported_at: now, received_at: now, review_status: 'pending', data_mode: 'real',
+    publication_status: 'approved', moderation_source: 'staff' };
+  const page = h => ({ reports: [{ ...row, hazard: h }], data_mode: 'real', generated_at: now, next_cursor: null, review_available: false });
+  for (const h of ['flood', 'landslide', 'road', 'sinkhole', 'other']) assert.ok(parseReportPage(page(h), 'real', territory));
+  assert.throws(() => parseReportPage(page('volcano'), 'real', territory));
+});
 import { prepareReport } from '../apps/mobile/src/domain/report-submission.ts';
 
 test('Un reintento conserva clave y fecha; cambiar contenido o servidor crea otro envío', () => {

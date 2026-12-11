@@ -158,6 +158,16 @@ def test_modes_categories_and_pagination_never_mix(client):
     assert client.get("/api/v1/reports").status_code == 422
 
 
+def test_sinkhole_and_other_categories_are_accepted_and_filtered(client):
+    for hazard in ("sinkhole", "other"):
+        body = report(data_mode="demonstration", hazard=hazard)
+        assert client.post("/api/v1/reports", json=body).status_code == 201
+        params = {"data_mode": "demonstration", "hazard": hazard}
+        rows = client.get("/api/v1/reports", params=params).json()["reports"]
+        assert [r["hazard"] for r in rows] == [hazard]
+    assert client.post("/api/v1/reports", json=report(hazard="volcano")).status_code == 422
+
+
 def test_province_contains_concordia_and_accepts_reports_without_preventive_data(client):
     territory = client.get("/api/v1/report-zones").json()
     concordia = h3.latlng_to_cell(-0.003, -79.383, 7)

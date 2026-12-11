@@ -1,6 +1,6 @@
 import { leafletCss, leafletJs } from '../../generated/leaflet-assets.ts';
 import type { RiskCollection } from '../../domain/risk.ts';
-import { viewLevel } from '../../domain/risk.ts';
+import { levelColors, viewLevel } from '../../domain/risk.ts';
 
 export function mapLevels(data: RiskCollection, asOf: string) {
   return Object.fromEntries(data.features.map(cell => [cell.id, viewLevel(cell, asOf)]));
@@ -14,6 +14,8 @@ export function mapPayload(
     type: 'vigia:render' as const,
     collection: data,
     levels: mapLevels(data, asOf),
+    // Colores de nivel vigentes (estándar o para daltonismo).
+    palette: { ...levelColors },
     selectedId,
     showTiles,
     centerSelected: Boolean(options.centerSelected),
@@ -27,6 +29,7 @@ export function mapUpdatePayload(
   return {
     type: 'vigia:update' as const,
     levels: mapLevels(data, asOf),
+    palette: { ...levelColors },
     selectedId,
     showTiles,
     centerSelected: Boolean(options.centerSelected),
@@ -119,6 +122,7 @@ html,body,#map{height:100%;width:100%;margin:0}
   window.vigiaRender=function(payload){
     if(!payload||(payload.type!=='vigia:render'&&payload.type!=='vigia:update'))return;
     selected=payload.selectedId;
+    if(payload.palette)colors=payload.palette;
     syncTiles(Boolean(payload.showTiles));
     if(payload.type==='vigia:render'&&payload.collection){
       var next=payload.collection.features.map(function(f){return f.id;}).join(',');

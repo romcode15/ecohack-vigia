@@ -8,8 +8,10 @@ import { IncidentSummary } from '../../components/IncidentSummary';
 import { effectLabels } from '../../domain/incidents.ts';
 import { useVigia } from '../../state/AppProvider';
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
+import { useAppearance } from '../../state/AppearanceProvider';
 
 export default function AlertsScreen() {
+  useAppearance();
   const app = useVigia(), sync = app.installationSync;
   const params = useLocalSearchParams<{ event?: string }>();
   const [revision, setRevision] = useState(0);

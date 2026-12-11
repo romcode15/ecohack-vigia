@@ -89,16 +89,16 @@ test('REP-01/04 formulario conserva borrador y reintenta la misma identidad sin 
   await page.getByRole('button', { name: 'Elegir zona en lista accesible', exact: true }).click();
   await page.getByRole('button', { name: 'Zona provincial 20', exact: true }).click();
   await page.getByRole('button', { name: 'Continuar con descripción', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Enviar reporte real', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Enviar reporte', exact: true })).toBeDisabled();
   const description = page.getByRole('textbox', { name: 'Descripción sin datos personales', exact: true });
   await description.fill('Prueba aislada del formulario, no es un incidente real.');
   await page.getByRole('button', { name: 'Volver a ubicación', exact: true }).click();
   await page.getByRole('button', { name: 'Continuar con descripción', exact: true }).click();
   await expect(description).toHaveValue('Prueba aislada del formulario, no es un incidente real.');
-  await page.getByRole('button', { name: 'Enviar reporte real', exact: true }).click();
+  await page.getByRole('button', { name: 'Enviar reporte', exact: true }).click();
   await expect(page.getByText(/No se pudo conectar con el servidor para enviar/)).toBeVisible();
   await expect(page.getByText('REPORTE REAL RECIBIDO', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Enviar reporte real', exact: true }).click();
+  await page.getByRole('button', { name: 'Enviar reporte', exact: true }).click();
   await expect(page.getByText(/Recibido para moderación. Aún no aparece públicamente/)).toBeVisible();
   expect(submissions).toHaveLength(2);
   expect(submissions[0]).toEqual(submissions[1]);
@@ -224,4 +224,33 @@ test('A11Y-01 web estrecha: teclado, encabezados, zoom y lista alternativa', asy
       })));
       throw error;
     });
+});
+
+test('A11Y-02 apariencia: botón de tema en el encabezado y bolita de accesibilidad con daltonismo y letra grande', async ({ page }) => {
+  await api(page);
+  await page.goto('/favorites');
+  await expect(page.getByRole('progressbar', { name: 'Vigía. Cargando la información de tu zona.', exact: true })).toHaveCount(0);
+  const title = page.getByRole('heading', { name: 'Lugares que te importan.', exact: true });
+  const sizeBefore = await title.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  // Botón del encabezado: luna para oscuro, sol para claro.
+  await page.getByRole('button', { name: 'Cambiar a modo oscuro', exact: true }).click();
+  await expect(title).toHaveCSS('color', 'rgb(227, 238, 232)');
+  await expect(page.getByRole('button', { name: 'Cambiar a modo claro', exact: true })).toBeVisible();
+  // Bolita flotante: abre el panel con las opciones.
+  await page.getByRole('button', { name: 'Abrir opciones de accesibilidad', exact: true }).click();
+  await page.getByRole('radio', { name: 'Para daltonismo', exact: true }).click();
+  await page.getByRole('radio', { name: 'Muy grande', exact: true }).click();
+  await page.screenshot({ path: 'tmp/citizen-browser-accesibilidad.png' });
+  await page.getByRole('button', { name: 'Listo', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Para daltonismo', exact: true })).toHaveCount(0);
+  await expect.poll(() => title.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(sizeBefore * 1.25);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Cambiar a modo claro', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir opciones de accesibilidad', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Oscuro', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: 'Para daltonismo', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: 'Muy grande', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('radio', { name: 'Claro', exact: true }).click();
+  await page.getByRole('button', { name: 'Listo', exact: true }).click();
+  await expect(title).toHaveCSS('color', 'rgb(24, 61, 50)');
 });
