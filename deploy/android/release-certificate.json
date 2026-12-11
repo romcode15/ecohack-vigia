@@ -1,0 +1,7 @@
+{
+  "schema_version": "android-certificate-1",
+  "package": "com.vigia.app",
+  "sha256": "7114f4a8e4ceb181bbf3c06b4948af7e45bffe2944d45097ca9bc719bdafc891",
+  "key_algorithm": "RSA-3072",
+  "alias": "vigia-release"
+}

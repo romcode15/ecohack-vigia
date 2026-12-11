@@ -77,11 +77,11 @@ const reportsUrl = 'data:text/javascript,' + encodeURIComponent(
 const riskMod = await import(riskUrl);
 const reportsMod = await import(reportsUrl);
 const riskMapDocMod = await loadTsModule('apps/mobile/src/features/risk/map-document.ts', {
-  "'../../generated/leaflet-assets'": JSON.stringify(leafletModUrl),
+  "'../../generated/leaflet-assets.ts'": JSON.stringify(leafletModUrl),
   "'../../domain/risk.ts'": JSON.stringify(riskUrl),
 });
 const reportMapDocMod = await loadTsModule('apps/mobile/src/features/reports/report-map-document.ts', {
-  "'../../generated/leaflet-assets'": JSON.stringify(leafletModUrl),
+  "'../../generated/leaflet-assets.ts'": JSON.stringify(leafletModUrl),
   "'../../domain/reports.ts'": JSON.stringify(reportsUrl),
 });
 

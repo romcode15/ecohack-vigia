@@ -1,4 +1,4 @@
-import { leafletCss, leafletJs } from '../../generated/leaflet-assets';
+import { leafletCss, leafletJs } from '../../generated/leaflet-assets.ts';
 import type { RiskCollection } from '../../domain/risk.ts';
 import { viewLevel } from '../../domain/risk.ts';
 
@@ -56,6 +56,7 @@ export function mapDocument(reducedMotion = false): string {
   const anim = !reducedMotion;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="referrer" content="origin">
 <style>${leafletCss}
 html,body,#map{height:100%;width:100%;margin:0}
 #map{background-color:#EAF0E5;background-image:linear-gradient(#dce6d8 1px,transparent 1px),linear-gradient(90deg,#dce6d8 1px,transparent 1px);background-size:30px 30px}
@@ -91,8 +92,8 @@ html,body,#map{height:100%;width:100%;margin:0}
         maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
         keepBuffer:1
       });
-      base.on('tileerror',function(){if(tileState!=='error'){tileState='error';send({type:'vigia:tiles',status:'error'});}});
-      base.on('tileload',function(){if(tileState!=='ok'){tileState='ok';send({type:'vigia:tiles',status:'ok'});}});
+      base.on('tileerror',function(){if(tileState!=='error'){tileState='error';map.removeLayer(base);send({type:'vigia:tiles',status:'error'});}});
+      base.on('tileload',function(){if(tileState!=='error'&&tileState!=='ok'){tileState='ok';send({type:'vigia:tiles',status:'ok'});}});
       base.addTo(map);
     }else if(!showTiles&&base){
       map.removeLayer(base);base=null;tileState='';

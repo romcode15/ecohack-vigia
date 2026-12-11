@@ -1,6 +1,6 @@
 # Vigía · Página de descarga
 
-Sitio estático en Astro para que el jurado del EcoHack ESPE 2026 escanee un QR, abra la página y descargue el APK de Vigía v1.0.
+Sitio estático en Astro para abrir Vigía en web o descargar Android. Proyecto Vercel separado: https://vigia-descargas.vercel.app. [Guía vigente de publicación, firma y recuperación](../../docs/team/ANDROID_LANDING.md).
 
 ## Desarrollo
 
@@ -18,16 +18,16 @@ Todo lo editable está en `src/config.ts`:
 
 | Constante | Uso |
 | --- | --- |
-| `APK_URL` | Archivo del GitHub Release `v1.0.0`. Subir el APK con el nombre exacto `vigia-v1.0.apk` |
+| `APK_URL` | Asset definido por `deploy/android/release.json`, actualmente `v0.1.0/vigia-v0.1.0.apk` |
+| `APK_AVAILABLE` | Solo se habilita tras verificar la release real mediante el workflow |
+| `WEB_APP_URL` | Aplicación pública para iPhone y computadoras |
 | `SITE_URL` | URL del QR y de Open Graph. En Vercel se toma sola de `VERCEL_PROJECT_PRODUCTION_URL`; se puede fijar con la variable `PUBLIC_SITE_URL` |
 | `APK_SIZE` | Tamaño mostrado bajo el botón, por ejemplo `'~12 MB'`. Vacío hasta tener el APK real |
-| `ANDROID_MIN` | Expo SDK 58 compila con minSdk 24 (Android 7.0) |
+| `ANDROID_MIN` | Compatibilidad real inspeccionada en el APK firmado |
 
 ## Despliegue en Vercel
 
-1. En vercel.com, **Add New → Project** e importar `romcode15/ecohack-vigia`.
-2. **Root Directory**: `apps/landing`. Vercel detecta Astro (build `npm run build`, salida `dist`).
-3. Opcional: en **Settings → Domains** usar `vigia-app.vercel.app` si está libre. El QR se regenera en cada build con el dominio de producción, así que no hay que cambiar el código.
+El proyecto `vigia-descargas` sirve el resultado estático de Astro y se publica con `deploy-landing.yml`. No importar el repositorio de nuevo ni cambiar el proyecto de la API. El workflow usa el SHA revisado, comprueba la release y configura el dominio del QR.
 
 Para comprobar la vista previa al compartir por WhatsApp, abrir la URL en https://www.opengraph.xyz o enviar el enlace en un chat.
 

@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { CitizenReport } from '../../domain/reports.ts';
 import { tileErrorFromMessage } from '../risk/map-document';
 import {
-  reportMapDocument, reportMapInitPayload, reportMapUpdatePayload,
+  reportMapInitPayload, reportMapUpdatePayload,
 } from './report-map-document';
 import type { ReportMapProps } from './ReportMap';
 
@@ -13,7 +13,7 @@ export default memo(function ReportMap({
   const [readyEpoch, setReadyEpoch] = useState(0);
   const initSent = useRef(false);
   const lastReports = useRef<CitizenReport[] | null>(null);
-  const document = useMemo(() => reportMapDocument(reducedMotion), [reducedMotion]);
+  const document = useMemo(() => '/maps/reports' + (reducedMotion ? '-reduced' : '') + '.html', [reducedMotion]);
   useEffect(() => { initSent.current = false; lastReports.current = null; }, [document]);
 
   const payload = useMemo(() => {
@@ -51,11 +51,11 @@ export default memo(function ReportMap({
     frame.current?.contentWindow?.postMessage(payload, '*');
   }, [readyEpoch, payload, reports]);
 
-  return <iframe ref={frame} title="Mapa provincial de reportes ciudadanos" srcDoc={document}
+  return <iframe ref={frame} title="Mapa provincial de reportes ciudadanos" src={document} referrerPolicy="origin"
     onLoad={() => {
       initSent.current = false;
       lastReports.current = null;
       setReadyEpoch(value => value + 1);
-    }} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+    }}
     style={{ height: 330, width: '100%', border: 0, borderRadius: 17 }} />;
 });

@@ -1,9 +1,9 @@
 ---
 import HexPattern from './HexPattern.astro';
-import { ANDROID_MIN, APK_SIZE, APK_URL, VERSION } from '../config';
+import { ANDROID_MIN, APK_AVAILABLE, APK_SIZE, APK_URL, VERSION, WEB_APP_URL, RELEASE_URL } from '../config';
 
 const steps = [
-  'Toca "Descargar APK" en este dispositivo.',
+  'Toca "Descargar para Android" en este dispositivo.',
   'Abre el archivo descargado desde la notificación o la carpeta Descargas.',
   'Si Android lo pide, permite instalar desde fuentes desconocidas para tu navegador o gestor de archivos.',
   'Instala y abre Vigía.',
@@ -13,9 +13,19 @@ const steps = [
   <HexPattern />
   <div class="container download-inner">
     <p class="eyebrow">Descarga</p>
-    <h2>Vigía v{VERSION.replace(/\.0$/, '')} para Android</h2>
-    <a class="btn btn-primary btn-xl" href={APK_URL} download><span aria-hidden="true">↓</span> Descargar APK</a>
-    <p class="meta">{[APK_SIZE, ANDROID_MIN].filter(Boolean).join(' · ')}</p>
+    <h2>Vigía v{VERSION} para Android</h2>
+    {APK_AVAILABLE ? <>
+      <a class="btn btn-primary btn-xl" href={APK_URL}><span aria-hidden="true">↓</span> Descargar para Android</a>
+      <p class="meta">{[APK_SIZE, ANDROID_MIN].filter(Boolean).join(' · ')}</p>
+      <a class="release-link" href={RELEASE_URL}>Ver versión y huella de verificación SHA-256</a>
+    </> : <p class="meta" role="status">El APK estará disponible cuando termine su compilación y verificación.</p>}
+
+    <div class="web-access">
+      <h3>¿Usas iPhone o computadora?</h3>
+      <p>Abre Vigía desde el navegador. No necesitas instalar un APK.</p>
+      <a class="btn btn-primary" href={WEB_APP_URL}>Abrir versión web</a>
+      <p>En iPhone puedes guardar el enlace desde Compartir → Añadir a pantalla de inicio.</p>
+    </div>
 
     <div class="install">
       <h3>Instalación</h3>
@@ -23,7 +33,7 @@ const steps = [
     </div>
 
     <p class="warning" role="note">
-      <strong><span aria-hidden="true">⚠</span> Prototipo experimental.</strong> Las estimaciones no garantizan seguridad.
+      <strong><span aria-hidden="true">⚠</span> Estimaciones con incertidumbre.</strong> No garantizan seguridad. Los avisos se consultan dentro de la app; las notificaciones push aún no están habilitadas.
       Ante una emergencia, comunícate con el <strong>ECU 911</strong>.
     </p>
   </div>
@@ -35,6 +45,8 @@ const steps = [
   .eyebrow { color: var(--accent); }
   .btn-xl { margin-top: 28px; font-size: 1.2rem; padding: 18px 36px; }
   .meta { margin-top: 12px; font-family: var(--font-mono); font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); }
+  .release-link { margin-top: 12px; }
+  .web-access { display: grid; gap: 12px; margin-top: 32px; max-width: 560px; }
   .install {
     margin-top: 40px; width: min(100%, 560px); text-align: left;
     background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);

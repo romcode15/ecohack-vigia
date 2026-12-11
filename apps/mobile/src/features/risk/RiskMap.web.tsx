@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { RiskCollection } from '../../domain/risk.ts';
 import {
-  mapDocument, mapPayload, mapUpdatePayload, selectedCellFromMessage, tileErrorFromMessage,
+  mapPayload, mapUpdatePayload, selectedCellFromMessage, tileErrorFromMessage,
 } from './map-document';
 import type { RiskMapProps } from './RiskMap';
 
@@ -11,7 +11,7 @@ export default memo(function RiskMap({
   const frame = useRef<HTMLIFrameElement>(null);
   const [readyEpoch, setReadyEpoch] = useState(0);
   const sentData = useRef<RiskCollection | null>(null);
-  const document = useMemo(() => mapDocument(reducedMotion), [reducedMotion]);
+  const document = useMemo(() => '/maps/risk' + (reducedMotion ? '-reduced' : '') + '.html', [reducedMotion]);
   useEffect(() => { sentData.current = null; }, [document]);
 
   const payload = useMemo(() => {
@@ -43,10 +43,9 @@ export default memo(function RiskMap({
     frame.current?.contentWindow?.postMessage(payload, '*');
   }, [payload, readyEpoch, data]);
 
-  return <iframe ref={frame} title="Mapa preventivo por zonas" srcDoc={document} onLoad={() => {
+  return <iframe ref={frame} title="Mapa preventivo por zonas" src={document} referrerPolicy="origin" onLoad={() => {
     sentData.current = null;
     setReadyEpoch(value => value + 1);
   }}
-    sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
     style={{ height: 320, width: '100%', border: 0, borderRadius: 17 }} />;
 });

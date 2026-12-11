@@ -25,11 +25,11 @@ const riskUrl = new URL('../apps/mobile/src/domain/risk.ts', import.meta.url).hr
 const reportsUrl = new URL('../apps/mobile/src/domain/reports.ts', import.meta.url).href;
 
 const riskMapMod = await loadMapModule('apps/mobile/src/features/risk/map-document.ts', {
-  "'../../generated/leaflet-assets'": JSON.stringify(leafletModUrl),
+  "'../../generated/leaflet-assets.ts'": JSON.stringify(leafletModUrl),
   "'../../domain/risk.ts'": JSON.stringify(riskUrl),
 });
 const reportMapMod = await loadMapModule('apps/mobile/src/features/reports/report-map-document.ts', {
-  "'../../generated/leaflet-assets'": JSON.stringify(leafletModUrl),
+  "'../../generated/leaflet-assets.ts'": JSON.stringify(leafletModUrl),
   "'../../domain/reports.ts'": JSON.stringify(reportsUrl),
 });
 
