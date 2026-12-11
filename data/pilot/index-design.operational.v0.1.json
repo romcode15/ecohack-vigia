@@ -1,0 +1,25 @@
+{
+  "version": "damas-operational-design-0.1",
+  "purpose": "Provisional operational conditions index. No calibrated probability, incident prediction or demonstrated predictive performance. Reuses the exploratory engineering scales without claiming calibration.",
+  "antecedent_24h_scale_mm": 50,
+  "antecedent_prior_48h_scale_mm": 100,
+  "forecast_scale_mm": {"6": 25, "24": 60},
+  "rain_weights": [0.25, 0.25, 0.5],
+  "hand_decay_m": 10,
+  "slope_scale_degrees": 45,
+  "convergence_scale_per_m": 0.02,
+  "landslide_terrain_weights": [0.85, 0.15],
+  "minimum_landslide_slope_degrees": 5,
+  "minimum_reach_osm_fraction": 0.90,
+  "percentile_within_unit": 90,
+  "yellow_from": 35,
+  "red_from": 70,
+  "valid_hours": 1,
+  "rules": [
+    "Same mathematical factors as damas-design-0.1; this version changes operational provenance and freshness, not scientific calibration.",
+    "Rain terms use A24, A72 minus A24, and the horizon forecast. Past model precipitation is not station observation.",
+    "Flood uses connected reach-specific upstream rain; landslide uses local model rain. Missing essential inputs remain unknown per hazard.",
+    "Maximum eligible terrain/rain unit per hexagon, with valid pixel coverage explicit. Scores are not probabilities.",
+    "Live-hourly-v1: only a new Forecast API capture in the current reference hour; issuance unknown; expiration at the next reference hour. No automatic alert emission in F1."
+  ]
+}

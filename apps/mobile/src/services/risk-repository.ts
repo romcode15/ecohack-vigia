@@ -1,4 +1,6 @@
 import { bundledFixtures } from '../generated/risk-fixtures';
+import { normalizeApiUrl } from '../domain/api-url.ts';
+export { normalizeApiUrl } from '../domain/api-url.ts';
 import { assertReportChannel, configuredChannel } from '../domain/channel.ts';
 import type { Channel } from '../domain/channel.ts';
 import { parseRiskCollection } from '../domain/risk.ts';
@@ -7,7 +9,7 @@ import { parseReportPage } from '../domain/reports.ts';
 import type { ReportCategory, ReportMode, ReportPage, ReportTerritory } from '../domain/reports.ts';
 
 /** Where the map data came from: bundled examples, the engine replay, or the FastAPI demo used as fallback. */
-export type RiskSource = 'bundled' | 'replay' | 'demo-server';
+export type RiskSource = 'bundled' | 'operational' | 'replay' | 'demo-server';
 export type RiskLoad = {
   data: RiskCollection; source: RiskSource;
   /** Server that answered, reused by Avisos and Reportar. */
@@ -15,13 +17,6 @@ export type RiskLoad = {
   /** Why the engine replay was not used, when the demo server answered instead. */
   fallbackReason: string | null;
 };
-
-export function normalizeApiUrl(value: string): string {
-  const url = new URL(value.trim());
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password
-    || url.search || url.hash) throw new Error('Usa una dirección HTTP o HTTPS sin credenciales ni parámetros.');
-  return url.toString().replace(/\/$/, '');
-}
 
 /** Same host as the main server, on the port used by `npm run api:demo -- --port 8001`. */
 export function demoServerUrl(apiUrl: string): string {
@@ -32,6 +27,7 @@ export function demoServerUrl(apiUrl: string): string {
 
 class ServerUnavailable extends Error {}
 const REPLAY_PATH = /^\/api\/v1\/replays\/[0-9]{8}T[0-9]{12}Z\/risk-cells$/;
+const PUBLICATION_PATH = /^\/api\/v1\/publications\/([0-9]{8}T[0-9]{12}Z)\/risk-cells$/;
 
 const REQUEST_TIMEOUT_MS = 5_000;
 
@@ -60,6 +56,8 @@ async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
 export async function loadRiskCollection(options: {
   mode: DataMode; apiUrl: string; hazard: Hazard; horizon: Horizon; signal: AbortSignal;
   channel?: Channel;
+  /** Explicit historical tooling only; public map always uses current operational data. */
+  executionMode?: 'operational' | 'historical_replay';
 }): Promise<RiskLoad> {
   const channel = options.channel ?? configuredChannel();
   const expected = { hazard: options.hazard, horizon: options.horizon };
@@ -71,27 +69,47 @@ export async function loadRiskCollection(options: {
   const query = '?hazard=' + options.hazard + '&horizon_hours=' + options.horizon;
   const base = normalizeApiUrl(options.apiUrl);
   let reason: string;
-  // 1. Latest exploratory replay of the Damas engine (published hourly by `api:refresh`).
+  const historical = options.executionMode === 'historical_replay';
+  if (historical && channel === 'publico') throw new Error('El mapa público requiere una publicación operativa.');
+  // Pin the layer to the descriptor's immutable run, even if a new run is published meanwhile.
   try {
-    const latest = await getJson(base + '/api/v1/pilot/latest-replay', options.signal) as { risk_cells_path?: unknown };
-    if (typeof latest?.risk_cells_path !== 'string' || !REPLAY_PATH.test(latest.risk_cells_path)) {
-      throw new Error('El servidor devolvió una ruta de reconstrucción no válida.');
+    const latest = await getJson(base + (historical ? '/api/v1/pilot/latest-replay' : '/api/v1/risk/current'), options.signal) as {
+      risk_cells_path?: unknown; run?: string; execution_mode?: string; reference_time?: string; valid_until?: string;
+      layers?: { hazard: string; horizon_hours: number; sha256: string }[];
+    };
+    if (typeof latest?.risk_cells_path !== 'string'
+      || !(historical ? REPLAY_PATH : PUBLICATION_PATH).test(latest.risk_cells_path)) {
+      throw new Error('El servidor devolvió una ruta de publicación no válida.');
+    }
+    if (!historical && (latest.execution_mode !== 'operational'
+      || PUBLICATION_PATH.exec(latest.risk_cells_path)?.[1] !== latest.run
+      || !Array.isArray(latest.layers) || latest.layers.length !== 4
+      || new Set(latest.layers.map(layer => layer.hazard + ':' + layer.horizon_hours)).size !== 4
+      || !['flood:6', 'flood:24', 'landslide:6', 'landslide:24'].every(key => latest.layers?.some(layer => layer.hazard + ':' + layer.horizon_hours === key))
+      || latest.layers.some(layer => !/^[a-f0-9]{64}$/.test(layer.sha256)))) {
+      throw new Error('La publicación operativa no contiene las cuatro capas esperadas.');
     }
     const payload = await getJson(base + latest.risk_cells_path + query, options.signal);
     if (options.signal.aborted) throw new Error('Consulta cancelada.');
     // A contract violation in real data is an error, never a reason to show other data.
     const data = parseRiskCollection(payload, expected);
+    if (!historical && (data.metadata.execution_mode !== 'operational'
+      || data.metadata.run_id !== `${latest.run}-${options.hazard}-${options.horizon}h`
+      || data.metadata.reference_time !== latest.reference_time
+      || data.metadata.operational_context?.valid_until !== latest.valid_until)) {
+      throw new Error('La capa recibida no corresponde a la publicación operativa seleccionada.');
+    }
     if (channel === 'publico' && (data.metadata.execution_mode === 'demo'
       || data.metadata.sources.some(source => source.nature === 'synthetic'))) {
       throw new Error('El servidor devolvió datos de prueba. No se mostrarán como estimaciones reales.');
     }
-    return { data, source: 'replay', serverUrl: base, fallbackReason: null };
+    return { data, source: historical ? 'replay' : 'operational', serverUrl: base, fallbackReason: null };
   } catch (error) {
     if (!(error instanceof ServerUnavailable)) throw error;
     reason = error.message;
   }
   if (new URL(base).protocol === 'https:' || channel === 'publico') {
-    throw new Error('No hay una reconstrucción vigente disponible (' + reason + '). No se sustituyeron los datos por demostraciones.');
+    throw new Error('No hay una estimación vigente disponible (' + reason + '). No se sustituyeron los datos por demostraciones.');
   }
   // 2. Fallback: FastAPI demo server with the four synthetic fixtures. The UI labels it as demo.
   const demo = demoServerUrl(base);
@@ -101,7 +119,7 @@ export async function loadRiskCollection(options: {
     return { data: parseRiskCollection(payload, expected), source: 'demo-server', serverUrl: demo, fallbackReason: reason };
   } catch (error) {
     if (!(error instanceof ServerUnavailable)) throw error;
-    throw new Error('No hay una reconstrucción vigente del motor (' + reason
+    throw new Error('No hay una estimación vigente del motor (' + reason
       + ') y el servidor de demostración tampoco respondió (' + error.message + ').');
   }
 }

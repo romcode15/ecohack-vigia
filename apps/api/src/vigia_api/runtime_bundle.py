@@ -64,6 +64,8 @@ def selected_data(profile, root):
         files[name] = root / name
     if profile == "worker":
         files["data/pilot/index-design.v0.1.json"] = root / "data/pilot/index-design.v0.1.json"
+        name = "data/pilot/index-design.operational.v0.1.json"
+        files[name] = root / name
         osm = manifest["plan"]["osm_body"]
         safe_name(osm)
         if digest((root / osm).read_bytes()) != manifest["inputs"]["osm"]["sha256"]:

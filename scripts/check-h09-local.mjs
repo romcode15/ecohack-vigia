@@ -42,7 +42,7 @@ try {
   const layers = [];
   for (const hazard of ['flood', 'landslide']) for (const horizon of [6, 24]) {
     const result = await repository.loadRiskCollection({ mode: 'api', apiUrl: base, hazard, horizon, signal: signal() });
-    assert.equal(result.source, 'replay');
+    assert.equal(result.source, 'operational');
     assert.equal(result.data.features.length, 78);
     layers.push({ hazard, horizon, reference: result.data.metadata.reference_time });
   }

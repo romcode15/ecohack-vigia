@@ -18,6 +18,7 @@ import { useVigia } from '../../state/AppProvider';
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
 import { colors } from '../../theme';
 import ReportMap from './ReportMap';
+import { IncidentSummary } from '../../components/IncidentSummary';
 
 const territory = reportingTerritory as ReportTerritory;
 const zoneById = new Map<string, ReportZone>(territory.features.map(z => [z.id, z]));
@@ -40,8 +41,10 @@ const ReportCardItem = memo(function ReportCardItem({ report }: { report: Citize
       <Tag text={reportLabels[report.hazard] + ' · ' + modeLabel} color={reportColors[report.hazard]} />
       <Body>{location} · {report.publication_status === 'approved' ? 'Contenido aprobado para publicar' : 'Demostración sin revisión'}</Body>
       <Body muted>El hecho no ha sido verificado. {report.moderation_source === 'gemini' ? 'Moderación automática de texto.' : report.moderation_source === 'staff' ? 'Contenido revisado por el equipo.' : ''}</Body>
-      <Body muted>Atención/coordinación: no registrada en el piloto.{'\n'}Reportado: {reported}{'\n'}Recibido: {received}</Body>
+      {!report.incident ? <Body muted>Sin evidencia revisada ni atención registrada.</Body> : null}
+      <Body muted>Reportado: {reported}{'\n'}Recibido: {received}</Body>
     </View>
+    {report.incident ? <IncidentSummary incident={report.incident} /> : null}
   </Card>;
 });
 
@@ -283,6 +286,11 @@ export default function ReportScreen() {
           { value: 'map', label: 'Ver reportes' }, { value: 'new', label: 'Nuevo reporte' },
         ]} />
       {!server ? <Body>El servicio no está disponible. Puedes elegir una zona sin conexión; el envío requiere conexión al servidor.</Body> : null}
+      <Body muted>{state.page?.coordination
+        ? state.page.coordination.active && !!state.page.coordination.active_until && Date.parse(state.page.coordination.active_until) > Date.now()
+          ? 'Revisión de reportes: coordinación activa hasta ' + formatTime(state.page.coordination.active_until) + '.'
+          : 'Revisión de reportes: sin coordinación en este momento.'
+        : 'Disponibilidad de revisión: sin información reciente.'} La prevención continúa de forma independiente.</Body>
     </Card>
     {view === 'new' ? <StepHeading>{`Paso ${step} de 3 · ${step === 1 ? '¿Qué ocurrió?' : step === 2 ? '¿Dónde ocurrió?' : 'Describe, revisa y envía'}`}</StepHeading> : null}
     {view === 'new' && step === 1 ? <Card>

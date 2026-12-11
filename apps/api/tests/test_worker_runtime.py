@@ -87,7 +87,8 @@ def test_diagnosis_separates_alive_api_from_expired_cycle_and_redacts_failure(
         Settings(database_url=pgstore._url, objects_path=pgstore.objects.root), clock=lambda: now[0]
     )
     with TestClient(app) as client:
-        assert client.get("/ready").status_code == 200
+        # A fresh replay is not operational readiness.
+        assert client.get("/ready").status_code == 503
         body = client.get("/api/v1/pipeline/status").json()
         assert body["last_failure"]["category"] == "WorkerFailure"
         assert "private-value" not in str(body)

@@ -11,6 +11,7 @@ import type { ClockMode, DataMode } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
 import { demoServerUrl, normalizeApiUrl } from '../../services/risk-repository';
+import { InstallationSyncCard } from './InstallationSyncCard';
 
 function demoServerUrlSafe(apiUrl: string): string {
   try { return demoServerUrl(apiUrl); } catch { return 'el puerto 8001'; }
@@ -163,7 +164,9 @@ export default function FavoritesScreen() {
     {!app.favorites.length ? <Empty title="Aún no hay zonas guardadas.">Elige una zona en Inicio y pulsa Guardar zona.</Empty> : null}
     {app.favorites.map(favorite => <FavoriteCard key={favorite.id} favorite={favorite} />)}
     <FieldError message={app.favoriteError} />
-    <Body muted>Guardar zonas aún no activa avisos ni seguimiento de ubicación.</Body>
+    <InstallationSyncCard />
+    <Button label="Ver mis avisos" secondary onPress={() => router.navigate('/alerts')} />
+    <Body muted>La bandeja necesita zonas vinculadas. Las notificaciones al teléfono aún no están habilitadas.</Body>
     <Button label="Acceso para personal de moderación" secondary onPress={() => router.navigate('../management')} />
     {app.channel === 'interno' ? <Button label="Herramientas internas" secondary onPress={() => router.navigate('../internal')} /> : null}
   </Screen>;

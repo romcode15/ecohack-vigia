@@ -88,7 +88,9 @@ def test_active_alerts_is_explicitly_empty(client):
         "source": "risk_snapshot",
         "emission_status": "not_enabled",
         "push_enabled": False,
-        "notice": "La emisión de avisos aún no está habilitada. La lista vacía no evalúa peligro.",
+        "notice": (
+            "Vincula tus zonas para consultar avisos privados. La lista vacía no evalúa peligro."
+        ),
     }
 
 
@@ -112,7 +114,9 @@ def test_cors_preflight_allows_report_post_from_dev_origin(tmp_path, monkeypatch
 def test_status_declares_v1_capabilities(client):
     capabilities = client.get("/api/v1/status").json()["capabilities"]
     assert capabilities["citizen_reports"] is True
-    assert capabilities["active_alerts"] is False
+    assert capabilities["active_alerts"] is True
+    assert capabilities["private_alert_inbox"] is True
+    assert capabilities["notifications"] is False
     assert capabilities["report_map"] is True
 
 

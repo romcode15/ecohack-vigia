@@ -104,6 +104,8 @@ def load_terrain():
 def capture(folder, zones, terrain_id):
     now = utc_now()
     record = {
+        "product": "open-meteo-forecast-api",
+        "capture_started_at": iso(now),
         "terrain_run": terrain_id,
         "reference_time": iso(now.replace(minute=0, second=0, microsecond=0)),
         "model": MODEL,

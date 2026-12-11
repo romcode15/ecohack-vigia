@@ -72,7 +72,7 @@ export default function MapScreen() {
     selectWithFeedback(data.features[next].id, true);
   }
 
-  return <Screen eyebrow="PREVENCIÓN · PILOTO DAMAS" title="Conoce tu zona."
+  return <Screen eyebrow={data?.metadata.execution_mode === 'operational' ? 'PREVENCIÓN · RÍO DAMAS' : 'PREVENCIÓN · PILOTO DAMAS'} title="Conoce tu zona."
     description={app.dataMode === 'bundled' ? 'Explora las condiciones con ejemplos incluidos.'
       : app.riskSource === 'demo-server' ? 'Sin reconstrucción vigente del motor: se muestran los ejemplos sintéticos del servidor.'
         : 'Datos calculados por el motor preventivo del Damas.'}>
@@ -92,7 +92,8 @@ export default function MapScreen() {
         }}
         options={[{ value: 24, label: '24 horas' }, { value: 6, label: '6 horas' }]} />
       {data && app.channel === 'interno' ? <View style={s.row}>
-        <Tag text={app.riskSource === 'replay' ? 'RECONSTRUCCIÓN DEL MOTOR'
+        <Tag text={app.riskSource === 'operational' ? 'ESTIMACIÓN PREVENTIVA'
+          : app.riskSource === 'replay' ? 'RECONSTRUCCIÓN DEL MOTOR'
           : app.riskSource === 'demo-server' ? 'RESPALDO · DEMO DEL SERVIDOR' : 'EJEMPLOS INCLUIDOS'} />
       </View> : null}
     </Card>

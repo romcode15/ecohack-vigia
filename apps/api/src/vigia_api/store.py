@@ -10,7 +10,7 @@ from .contracts import validate_risk_cells
 from .storage_errors import SubmissionConflict, same_report
 from .timeutil import canonical, iso, load_json, utc_now
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 8
 _MIGRATION = """
 CREATE TABLE IF NOT EXISTS risk_snapshots (
   run_id TEXT PRIMARY KEY,
@@ -94,10 +94,20 @@ class SQLiteStore:
                 "CREATE INDEX IF NOT EXISTS report_mode_date ON citizen_reports "
                 "(data_mode, received_at DESC, report_id DESC)"
             )
-            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         from .governance import Governance
 
         Governance(self).initialize_sqlite()
+        from .installations import Installations
+
+        Installations(self).initialize_sqlite()
+        from .incidents import Incidents
+
+        Incidents(self).initialize_sqlite()
+        from .alert_repository import AlertRepository
+
+        AlertRepository(self).initialize_sqlite()
+        with self.connection() as db:
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def import_risk(self, document: dict) -> str:
         validate_risk_cells(document)

@@ -17,14 +17,14 @@ def ledger(database):
     return database.with_name(database.name + ".refresh.sqlite3")
 
 
-def produce():
+def produce(*, execution_mode="historical_replay"):
     from .basin_weather import basin_weather
     from .preventive import build_indices
     from .timeutil import load_json
 
     dataset = Path(basin_weather()["dataset"])
     reference = load_json(dataset.read_bytes())["reference_time"]
-    run = build_indices(dataset.parent)["run"]
+    run = build_indices(dataset.parent, execution_mode=execution_mode)["run"]
     return reference, run, str(dataset)
 
 

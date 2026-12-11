@@ -83,11 +83,36 @@ def test_todas_las_tablas_con_rls(db):
 
 
 @pytest.mark.parametrize("role", ["anon", "authenticated"])
-def test_roles_de_cliente_sin_acceso(db, role):
+@pytest.mark.parametrize(
+    "table",
+    [
+        "citizen_reports",
+        "installations",
+        "installation_subscriptions",
+        "installation_preferences",
+        "alert_rule_versions",
+        "alert_jobs",
+        "alert_states",
+        "alert_episodes",
+        "alert_events",
+        "alert_recipients",
+        "notification_outbox",
+        "notification_attempts",
+        "alert_open_events",
+        "staff_permissions",
+        "incident_coordination",
+        "incident_rule_versions",
+        "incidents",
+        "incident_reviews",
+        "incident_status_events",
+        "incident_commands",
+    ],
+)
+def test_roles_de_cliente_sin_acceso(db, role, table):
     with db.transaction(force_rollback=True):
         db.execute(f'SET LOCAL ROLE "{role}"')
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
-            db.execute("SELECT * FROM vigia.citizen_reports")
+            db.execute(f"SELECT * FROM vigia.{table}")
 
 
 def test_reporte_valido_y_restricciones(db):

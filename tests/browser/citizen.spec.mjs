@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { readFile, readdir } from 'node:fs/promises';
+import { liveLayer, liveDescriptor } from '../helpers/live-model.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../../' + path, import.meta.url), 'utf8'));
 const catalog = await read('data/pilot/reproducible-inputs.json');
 const layers = {};
 for (const hazard of ['flood', 'landslide']) for (const horizon of [6, 24]) {
-  layers[hazard + ':' + horizon] = await read(`data/evidence/preventive/${catalog.basin_run}/${hazard}-${horizon}h.geojson`);
+  layers[hazard + ':' + horizon] = liveLayer(await read(`data/evidence/preventive/${catalog.basin_run}/${hazard}-${horizon}h.geojson`));
 }
 
 test('CAN-04 bundle público no contiene los cuatro datasets sintéticos canónicos', async () => {
@@ -20,14 +21,14 @@ test('CAN-04 bundle público no contiene los cuatro datasets sintéticos canóni
 
 async function api(page, options = {}) {
   const calls = [], submissions = [];
-  await page.clock.install({ time: new Date(layers['flood:24'].metadata.reference_time) });
+  await page.clock.install({ time: new Date(layers['flood:24'].metadata.generated_at) });
   await page.route('https://*.tile.openstreetmap.org/**', route => route.abort());
   await page.route('http://127.0.0.1:18782/**', async route => {
     const request = route.request(), url = new URL(request.url());
     calls.push(url.href);
     if (options.offline) return route.abort('internetdisconnected');
     let body;
-    if (url.pathname.endsWith('latest-replay')) body = { risk_cells_path: `/api/v1/replays/${catalog.basin_run}/risk-cells` };
+    if (url.pathname.endsWith('/risk/current')) body = liveDescriptor(layers['flood:24']);
     else if (url.pathname.endsWith('risk-cells')) body = layers[url.searchParams.get('hazard') + ':' + url.searchParams.get('horizon_hours')];
     else if (url.pathname.endsWith('/reports') && request.method() === 'POST') {
       submissions.push(request.postDataJSON());
@@ -45,7 +46,8 @@ test('NAV-01 público: tres pestañas, resultado antes del mapa y rutas internas
   await page.goto('/');
   await expect(page.getByRole('tab')).toHaveCount(3);
   await expect(page.getByRole('tab', { name: /Inicio/ })).toBeVisible();
-  await expect(page.getByText('RECONSTRUCCIÓN EXPLORATORIA', { exact: true })).toBeVisible();
+  await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Hora de emisión meteorológica desconocida/)).toBeVisible();
   await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toBeVisible();
   await expect(page.getByText(/Lluvia estimada por modelos, no medición local de estación/)).toBeVisible();
   await expect(page.getByText(/Consulta automática cada|Última consulta completada|Hora de consulta:/)).toHaveCount(0);
@@ -101,7 +103,7 @@ test('CAN-02 error público no muestra demo ni comandos ni un estado bajo', asyn
   expect(calls.every(url => new URL(url).port === '18782')).toBeTruthy();
   options.offline = false;
   await page.getByRole('button', { name: 'Volver a intentar', exact: true }).click();
-  await expect(page.getByText('RECONSTRUCCIÓN EXPLORATORIA', { exact: true })).toBeVisible();
+  await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
 });
 
 test('DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y horizonte', async ({ page }) => {

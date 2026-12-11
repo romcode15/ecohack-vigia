@@ -266,7 +266,7 @@ class Governance:
                 )
             ]
 
-    def public_reports(self, mode, limit, cursor=None, hazard=None):
+    def public_reports(self, mode, limit, cursor=None, hazard=None, *, as_of=None):
         # Demostraciones explícitas conservan su consulta para pruebas de interfaz/carga.
         if mode == "demonstration":
             return self.store.reports(mode, limit=limit, cursor=cursor, hazard=hazard)
@@ -294,11 +294,20 @@ class Governance:
                 + " ORDER BY r.received_at DESC,r.report_id DESC LIMIT ?",
                 (*args, limit + 1),
             ).fetchall()
+            from .incidents import public_for_report
+            from .timeutil import utc_now
+
+            reviewed = {
+                r["report_id"]: public_for_report(q, r["report_id"], as_of or iso(utc_now()))
+                for r in rows[:limit]
+            }
         output = []
         for row in rows[:limit]:
             item = dict(row)
             item["publication_status"] = "approved"
             item["moderation_source"] = "gemini" if item.pop("decided_by") == "gemini" else "staff"
+            if reviewed[item["report_id"]]:
+                item["incident"] = reviewed[item["report_id"]]
             for key in ("reported_at", "received_at"):
                 item[key] = (
                     iso(instant(item[key])) if isinstance(item[key], str) else iso(item[key])
@@ -373,6 +382,10 @@ class Governance:
                 now,
                 {**(analysis or {}), "version": row["version"] + 1},
             )
+            if decision != "approved":
+                from .incidents import withdraw_report
+
+                withdraw_report(q, report_id, now, actor)
         return True
 
     def analysis_failed(self, report_id, code, now):

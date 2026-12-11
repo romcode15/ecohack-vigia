@@ -22,14 +22,16 @@ def pipeline_status(store, settings, now):
     reference = None
     attempt = None
     failure = None
+    mode = "historical_replay"
     if settings.database_url:
         with store._connect() as db:
             latest = db.execute(
-                "SELECT r.reference_time FROM vigia.latest_publication p JOIN"
+                "SELECT r.reference_time,r.execution_mode FROM vigia.latest_publication p JOIN"
                 " vigia.engine_runs r USING(run_id) WHERE p.scope='damas_pilot'"
             ).fetchone()
             if latest:
                 reference = latest["reference_time"]
+                mode = latest["execution_mode"]
             row = db.execute(
                 "SELECT status,claimed_at,lease_until,"
                 "lease_until>clock_timestamp() AS alive FROM vigia.pipeline_cycles"
@@ -79,7 +81,7 @@ def pipeline_status(store, settings, now):
         "valid_until": iso(expires) if expires else None,
         "last_attempt": attempt,
         "last_failure": failure,
-        "execution_mode": "historical_replay",
+        "execution_mode": mode,
         "objects_checked": False,
         "notice": "Estado de publicación; no valida precisión predictiva ni emisión de avisos.",
     }

@@ -108,4 +108,4 @@ def test_readonly_api_and_explicit_cors(demo_client):
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:8081"
     assert "access-control-allow-origin" not in denied.headers
     assert demo_client.get("/openapi.json").status_code == 200
-    assert demo_client.get("/contracts/risk-cells.schema.json").json()["$id"].endswith("0.1.2")
+    assert demo_client.get("/contracts/risk-cells.schema.json").json()["$id"].endswith("0.1.3")

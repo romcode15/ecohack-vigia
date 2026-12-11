@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { mobileRepository } from '../scripts/load-mobile-repository.mjs';
 import { buildFixture } from '../scripts/generate-fixtures.mjs';
 import { viewLevel } from '../apps/mobile/src/domain/risk.ts';
+import { liveLayer, liveDescriptor } from './helpers/live-model.mjs';
 
 // Exercise the production repository with a controlled fixture module and mocked transport.
 // Transpilation resolves the Expo-only generated import without changing the app's bundler.
@@ -11,7 +12,7 @@ const fixtures = Object.fromEntries(['flood', 'landslide'].flatMap(hazard =>
   [6, 24].map(horizon => [hazard + ':' + horizon, buildFixture(hazard, horizon)])));
 const { loadRiskCollection, loadReports, sendReport } = await mobileRepository();
 const territory = JSON.parse(await readFile(new URL('../data/territory/report-zones.geojson', import.meta.url), 'utf8'));
-const options = { mode: 'api', apiUrl: 'http://example.test:8000', hazard: 'flood', horizon: 24 };
+const options = { mode: 'api', apiUrl: 'http://example.test:8000', hazard: 'flood', horizon: 24, executionMode: 'historical_replay' };
 const reply = () => Response.json(fixtures['flood:24']);
 const flush = () => new Promise(resolve => setImmediate(resolve));
 function pending(signal) {
@@ -134,4 +135,21 @@ test('Una API HTTPS caída no se sustituye por un servidor ficticio', async t =>
   t.mock.method(globalThis, 'fetch', async url => { calls.push(url); return Response.json({}, { status: 503 }); });
   await assert.rejects(loadRiskCollection({ ...options, apiUrl: 'https://api.example.test', signal: new AbortController().signal }), /No se sustituyeron/);
   assert.equal(calls.length, 1);
+});
+
+test('El recorrido normal fija una publicación operativa aunque cambie el puntero', async t => {
+  const catalog = JSON.parse(await readFile(new URL('../data/pilot/reproducible-inputs.json', import.meta.url), 'utf8'));
+  const historical = JSON.parse(await readFile(new URL(`../data/evidence/preventive/${catalog.basin_run}/flood-24h.geojson`, import.meta.url), 'utf8'));
+  const live = liveLayer(historical), descriptor = liveDescriptor(live), urls = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    urls.push(url);
+    return Response.json(url.endsWith('/risk/current') ? descriptor : live);
+  });
+  const result = await loadRiskCollection({ ...options, executionMode: 'operational', channel: 'publico', signal: new AbortController().signal });
+  assert.equal(result.source, 'operational');
+  assert.equal(urls.length, 2);
+  assert.ok(urls[1].includes(descriptor.risk_cells_path));
+  const other = structuredClone(live); other.metadata.run_id = '20991201T000000000000Z-flood-24h';
+  t.mock.method(globalThis, 'fetch', async url => Response.json(url.endsWith('/risk/current') ? descriptor : other));
+  await assert.rejects(loadRiskCollection({ ...options, executionMode: 'operational', signal: new AbortController().signal }), /no corresponde/);
 });

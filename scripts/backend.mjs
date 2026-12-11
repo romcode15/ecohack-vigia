@@ -50,14 +50,14 @@ if (command === 'setup') {
   else {
     const cli = command === 'demo' ? 'serve' : command;
     if (!['serve', 'status', 'seed-demo', 'import-risk', 'fetch-weather',
-      'import-weather-evidence', 'terrain-probe', 'inspect-drainage', 'delineate-terrain', 'basin-weather', 'build-indices', 'study-case', 'refresh-pilot', 'migrate-db', 'import-sqlite', 'publish-replay', 'export-dataset', 'create-admin'].includes(cli)) {
+      'import-weather-evidence', 'terrain-probe', 'inspect-drainage', 'delineate-terrain', 'basin-weather', 'build-indices', 'study-case', 'refresh-pilot', 'migrate-db', 'import-sqlite', 'publish-replay', 'export-dataset', 'create-admin', 'evaluate-alerts'].includes(cli)) {
       process.stderr.write('Comando backend no reconocido.\n');
       process.exit(2);
     }
     if (command === 'demo') env.VIGIA_RISK_MODE = 'demo';
     if (['terrain-probe', 'delineate-terrain', 'basin-weather', 'build-indices', 'study-case', 'refresh-pilot'].includes(command)) base.push('--group', 'geo');
     // Comandos que abren el almacenamiento: con VIGIA_DATABASE_URL necesitan el driver PostgreSQL.
-    if (['serve', 'demo', 'status', 'seed-demo', 'import-risk', 'fetch-weather', 'import-weather-evidence', 'migrate-db', 'import-sqlite', 'publish-replay', 'export-dataset', 'refresh-pilot', 'create-admin'].includes(command)) base.push('--group', 'postgres');
+    if (['serve', 'demo', 'status', 'seed-demo', 'import-risk', 'fetch-weather', 'import-weather-evidence', 'migrate-db', 'import-sqlite', 'publish-replay', 'export-dataset', 'refresh-pilot', 'create-admin', 'evaluate-alerts'].includes(command)) base.push('--group', 'postgres');
     args = [...base, 'python', '-m', 'vigia_api.cli', cli, ...extra];
   }
 }

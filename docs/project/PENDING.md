@@ -1,18 +1,31 @@
 # Pendientes del proyecto
 
-Estado consolidado el 10 de diciembre de 2026. Consultar primero [STATUS](STATUS.md) para distinguir lo disponible. Esta lista no implica que los puntos estén implementados ni fija un calendario de desarrollo.
+Actualizado el 10 de diciembre de 2026. La [ruta de release F1–F7](release-v1/README.md) es el plan vigente; [STATUS](STATUS.md) indica qué está implementado. **F1–F4 están implementadas localmente; F5–F7 pendientes**, sin calendario impuesto. La bandeja privada incluye avisos del modelo e incidentes revisados; push y servicios cloud todavía no están habilitados.
 
-| Orden sugerido | Trabajo | Cómo se comprobará |
+| Fase | Trabajo | Condición de cierre |
 | --- | --- | --- |
-| 1 | Ensayo del candidato en canal público, con worker activo y datos vigentes; aceptación Android/iPhone | Recorrer Inicio, Reportar y Mis zonas, moderar una publicación en el entorno de aceptación, probar desconexión/regreso y revisar lectores/texto ampliado. Registrar commit, dispositivo, OS, canal y resultados según [guion físico](../team/H08_H10_PHYSICAL.md) y [experiencia ciudadana](../team/CITIZEN_LOCAL.md). Las pruebas H07 no certifican automáticamente las pantallas posteriores. |
-| 2 | Validar la comprensión de zonas, cobertura parcial y selección en la interfaz del ciudadano | La captura señalada muestra controles internos con H3/índice; el canal público ya usa etiquetas «Zona del piloto» y omite esos datos en la lista. Propuesta aún pendiente: revisar lenguaje, identificación de zona seleccionada y relación con el mapa. Referencias geográficas solo si están comprobadas; numerar zonas no equivale a nombrar barrios. |
-| 3 | Medir y mejorar consultas repetidas/carga inicial concurrente | Los cinco minutos de PR #39 reducen frecuencia, pero aún se descarga la capa en cada consulta. Añadir comparación de publicación/caché con expiración y repetir carga de 50 clientes usando los plazos reales de la app. No declarar ese problema resuelto por cambiar el intervalo. |
-| 4 | Integración remota de persistencia y objetos | Definir conexiones, TLS y roles; preparar PostgreSQL/bucket privado; aplicar esquema con respaldo y comprobar permisos y lectura/escritura real. [Continuación](../team/REMOTE_PREPARATION_LOCAL.md). |
-| 5 | API HTTPS y front web publicado | Comprobar alojamiento de FastAPI, orígenes, sesión/CSRF del personal, errores, cuatro capas y reportes desde red externa; después conectar la web en el alojamiento elegido. |
-| 6 | Ejecución programada del worker y distribución Android | Configurar secretos, timeout inferior al lease, trazabilidad y diagnóstico; comprobar retrasos/vencimiento y producir un APK instalable. El workflow actual verifica el código; no mantiene un cron operativo ni genera un APK. |
-| 7 | Moderación Gemini real | Elegir modelo, configurar clave solo en backend, evaluar contenido permitido/rechazado/ambiguo, cuotas y fallos con revisión humana. Integración preparada; todavía sin aceptación del proveedor. |
-| Posterior | Fotos, avisos/push, simulador y ampliación territorial | Definir sus contratos y criterios propios antes de presentarlos como disponibles. No introducir incidentes ficticios como reportes reales ni llamar validación predictiva a una reconstrucción. |
+| F1 · completada localmente | Recorrido operativo del motor y contrato temporal | [Entrega y comprobaciones](milestones/F1-motor-operativo.md): captura real de Open-Meteo → cuatro capas → API HTTP → repositorio móvil en base aislada; contrato 0.1.3 y emisión desconocida; replays preservados |
+| F2 · completada localmente | Instalaciones, suscripciones y preferencias | [Entrega F2](milestones/F2-instalaciones-suscripciones.md): paridad SQLite/PostgreSQL, consentimiento, baja/rotación, HTTP real y navegador conectado a FastAPI/PostgreSQL; nombres permanecen locales |
+| F3 · completada localmente | Estados, avisos, bandeja y outbox | [Entrega F3](milestones/F3-avisos-bandeja-outbox.md): reglas versionadas, historial propio, destinatarios, recuperación e integridad; cola de prueba sin proveedor |
+| F4 · completada localmente | Evidencia y vigencia de incidentes notificables | [Entrega F4](milestones/F4-evidencia-incidentes.md): permisos, coordinación, renovación, vencimiento, resolución y retirada; aceptación por HTTP y navegador con PostgreSQL aislado |
+| F5 | Integración HTTPS de aceptación | PostgreSQL/Storage privados, API/web, cron, migración y restauración comprobados con proveedores reales |
+| F6 | Android nativo y Web Push | Recepción real con app cerrada en APK Android y web instalada iPhone; consentimiento, errores, recibos y enlaces comprobados |
+| F7 | Experiencia final, aceptación y publicación | Lenguaje comprensible, dispositivos reales, CI, recuperación y release compatible; promoción del candidato aceptado |
 
-H08 conserva la aceptación física de accesibilidad y rendimiento; H10 conserva sus límites científicos y la aceptación del candidato. H09 permanece cerrado en alcance local: avanzar a cloud no transforma su cierre anterior en una prueba de servicios remotos.
+La siguiente implementación es F5: integración HTTPS, persistencia/objetos privados, worker y recuperación con proveedores reales. Seguir antes la [actualización F4](../team/F4_INCIDENTS_LOCAL.md) de cada copia local. Identidad de app, revisión de textos y experiencia ciudadana pueden adelantarse; los identificadores se fijan antes de generar credenciales nativas. Los detalles están en la ruta, el [contrato de avisos](../contracts/avisos-notificaciones-v1.md) y la [arquitectura](../deployment/ARCHITECTURE.md).
 
-Cada entrega debe actualizar STATUS y esta lista, enlazar pruebas y declarar qué queda abierto. Los planes/entregas históricos y las decisiones se conservan con su fecha y alcance.
+## Alcance de publicación
+
+Prevención en la geometría aceptada del sector del río Damas, en Alluriquín; gestión de reportes en toda la provincia. La gestión provincial no amplía la estimación preventiva ni promete atención institucional. El producto se preparará como aplicación real con cobertura delimitada, según la [decisión 0009](../decisions/0009-servicio-territorial-y-despliegue.md).
+
+Los avisos y push dejan de figurar como extras posteriores. Cambiar etiquetas «demo/piloto» no reemplaza completar el recorrido operativo ni permite ocultar parámetros provisionales, emisión desconocida o límites de cobertura.
+
+No condicionan esta entrega: prueba de 50 clientes, entrenamiento ML, API Gemini real, fotos, simulador, rutas o nuevas cuencas. Optimizar caché/comparación de publicación queda como mejora posterior. La consulta del mapa cada cinco minutos reduce peticiones; no cambia la frecuencia de datos meteorológicos ni certifica carga concurrente.
+
+## Aceptaciones que se conservan
+
+H08 y H10 mantienen la aceptación física del candidato: lectores, texto ampliado y recorridos en Android/iPhone. La carga de 50 clientes deja de ser requisito de esta release por instrucción del líder, sin borrar hallazgos o pruebas anteriores. Seguir el [guion físico](../team/H08_H10_PHYSICAL.md) y registrar el alcance comprobado; las pruebas H07 no certifican automáticamente pantallas posteriores.
+
+H09 permanece cerrado en alcance local. Integrar Supabase/HTTPS no transforma su cierre anterior en aceptación remota. Gemini de moderación sigue listo para configurar posteriormente; la revisión humana existente permite avanzar sin él.
+
+Cada entrega actualizará STATUS y este documento, enlazará resultados y declarará lo que continúa abierto. No cerrar fases por contar con una propuesta, archivos vacíos o pruebas de proveedor simulado.
