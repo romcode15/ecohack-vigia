@@ -17,12 +17,13 @@ export default function TabLayout() {
     tabBarStyle: {
       backgroundColor: colors.paper,
       borderTopColor: colors.line,
-      minHeight: 58,
-      paddingTop: 4,
-      paddingBottom: 4,
+      // Alto suficiente para ícono y texto: con menos, la web recorta la parte baja de letras como la "p".
+      minHeight: 64,
+      paddingTop: 6,
+      paddingBottom: 6,
     },
-    tabBarItemStyle: { minHeight: 48 },
-    tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+    tabBarItemStyle: { minHeight: 52 },
+    tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontWeight: '700', paddingBottom: 2 },
   }}>
     <Tabs.Screen name="assistant" options={{ href: null }} />
     {tabs.map(tab => <Tabs.Screen key={tab.name} name={tab.name} options={{

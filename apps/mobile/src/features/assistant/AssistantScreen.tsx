@@ -1,54 +1,73 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { announceImportant, Body, Button, Card, Empty, Label, Loading, Screen, Tag } from '../../components/ui';
+import { announceImportant, Body, Button, Card, Empty, Loading, Screen, SectionTitle, Tag } from '../../components/ui';
 import { explainSelection } from '../../domain/assistant.ts';
-import type { Explanation, GuidedQuestion } from '../../domain/assistant.ts';
-import { contextKey, formatTime } from '../../domain/risk.ts';
+import type { GuidedQuestion } from '../../domain/assistant.ts';
+import { contextKey, formatTime, hazardLabels, viewLevel } from '../../domain/risk.ts';
+import { plainExplanation, plainSources } from '../../domain/zone-summary.ts';
 import { geographicReference, zoneLabel } from '../../domain/zone-reference.ts';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
 
+type Answer = { context: string; question: GuidedQuestion; zone: string; lines: string[] };
+
+/**
+ * Explicación en palabras simples de la zona elegida. Muestra una sola respuesta a la vez.
+ * La respuesta es una copia de esa consulta: si luego cambia la selección, se avisa en lugar de cambiarla sola.
+ */
 export function ExplanationPanel({ embedded = false }: { embedded?: boolean }) {
   const { load, selected, asOf } = useVigia();
-  const [history, setHistory] = useState<(Explanation & { displayZone: string })[]>([]);
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const data = load.data;
   const currentContext = data && selected ? contextKey(data, selected.id) : null;
+
   function ask(question: GuidedQuestion) {
     if (!data || !selected) return;
-    const answer = explainSelection(data, selected, asOf, question);
-    const displayZone = zoneLabel(selected, data) + ' · ' + geographicReference(selected);
-    setHistory(items => [{ ...answer, displayZone }, ...items].slice(0, 10));
-    announceImportant(displayZone + ': ' + answer.text);
+    const snapshot = explainSelection(data, selected, asOf, question);
+    const cell = data.features.find(item => item.id === selected.id) || selected;
+    const p = cell.properties;
+    const meta = data.metadata;
+    const providers = meta.sources.filter(source => p.source_ids.includes(source.id)).map(source => source.provider);
+    const lines = question === 'status'
+      ? plainExplanation({
+        level: viewLevel(cell, asOf), hazard: meta.hazard, hours: meta.horizon_hours,
+        operational: meta.execution_mode === 'operational', partial: p.quality.status === 'partial',
+        reasons: p.quality.reason_codes,
+      })
+      : plainSources(providers, p.valid_until, formatTime);
+    if (meta.execution_mode === 'demo') lines.unshift('Son datos de ejemplo, no información real.');
+    if (meta.execution_mode === 'historical_replay') lines.unshift('Es una reconstrucción de prueba, no un pronóstico actual.');
+    const zone = `${zoneLabel(cell, data)} · ${geographicReference(cell)} · ${hazardLabels[meta.hazard]} · ${meta.horizon_hours} h`;
+    setAnswer({ context: snapshot.context, question, zone, lines });
+    announceImportant(lines[0]);
   }
+
+  const stale = answer && answer.context !== currentContext;
   return <View style={{ gap: 12 }}>
     {!embedded && load.status === 'loading' ? <Loading /> : null}
     {data && selected ? <>
       <Button label="¿Qué muestra esta zona?" variant="secondary" onPress={() => ask('status')}
-        hint="Recibe una explicación del nivel de riesgo estimado para la celda seleccionada" />
-      <Button label="Ver fuentes y vigencia" variant="tertiary" onPress={() => ask('sources')}
-        hint="Recibe información sobre las fuentes de datos y hasta cuándo es válida la estimación" />
+        hint="Explica en palabras simples el nivel de la zona elegida" />
+      <Button label="¿De dónde salen los datos?" variant="tertiary" onPress={() => ask('sources')}
+        hint="Explica qué datos usa Vigía y hasta cuándo sirve el cálculo" />
     </> : !embedded && data ? <>
-      <Empty title="No hay una selección disponible.">Vuelve al Mapa y elige una celda en el mapa o en la lista accesible para consultarla aquí.</Empty>
-      <Button label="Ir al Mapa" variant="tertiary" onPress={() => router.navigate('/')} />
-    </> : !embedded && load.status !== 'loading' ? <Empty title="No hay una selección disponible.">{load.error || 'Elige una celda en el mapa.'}</Empty> : null}
-    {history.length > 0 ? <Button label="Limpiar conversación local" variant="tertiary" onPress={() => {
-      setHistory([]);
-      announceImportant('Conversación local limpiada.');
-    }} /> : null}
-    {history.map((answer, index) => <Card key={answer.context + ':' + index}
-      style={index === 0 ? { borderColor: colors.ink, borderWidth: 2 } : undefined}>
-      <View accessibilityLiveRegion={index === 0 ? 'polite' : 'none'} style={{ gap: 10 }}>
-        {answer.context === currentContext ? <Tag text="RESPUESTA GUARDADA" />
-          : <Tag text="OTRA SELECCIÓN · RESPUESTA ANTERIOR" background={colors.errorBg} color={colors.error} />}
-      <Label>{answer.displayZone} · {answer.hazard} · {answer.horizon} h</Label>
-      <Body muted>Esta respuesta pertenece a la selección hecha en esa consulta; no cambia al elegir otra zona.</Body>
-        <Body muted>Referencia: {formatTime(answer.referenceTime)}{'\n'}Cálculo: {formatTime(answer.calculatedAt)}{'\n'}Vigente hasta: {formatTime(answer.validUntil)}{'\n'}Consultado al: {formatTime(answer.asOf)}</Body>
-        <Body>{answer.text}</Body>
-        <Body muted>La respuesta conserva los datos de esa consulta. La ficha superior muestra la selección actual.</Body>
+      <Empty title="No hay una zona elegida.">Vuelve a Inicio y elige una zona en el mapa o en la lista.</Empty>
+      <Button label="Ir a Inicio" variant="tertiary" onPress={() => router.navigate('/')} />
+    </> : !embedded && load.status !== 'loading' ? <Empty title="No hay una zona elegida.">{load.error || 'Elige una zona en el mapa.'}</Empty> : null}
+
+    {answer ? <Card style={stale ? undefined : { borderColor: colors.brand, borderWidth: 2 }}>
+      <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
+        {stale ? <>
+          <Tag text="OTRA SELECCIÓN · RESPUESTA ANTERIOR" background={colors.errorBg} color={colors.error} />
+          <Body>Cambiaste de zona, amenaza o periodo. Esta explicación es de tu selección anterior; toca de nuevo el botón para ver la actual.</Body>
+        </> : null}
+        <SectionTitle>{answer.question === 'status' ? '¿Qué muestra esta zona?' : '¿De dónde salen los datos?'}</SectionTitle>
+        <Body muted>{answer.zone}</Body>
+        {answer.lines.map((line, index) => <Body key={index}>{line}</Body>)}
+        <Button label="Cerrar explicación" variant="tertiary" onPress={() => setAnswer(null)} />
       </View>
-    </Card>)}
-    <Body muted>Vigía no evalúa rutas ni decide si un viaje es seguro. La prevención exploratoria cubre sectores del Damas; los reportes abarcan la provincia.</Body>
+    </Card> : null}
   </View>;
 }
 
