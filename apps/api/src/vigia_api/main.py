@@ -49,7 +49,7 @@ class CitizenReport(BaseModel):
     """Reporte anónimo de texto; publicación moderada separada de verificación, sin fotos."""
 
     model_config = ConfigDict(extra="forbid")
-    hazard: Literal["flood", "landslide", "road"]
+    hazard: Literal["flood", "landslide", "road", "sinkhole", "other"]
     description: str = Field(min_length=1, max_length=500)
     cell_id: str = Field(pattern=r"^[0-9a-f]{15}$")
     data_mode: Literal["real", "demonstration"]
@@ -304,7 +304,8 @@ def create_app(
         data_mode: Literal["real", "demonstration"],
         limit: Annotated[int, Field(ge=1, le=200)] = 100,
         cursor: str | None = None,
-        hazard: Literal["flood", "landslide", "road"] | None = None,
+        hazard: Literal["flood", "landslide", "road", "sinkhole", "other"] | None = None,
+        categories_version: Annotated[int, Field(ge=1, le=2)] = 1,
     ):
         if config.channel == "publico" and data_mode != "real":
             raise HTTPException(422, detail={"code": "public_real_reports_only"})
@@ -312,7 +313,12 @@ def create_app(
             raise HTTPException(422, detail={"code": "demo_reports_only"})
         try:
             rows, next_cursor = Governance(store).public_reports(
-                data_mode, limit, cursor, hazard, as_of=iso(clock())
+                data_mode,
+                limit,
+                cursor,
+                hazard,
+                as_of=iso(clock()),
+                legacy_public_categories=categories_version == 1 and hazard is None,
             )
         except ValueError as error:
             raise HTTPException(400, detail={"code": "invalid_report_cursor"}) from error

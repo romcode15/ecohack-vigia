@@ -166,13 +166,13 @@ export function BrandSplash({ onShown, onDone }: Props) {
 const styles = StyleSheet.create({
   root: {
     position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, elevation: 1000,
-    backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: colors.header, alignItems: 'center', justifyContent: 'center',
   },
   logoBox: { width: SPLASH_LOGO_SIZE, height: SPLASH_LOGO_SIZE },
   layer: { position: 'absolute', top: 0, left: 0, width: SPLASH_LOGO_SIZE, height: SPLASH_LOGO_SIZE },
   title: {
     position: 'absolute', left: 24, right: 24, top: '50%', marginTop: SPLASH_LOGO_SIZE / 2 + TITLE_GAP,
-    textAlign: 'center', color: colors.paper, fontSize: 40, fontWeight: '700', letterSpacing: 1,
+    textAlign: 'center', color: colors.onHeader, fontSize: 40, fontWeight: '700', letterSpacing: 1,
   },
   version: { position: 'absolute', left: 24, right: 24, textAlign: 'center', color: colors.brandSoft, fontSize: 13, letterSpacing: 0.5 },
 });

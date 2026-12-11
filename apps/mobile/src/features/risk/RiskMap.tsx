@@ -12,10 +12,13 @@ export type RiskMapProps = {
   onTileStatus?: (error: boolean) => void;
   reducedMotion?: boolean;
   centerSelected?: boolean;
+  /** Cambia con la apariencia: la paleta de niveles viaja en cada mensaje y se vuelve a enviar. */
+  paletteVersion?: number;
 };
 
 export default memo(function RiskMap({
   data, asOf, selectedId, onSelect, showTiles, onTileStatus, reducedMotion = false, centerSelected = false,
+  paletteVersion = 0,
 }: RiskMapProps) {
   // WebView 14 defaults its extra-props generic to undefined, yielding never under strict TS.
   const webview = useRef<WebView<Record<never, never>>>(null);
@@ -29,7 +32,7 @@ export default memo(function RiskMap({
     return needsFull
       ? mapPayload(data, asOf, selectedId, showTiles, { centerSelected })
       : mapUpdatePayload(data, asOf, selectedId, showTiles, { centerSelected });
-  }, [data, asOf, selectedId, showTiles, centerSelected, readyEpoch]);
+  }, [data, asOf, selectedId, showTiles, centerSelected, readyEpoch, paletteVersion]);
 
   useEffect(() => {
     if (!readyEpoch) return;

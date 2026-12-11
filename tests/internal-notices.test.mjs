@@ -33,6 +33,8 @@ test('Receipt parser rejects inconsistent states and duplicate records',()=>{
  assert.equal(parseReportReceipts(page).reports.length,1);
  assert.throws(()=>parseReportReceipts({...page,reports:[report,report]}));
  assert.throws(()=>parseReportReceipts({...page,reports:[{...report,publication_status:'verified'}]}));
+ for(const hazard of ['sinkhole','other']) assert.equal(parseReportReceipts({...page,reports:[{...report,hazard}]}).reports[0].hazard,hazard);
+ assert.throws(()=>parseReportReceipts({...page,reports:[{...report,hazard:'volcano'}]}));
 });
 test('Native receipt is persisted securely before being used and does not reuse installation credentials',async t=>{
  let stored=null;const token='rpt_'+'a'.repeat(43),calls=[];

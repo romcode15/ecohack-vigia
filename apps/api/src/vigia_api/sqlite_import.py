@@ -38,7 +38,7 @@ def import_sqlite(store, source: Path, modes: list[str], *, apply: bool = False)
         if row["cell_id"] is not None and row["cell_id"] not in reporting_cells():
             raise ValueError("Un reporte no pertenece al territorio provincial.")
         if (
-            row["hazard"] not in {"flood", "landslide", "road"}
+            row["hazard"] not in {"flood", "landslide", "road", "sinkhole", "other"}
             or not 1 <= len(row["description"].strip()) <= 500
         ):
             raise ValueError("Un reporte de origen no cumple el contrato.")

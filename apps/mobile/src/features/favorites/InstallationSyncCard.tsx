@@ -1,8 +1,10 @@
 import { Body, Button, Card, Disclosure, FieldError, Label, SwitchRow, Tag } from '../../components/ui';
 import { useVigia } from '../../state/AppProvider';
 import { View } from 'react-native';
+import { useAppearance } from '../../state/AppearanceProvider';
 
 export function InstallationSyncCard() {
+  useAppearance();
   const app = useVigia(), sync = app.installationSync;
   const labels = { loading: 'LEYENDO PREFERENCIAS', local: 'SOLO EN ESTE DISPOSITIVO',
     syncing: 'CAMBIOS PENDIENTES', synced: 'ZONAS SINCRONIZADAS', error: 'SIN CONFIRMACIÓN DEL SERVIDOR', paused: 'SINCRONIZACIÓN EN PAUSA' };

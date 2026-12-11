@@ -7,6 +7,7 @@ import type { RiskMapProps } from './RiskMap';
 
 export default memo(function RiskMap({
   data, asOf, selectedId, onSelect, showTiles, onTileStatus, reducedMotion = false, centerSelected = false,
+  paletteVersion = 0,
 }: RiskMapProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [readyEpoch, setReadyEpoch] = useState(0);
@@ -19,7 +20,7 @@ export default memo(function RiskMap({
     return needsFull
       ? mapPayload(data, asOf, selectedId, showTiles, { centerSelected })
       : mapUpdatePayload(data, asOf, selectedId, showTiles, { centerSelected });
-  }, [data, asOf, selectedId, showTiles, centerSelected, readyEpoch]);
+  }, [data, asOf, selectedId, showTiles, centerSelected, readyEpoch, paletteVersion]);
 
   useEffect(() => {
     function receive(event: MessageEvent) {

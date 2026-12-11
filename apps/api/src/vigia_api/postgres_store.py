@@ -59,17 +59,33 @@ class PostgresStore:
                 if exists["t"]
                 else []
             )
-            # Two-phase additive rollout: stage the column while old API/worker still use 0006,
-            # deploy this compatible source, then record 0007. No DDL runs during startup.
-            staged_receipts = expected[-1:] == ["0007"] and sorted(current) == expected[:-1]
-            if staged_receipts:
-                staged_receipts = bool(
-                    db.execute(
-                        "SELECT 1 FROM information_schema.columns WHERE table_schema='vigia' "
-                        "AND table_name='citizen_reports' AND column_name='receipt_hash'"
-                    ).fetchone()
+            if sorted(current) == expected:
+                return
+            # The old service requires marker 0006 until both the API and worker switch.
+            # Accept only this release's transitional schemas, with both changes in place.
+            missing = set(expected) - set(current)
+            if (
+                expected[-1] == "0008"
+                and not (set(current) - set(expected))
+                and missing <= {"0007", "0008"}
+            ):
+                constraint = db.execute(
+                    "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint "
+                    "WHERE conrelid='vigia.citizen_reports'::regclass AND convalidated "
+                    "AND conname='citizen_reports_hazard_check'"
+                ).fetchone()
+                required = (
+                    "CHECK ((hazard = ANY (ARRAY['flood'::text, 'landslide'::text, 'road'::text, "
+                    "'sinkhole'::text, 'other'::text])))"
                 )
-        if sorted(current) != expected and not staged_receipts:
+                column = db.execute(
+                    "SELECT 1 FROM information_schema.columns WHERE table_schema='vigia' "
+                    "AND table_name='citizen_reports' AND column_name='receipt_hash' "
+                    "AND data_type='text' AND is_nullable='YES'"
+                ).fetchone()
+                if column and constraint and constraint["definition"] == required:
+                    return
+        if sorted(current) != expected:
             newer = sorted(set(current) - set(expected))
             if newer:
                 raise SchemaNotReady(

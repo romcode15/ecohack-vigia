@@ -81,5 +81,5 @@ def test_postgres_0005_to_0006_preserves_existing_f3_deliveries(postgres_schema,
     token, _ = link(store)
     _, now = run_eval(store)
     before = snapshot(store)
-    assert migrate(postgres_schema)["applied"] == ["0006", "0007"]
+    assert migrate(postgres_schema)["applied"] == ["0006", "0007", "0008"]
     check_existing_alert_after_upgrade(store, token, now, before)

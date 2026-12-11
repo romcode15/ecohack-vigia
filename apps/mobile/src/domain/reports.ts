@@ -1,7 +1,7 @@
 import { isPublicIncident } from './incidents.ts';
 import type { PublicIncident } from './incidents.ts';
 export type ReportMode = 'real' | 'demonstration';
-export type ReportCategory = 'flood' | 'landslide' | 'road';
+export type ReportCategory = 'flood' | 'landslide' | 'road' | 'sinkhole' | 'other';
 export type Position = [number, number];
 export type ReportZone = {
   type: 'Feature'; id: string;
@@ -26,10 +26,10 @@ export type ReportPage = {
   coordination?: { active: boolean; active_until: string | null; version: number };
 };
 export const reportLabels: Record<ReportCategory, string> = {
-  flood: 'Inundación', landslide: 'Derrumbe', road: 'Vía / puente',
+  flood: 'Inundación', landslide: 'Derrumbe', road: 'Vía / puente', sinkhole: 'Socavón', other: 'Otro',
 };
 export const reportColors: Record<ReportCategory, string> = {
-  flood: '#246BA0', landslide: '#7954A1', road: '#886039',
+  flood: '#246BA0', landslide: '#7954A1', road: '#886039', sinkhole: '#A33A5B', other: '#56636E',
 };
 
 function inRing([x, y]: Position, ring: Position[]): boolean {

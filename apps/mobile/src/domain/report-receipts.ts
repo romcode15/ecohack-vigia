@@ -1,3 +1,4 @@
+import { reportLabels } from './reports.ts';
 import type { ReportCategory } from './reports.ts';
 
 export type ReportReceipt = { report_id: string; hazard: ReportCategory; cell_id: string;
@@ -11,7 +12,7 @@ const date = (v: unknown) => typeof v === 'string' && Number.isFinite(Date.parse
 export function parseReportReceipts(v: any): ReportReceiptPage {
   if (!v || v.schema_version !== 'report-receipts-1' || v.retention_days !== 30 || !date(v.generated_at)
     || !Array.isArray(v.reports) || v.reports.length > 50 || !v.reports.every((r: any) => r
-      && /^rep_[a-f0-9]{32}$/.test(r.report_id) && ['flood', 'landslide', 'road'].includes(r.hazard)
+      && /^rep_[a-f0-9]{32}$/.test(r.report_id) && Object.hasOwn(reportLabels, r.hazard)
       && /^[0-9a-f]{15}$/.test(r.cell_id) && date(r.received_at) && Object.hasOwn(receiptLabels, r.publication_status)
       && Number.isSafeInteger(r.version) && r.version >= 0 && (r.decided_at === null || date(r.decided_at))
       && typeof r.reason === 'string' && r.reason.length <= 600)

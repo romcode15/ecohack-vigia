@@ -49,7 +49,7 @@ async function reports() {
         el('reports').append(text('p', 'No hay reportes para esta selección.'));
     for (const r of data.reports) {
         const card = document.createElement('article');
-        card.append(text('h3', (r.data_mode === 'demonstration' ? 'Demostración · ' : '') + ({ flood: 'Inundación', landslide: 'Derrumbe', road: 'Vía o puente' }[r.hazard])));
+        card.append(text('h3', (r.data_mode === 'demonstration' ? 'Demostración · ' : '') + ({ flood: 'Inundación', landslide: 'Derrumbe', road: 'Vía o puente', sinkhole: 'Socavón', other: 'Otro' }[r.hazard])));
         card.append(text('p', labels[r.publication_status] + ' · ' + (labels[r.analysis_status] || r.analysis_status)));
         card.append(text('p', r.description));
         const detail = text('p', 'Zona aproximada: ' + r.cell_id + ' · Reportado: ' + date(r.reported_at) + ' · Recibido: ' + date(r.received_at));

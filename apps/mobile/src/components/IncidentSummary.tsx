@@ -3,8 +3,10 @@ import { Body, Label, Tag } from './ui';
 import { attentionLabels, effectLabels } from '../domain/incidents.ts';
 import type { PublicIncident } from '../domain/incidents.ts';
 import { formatTime } from '../domain/risk.ts';
+import { useAppearance } from '../state/AppearanceProvider';
 
 export function IncidentSummary({ incident }: { incident: PublicIncident }) {
+  useAppearance();
   const current = Date.parse(incident.valid_until) > Date.now() && incident.validity === 'current';
   return <View style={{ gap: 8 }}>
     <Label>{effectLabels[incident.effect]}</Label>
