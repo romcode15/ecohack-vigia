@@ -1,4 +1,4 @@
-# F5 · Candidato HTTPS y operación cloud
+# F5 · Despliegue HTTPS y operación cloud
 
 Continuación de la [preparación Supabase](F5-supabase-preparacion.md). Origen comprobado: **https://ecohack-vigia.vercel.app**. [Guía operativa](../../team/F5_CLOUD_OPERATIONS.md).
 
@@ -14,9 +14,15 @@ Continuación de la [preparación Supabase](F5-supabase-preparacion.md). Origen 
 
 ## Revisión aceptada y pruebas externas
 
-El código aceptado es `d77f80f6c6b8c88fab538cd090be23b3d4acc3a4`. [CI completo](https://github.com/romcode15/ecohack-vigia/actions/runs/48718732300) y [despliegue desde Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48719349052) terminaron correctamente. La API y el worker quedaron fijados a esa revisión. [PR #43](https://github.com/romcode15/ecohack-vigia/pull/43) depende del PR #42; ninguno se ha fusionado a `dev` por esta entrega. `main` solo recibió los dos lanzadores de infraestructura autorizados.
+El código aceptado es `d77f80f6c6b8c88fab538cd090be23b3d4acc3a4`. [CI completo](https://github.com/romcode15/ecohack-vigia/actions/runs/48718732300) y [despliegue desde Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48719349052) terminaron correctamente. La API y el worker quedaron fijados a esa revisión. Los PR [#42](https://github.com/romcode15/ecohack-vigia/pull/42) y [#43](https://github.com/romcode15/ecohack-vigia/pull/43) ya están fusionados en `dev`. Por autorización del líder se promueve la integración a `main`, con CI en ambas ramas y sin cambiar automáticamente el SHA del servicio publicado.
 
-El [primer ciclo real de Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48718683155) publicó la referencia de las 05:00 UTC. La ejecución posterior de la revisión final reconcilió la misma hora sin duplicar. El cron está activo a los minutos 07/22/37/52, pero todavía falta observar y registrar su primer evento automático `schedule` antes de cerrar la fase. Disparar manualmente el mismo archivo no prueba ese evento.
+El [primer ciclo real de Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48718683155) publicó la referencia de las 05:00 UTC. La ejecución posterior de la revisión final reconcilió la misma hora sin duplicar. El cron nativo de GitHub quedó activo a los minutos 07/22/37/52, pero no produjo eventos `schedule` durante la aceptación. Por autorización del líder se activó un [reloj de respaldo en Supabase](../../deployment/SCHEDULER.md): dispara el mismo workflow con token restringido en Vault, sin calcular el motor en PostgreSQL.
+
+La prueba inicial de ese reloj produjo HTTP 204 y un [ciclo real correcto](https://github.com/romcode15/ecohack-vigia/actions/runs/48726491709). El transporte final utiliza HTTP acotado, sin escribir el token en la cola compartida de `pg_net`. Se repitió la prueba desde el temporizador con este transporte. GitHub registra estos disparos como `workflow_dispatch`; el recibo los identifica como automáticos por su origen `supabase_pg_cron`, sin afirmar que se observó el cron nativo. Los roles de API, worker y ciudadanía no pueden ejecutar el dispatcher ni leer Vault. El job de prueba se elimina tras su único disparo.
+
+**Cierre técnico F5:** el [ciclo automático del transporte definitivo](https://github.com/romcode15/ecohack-vigia/actions/runs/48727258275) terminó correctamente el 11 de diciembre a las 01:18 de Ecuador. Reconcilió la publicación vigente de las 06:00 UTC sin duplicados. Se comprobó el recibo del reloj, HTTP 204, artefacto de Actions y estado operativo público, sin reportes ficticios ni envíos externos. El programador permanente queda activo; F6 y F7 continúan pendientes.
+
+Además, el [primer ciclo de la cadencia permanente](https://github.com/romcode15/ecohack-vigia/actions/runs/48727725562) terminó correctamente a las 01:22 de Ecuador: job `vigia-worker`, HTTP 204 y reconciliación sin duplicados. A continuación pasaron otra vez la consulta de cuatro capas con el cliente móvil y el recorrido ciudadano en navegador real, sin interceptar la API ni crear reportes.
 
 [Recibo saneado del candidato](F5-cloud-evidence.json). El recorrido ciudadano se repitió sobre el candidato publicado; también se comprobaron login administrativo, cola privada y logout por HTTPS. No se insertaron, publicaron ni aprobaron reportes ficticios. No se aceptó evidencia ni se activó coordinación automáticamente.
 

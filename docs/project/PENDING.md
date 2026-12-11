@@ -8,7 +8,7 @@ Actualizado el 11 de diciembre de 2026. La [ruta F1–F7](release-v1/README.md) 
 | F2 · completada localmente | Instalaciones, suscripciones y preferencias | [Entrega F2](milestones/F2-instalaciones-suscripciones.md): paridad SQLite/PostgreSQL, consentimiento, baja/rotación, HTTP real y navegador conectado a FastAPI/PostgreSQL; nombres permanecen locales |
 | F3 · completada localmente | Estados, avisos, bandeja y outbox | [Entrega F3](milestones/F3-avisos-bandeja-outbox.md): reglas versionadas, historial propio, destinatarios, recuperación e integridad; cola de prueba sin proveedor |
 | F4 · completada localmente | Evidencia y vigencia de incidentes notificables | [Entrega F4](milestones/F4-evidencia-incidentes.md): permisos, coordinación, renovación, vencimiento, resolución y retirada; aceptación por HTTP y navegador con PostgreSQL aislado |
-| F5 · aceptación final | Infraestructura HTTPS real | [Web/API, roles, Storage, motor y respaldo/restauración comprobados](milestones/F5-despliegue-entrega.md); registrar el cron antes del cierre |
+| F5 · cerrada técnicamente | Infraestructura HTTPS real | [Web/API, roles, Storage, motor, respaldo/restauración y disparo automático comprobados](milestones/F5-despliegue-entrega.md); mantener reloj y renovar token antes de su vencimiento |
 | F6 | Android nativo y Web Push | Recepción real con app cerrada en APK Android y web instalada iPhone; consentimiento, errores, recibos y enlaces comprobados |
 | F7 | Experiencia final, aceptación y publicación | Lenguaje comprensible, dispositivos reales, CI, recuperación y release compatible; promoción del candidato aceptado |
 

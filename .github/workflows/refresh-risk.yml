@@ -1,3 +1,4 @@
+# Operational schedule registered through Git; application revision stays pinned.
 name: Actualizar prevención
 on:
   workflow_dispatch:

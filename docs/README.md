@@ -1,6 +1,6 @@
 # Documentación de Vigía
 
-Última consolidación: 10 de diciembre de 2026. La referencia de trabajo es la rama `dev`.
+Última consolidación: 11 de diciembre de 2026. La referencia de desarrollo es `dev`; `main` recibe la integración autorizada con CI. La revisión publicada se fija explícitamente después de las comprobaciones.
 
 ## Por dónde empezar
 
@@ -19,6 +19,7 @@
 | Administrar o moderar contenido | [Usuarios y moderación](team/MODERATION_LOCAL.md) |
 | Preparar el siguiente entorno remoto | [Preparación remota](team/REMOTE_PREPARATION_LOCAL.md) |
 | Operar la web/API y el motor en la nube | [Operación F5](team/F5_CLOUD_OPERATIONS.md) |
+| Revisar reloj, renovación del token y recuperación del worker | [Programación cloud](deployment/SCHEDULER.md) |
 
 ## Clasificación y mantenimiento
 
