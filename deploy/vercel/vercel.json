@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "regions": ["pdx1"],
+  "functions": {
+    "app.py": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/favorites", "destination": "/index.html" },
+    { "source": "/report", "destination": "/index.html" },
+    { "source": "/alerts", "destination": "/index.html" },
+    { "source": "/assistant", "destination": "/index.html" },
+    { "source": "/internal", "destination": "/index.html" },
+    { "source": "/management", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [{ "key": "Cache-Control", "value": "private, no-store" }]
+    }
+  ]
+}

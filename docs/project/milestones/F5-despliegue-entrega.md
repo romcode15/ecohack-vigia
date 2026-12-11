@@ -1,0 +1,23 @@
+# F5 · Candidato HTTPS y operación cloud
+
+Continuación de la [preparación Supabase](F5-supabase-preparacion.md). Origen comprobado: **https://ecohack-vigia.vercel.app**. [Guía operativa](../../team/F5_CLOUD_OPERATIONS.md).
+
+## Implementado y comprobado
+
+- Proyecto Vercel Hobby y paquete único de web pública/FastAPI; API ligera y recursos estáticos separados del motor. Certificado CA fijado por hash, TLS completo y secretos privados de producción.
+- Corrección de los enlaces directos de Expo Web: las rutas de favoritas, reportes y bandeja sirven su pantalla al recargar, sin caer en un error de archivo ausente dentro de la función.
+- Captura real de Open-Meteo, cálculo y publicación en Supabase: cuatro capas de 78 celdas, 17 objetos por hash y evaluación de avisos sin proveedor. El cliente móvil leyó y verificó las cuatro capas por HTTPS sin interceptar API.
+- Roles distintos para API y worker, sin privilegios de propietario. La API no puede publicar datos del motor; el worker no puede administrar personal ni revisar incidentes. No se importaron reportes, cuentas o favoritos locales.
+- Navegador real contra HTTPS: mapa, favorita local, nombre privado, consentimiento, cookie Secure/HttpOnly/SameSite Strict, preferencias, bandeja y baja. La instalación temporal se eliminó; cero reportes ficticios y cero envíos a proveedores.
+- Respaldo de 35 tablas, 336 filas y 17 objetos. Restauración a una base local propia de prueba con coincidencia de todas las filas y hashes; la base temporal se eliminó y la fuente remota no se modificó.
+- Workflows de despliegue explícito y ciclo programado, con Secret/entorno separados, SHA revisado, permisos de lectura del repositorio, lease, concurrencia y timeout. Dos pruebas del constructor de artefactos y lint de las herramientas cloud aprobados.
+
+## Aceptación en curso
+
+Falta registrar la ejecución real de estos workflows y el candidato construido desde su SHA versionado antes de declarar el cierre de F5. Los permisos de runtime y la publicación pública se ejecutaron tras la autorización expresa del líder. La publicación de los lanzadores en `main` y los Secrets de Actions también fueron autorizados; no equivalen a promover toda la app.
+
+## Límites que se conservan
+
+La restauración portable reconstruye el esquema desde migraciones y restaura datos del dump original; no intenta aplicar `pg_attver` de Supabase a PostgreSQL estándar. Los propietarios, contraseñas y ACL no se dan por restaurados automáticamente: la guía distingue la reaplicación de permisos del ensayo de datos.
+
+No se ha acreditado precisión predictiva, entrega push, accesibilidad física nueva ni usabilidad final. F6 y F7 siguen pendientes. Las referencias temporales originales no se amplían por demoras del cron. El primer candidato usa el código de motor F1–F4; la revisión final de API/worker se registra al aceptar el SHA de F5.

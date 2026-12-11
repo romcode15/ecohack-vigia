@@ -1,0 +1,59 @@
+name: Actualizar prevención
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: vigia-cloud-worker
+  cancel-in-progress: false
+jobs:
+  refresh:
+    # The default-branch launcher is operational infrastructure only. The approved
+    # application SHA is set separately after CI; never run an untrusted PR ref.
+    if: vars.VIGIA_WORKER_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: vigia-cloud
+    steps:
+      - name: Check approved revision
+        env:
+          REVISION: ${{ vars.VIGIA_RELEASE_SHA }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ vars.VIGIA_RELEASE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install uv==0.13.13
+      - run: uv sync --project apps/api --locked --no-dev --group postgres --group geo
+      - name: Verify database CA
+        run: |
+          mkdir -p tmp/cloud-certs
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 --output tmp/cloud-certs/supabase-ca.crt https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+          echo '700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  tmp/cloud-certs/supabase-ca.crt' | sha256sum --check
+      - name: Capture, calculate and publish one cycle
+        env:
+          VIGIA_DATABASE_URL: ${{ secrets.VIGIA_WORKER_DATABASE_URL }}
+          VIGIA_OBJECT_BACKEND: supabase
+          VIGIA_STORAGE_URL: ${{ vars.VIGIA_STORAGE_URL }}
+          VIGIA_STORAGE_BUCKET: ${{ vars.VIGIA_STORAGE_BUCKET }}
+          VIGIA_STORAGE_KEY: ${{ secrets.VIGIA_STORAGE_KEY }}
+          VIGIA_RUNTIME_TARGET: remote
+          VIGIA_CHANNEL: publico
+          VIGIA_RISK_MODE: operational
+          VIGIA_CODE_REVISION: ${{ vars.VIGIA_RELEASE_SHA }}
+          VIGIA_DEV_ORIGINS: ${{ vars.VIGIA_WEB_ORIGIN }}
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: ${{ github.workspace }}/tmp/cloud-certs/supabase-ca.crt
+        run: uv run --project apps/api --locked --offline --no-dev --group postgres --group geo python scripts/cloud-cycle.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloud-cycle-${{ github.run_id }}
+          path: tmp/cloud-cycle-result.json
+          retention-days: 14
