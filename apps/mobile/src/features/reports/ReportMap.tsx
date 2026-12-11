@@ -47,7 +47,7 @@ export default memo(function ReportMap({
   return <View style={{ height: 330, overflow: 'hidden', borderRadius: 17 }}
     accessibilityLabel="Mapa provincial interactivo de reportes ciudadanos. Puedes usar el selector accesible de zonas debajo si usas lector de pantalla.">
     <WebView<Record<never, never>> ref={ref} source={source} originWhitelist={['*']}
-      userAgent="VigiaPrototype/0.1 (educational)" javaScriptEnabled setSupportMultipleWindows={false}
+      userAgent="Vigia/0.1.0 (+https://ecohack-vigia.vercel.app)" javaScriptEnabled setSupportMultipleWindows={false}
       onShouldStartLoadWithRequest={request => {
         if (request.url.startsWith('about:')) return true;
         if (request.url === 'https://www.openstreetmap.org/copyright') void Linking.openURL(request.url);

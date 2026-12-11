@@ -41,7 +41,7 @@ export default memo(function RiskMap({
   return <View style={{ height: 320, overflow: 'hidden', borderRadius: 17 }}
     accessibilityLabel="Mapa interactivo preventivo por zonas. Si usas lector de pantalla, puedes utilizar la lista accesible de zonas debajo.">
     <WebView<Record<never, never>> ref={webview} source={source} originWhitelist={['*']}
-      userAgent="VigiaDemo/0.1 (educational prototype)"
+      userAgent="Vigia/0.1.0 (+https://ecohack-vigia.vercel.app)"
       javaScriptEnabled setSupportMultipleWindows={false}
       onShouldStartLoadWithRequest={request => {
         if (request.url.startsWith('about:')) return true;

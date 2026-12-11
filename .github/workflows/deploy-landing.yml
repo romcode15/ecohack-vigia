@@ -1,0 +1,51 @@
+name: Publicar pagina de descarga
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: SHA completo revisado con la configuracion de esta release
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: vigia-landing-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: vigia-cloud
+    steps:
+      - name: Check reviewed source
+        env:
+          REVISION: ${{ inputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/dataset.yml/runs?head_sha=$REVISION&per_page=30" --jq '.workflow_runs | any(.conclusion == "success")' | grep -qx true
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/landing/package-lock.json
+      - run: npm --prefix apps/landing ci
+      - name: Validate real APK and configure page
+        run: node scripts/landing-release.mjs
+      - name: Build static landing
+        env:
+          PUBLIC_RELEASE_REVISION: ${{ inputs.revision }}
+        run: npm run landing:build
+      - run: npm install --global vercel@69.0.0
+      - name: Deploy and verify public landing
+        env:
+          PUBLIC_RELEASE_REVISION: ${{ inputs.revision }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VIGIA_LANDING_PROJECT_ID }}
+        run: node scripts/deploy-landing.mjs

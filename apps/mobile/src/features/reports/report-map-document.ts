@@ -1,4 +1,4 @@
-import { leafletCss, leafletJs } from '../../generated/leaflet-assets';
+import { leafletCss, leafletJs } from '../../generated/leaflet-assets.ts';
 import { reportColors, reportLabels } from '../../domain/reports.ts';
 import type { CitizenReport, ReportTerritory } from '../../domain/reports.ts';
 
@@ -61,6 +61,7 @@ export function reportMapDocument(reducedMotion = false): string {
   const anim = !reducedMotion;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin">
 <style>${leafletCss}
 html,body,#map{height:100%;width:100%;margin:0}
 #map{background:#EAF0E5}
@@ -91,8 +92,8 @@ html,body,#map{height:100%;width:100%;margin:0}
       base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
         maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
       });
-      base.on('tileerror',function(){if(tileState!=='error'){tileState='error';send({type:'vigia:tiles',status:'error'});}});
-      base.on('tileload',function(){if(tileState!=='ok'){tileState='ok';send({type:'vigia:tiles',status:'ok'});}});
+      base.on('tileerror',function(){if(tileState!=='error'){tileState='error';map.removeLayer(base);send({type:'vigia:tiles',status:'error'});}});
+      base.on('tileload',function(){if(tileState!=='error'&&tileState!=='ok'){tileState='ok';send({type:'vigia:tiles',status:'ok'});}});
       base.addTo(map);
     }else if(!showTiles&&base){
       map.removeLayer(base);base=null;tileState='';
