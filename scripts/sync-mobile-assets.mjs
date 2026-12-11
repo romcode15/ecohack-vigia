@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
 import { validateRiskCells } from '../lib/validate-risk-cells.mjs';
 
 const generated = new URL('../apps/mobile/src/generated/', import.meta.url);
@@ -42,13 +43,11 @@ await writeFile(new URL('leaflet-assets.ts', generated),
 await writeFile(new URL('LEAFLET-LICENSE.txt', generated), license);
 // Real same-origin URLs retain a valid Referer inside the sandboxed web maps.
 // Opaque srcdoc documents suppress it and can be blocked by tile providers.
-const { mapDocument } = await import('../apps/mobile/src/features/risk/map-document.ts');
-const { reportMapDocument } = await import('../apps/mobile/src/features/reports/report-map-document.ts');
-const maps = new URL('../apps/mobile/public/maps/', import.meta.url);
-await mkdir(maps, { recursive: true });
-for (const reduced of [false, true]) {
-  const suffix = reduced ? '-reduced' : '';
-  await writeFile(new URL('risk' + suffix + '.html', maps), mapDocument(reduced));
-  await writeFile(new URL('reports' + suffix + '.html', maps), reportMapDocument(reduced));
-}
+// Node 22.8 (the existing mobile minimum) needs its explicit TS-loader flag.
+await new Promise((done, reject) => {
+  const child = spawn(process.execPath, ['--experimental-strip-types', fileURLToPath(new URL('./generate-map-pages.mjs', import.meta.url))],
+    { stdio: 'inherit', windowsHide: true });
+  child.on('error', () => reject(new Error('Could not generate static map pages.')));
+  child.on('exit', code => code === 0 ? done() : reject(new Error('Static map generation failed.')));
+});
 process.stdout.write('Ejemplos validados y recursos Leaflet locales: ' + fileURLToPath(generated) + '\n');
