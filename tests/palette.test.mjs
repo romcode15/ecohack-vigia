@@ -14,6 +14,9 @@ function contrast(a, b) {
 
 // [texto, fondo, dónde aparece]
 const pairs = [
+  ['utility', 'paper', 'controles de vista cerrados sobre tarjeta'],
+  ['utility', 'background', 'controles de vista sobre fondo de pantalla'],
+  ['utility', 'utilitySoft', 'controles de vista abiertos'],
   ['paper', 'brand', 'título del encabezado, botones y opción seleccionada'],
   ['brandSoft', 'brand', 'región del encabezado'],
   ['brand', 'background', 'etiqueta superior de cada pantalla'],

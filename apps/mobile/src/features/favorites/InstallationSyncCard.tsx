@@ -19,8 +19,8 @@ export function InstallationSyncCard() {
       disabled={busy || !sync.canConnect}
       onPress={sync.connect} /> : <>
       <Button label={sync.revocationPending ? 'Reintentar borrado de la vinculación' : 'Sincronizar mis zonas ahora'}
-        secondary disabled={busy} onPress={sync.retry} />
-      {!sync.revocationPending ? <Button label="Dejar de compartir mis zonas" secondary danger
+        variant="secondary" disabled={busy} onPress={sync.retry} />
+      {!sync.revocationPending ? <Button label="Dejar de compartir mis zonas" variant="secondary" danger
         disabled={busy} onPress={sync.disconnect} /> : null}
     </>}
     <Body muted>La vinculación permite consultar la bandeja de avisos. No activa notificaciones ni seguimiento de ubicación. Las favoritas se conservan al desvincular.</Body>

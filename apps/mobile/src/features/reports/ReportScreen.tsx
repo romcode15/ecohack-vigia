@@ -304,13 +304,13 @@ export default function ReportScreen() {
       <View style={s.row}>
         <Button
           label={showZoneList ? 'Ocultar selector accesible de zonas' : 'Elegir zona en lista accesible'}
-          secondary={!showZoneList}
+          variant="secondary" tone="utility" expanded={showZoneList}
           hint="Permite elegir cualquiera de las 732 zonas provinciales sin tocar el mapa"
           onPress={() => setShowZoneList(v => !v)}
         />
         <Button
           label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
-          secondary
+          variant="secondary" tone="utility" expanded={showMap}
           hint="Evita quedar dentro del visor cartográfico al navegar con lector de pantalla"
           onPress={() => setShowMap(v => !v)}
         />
@@ -342,20 +342,20 @@ export default function ReportScreen() {
 
     <Card>
       <Label>Zona aproximada seleccionada</Label>
-      <Button label={locating ? 'Buscando ubicación…' : 'Usar mi ubicación actual'} secondary disabled={locating} onPress={useLocation}
+      <Button label={locating ? 'Buscando ubicación…' : 'Usar mi ubicación actual'} variant="secondary" disabled={locating} onPress={useLocation}
         hint="Solicita permiso de ubicación en primer plano y propone una zona para confirmar. Puedes elegir manualmente." />
       <Body muted>Tu ubicación puede ser distinta del lugar del incidente. Solo se envía la zona aproximada, sin coordenadas exactas.</Body>
       {proposed ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
         <Label>¿El incidente ocurrió aquí?</Label><Body>{zoneLabel(proposed.zone.id)}</Body>
         {proposed.accuracy !== null ? <Body muted>Precisión indicada por el teléfono: aproximadamente {Math.round(proposed.accuracy)} m. Revisa la zona.</Body> : null}
         <Button label="Confirmar esta zona" onPress={() => { choose(proposed.zone, true); setProposed(null); }} />
-        <Button label="Elegir otro lugar" secondary onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
+        <Button label="Elegir otro lugar" variant="tertiary" onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
       </View> : null}
       <View accessibilityLiveRegion="polite">
         <Body>{zone ? `${zoneLabel(zone.id)} · referencia aproximada en la provincia` : 'Ninguna. Elige un lugar en el mapa o en el selector accesible.'}</Body>
       </View>
       <FieldError message={locationError} />
-      {app.selected?.properties.subscription_cell ? <Button label="Usar zona del mapa preventivo" secondary
+      {app.selected?.properties.subscription_cell ? <Button label="Usar zona del mapa preventivo" variant="secondary"
         onPress={() => choose(zoneById.get(app.selected?.properties.subscription_cell || '') || null, true)} /> : null}
       {showZoneList ? <View style={{ gap: 10, paddingTop: 4 }}>
         <Label>Buscar zona provincial (732 disponibles; muestra hasta {MAX_ACCESSIBLE_ZONES})</Label>
@@ -397,10 +397,10 @@ export default function ReportScreen() {
           })}
         </View>
         <Body muted>Página {currentZonePage + 1} de {zonePages}. Los números identifican zonas aproximadas, no nombres de barrios.</Body>
-        <Button label="Zonas anteriores" secondary disabled={currentZonePage === 0} onPress={() => setZonePage(currentZonePage - 1)} />
-        <Button label="Más zonas" secondary disabled={currentZonePage + 1 >= zonePages} onPress={() => setZonePage(currentZonePage + 1)} />
+        <Button label="Zonas anteriores" variant="tertiary" disabled={currentZonePage === 0} onPress={() => setZonePage(currentZonePage - 1)} />
+        <Button label="Más zonas" variant="tertiary" disabled={currentZonePage + 1 >= zonePages} onPress={() => setZonePage(currentZonePage + 1)} />
       </View> : null}
-      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} secondary onPress={() => setCoordinates(value => !value)} /> : null}
+      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} variant="secondary" tone="utility" expanded={coordinates} onPress={() => setCoordinates(value => !value)} /> : null}
       {coordinates && app.channel === 'interno' ? <>
         <Label>Latitud</Label>
         <TextInput accessibilityLabel="Latitud para elegir zona" style={s.input} value={latitude} onChangeText={setLatitude}
@@ -408,7 +408,7 @@ export default function ReportScreen() {
         <Label>Longitud</Label>
         <TextInput accessibilityLabel="Longitud para elegir zona" style={s.input} value={longitude} onChangeText={setLongitude}
           placeholder="Longitud, por ejemplo -79.17" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
-        <Button label="Seleccionar zona" onPress={() => choose(latitude.trim() && longitude.trim()
+        <Button label="Seleccionar zona" variant="secondary" onPress={() => choose(latitude.trim() && longitude.trim()
           ? zoneAt(territory, Number(longitude.replace(',', '.')), Number(latitude.replace(',', '.'))) : null, true)} />
         <Body muted>Las coordenadas solo se usan aquí para elegir una zona. Se envía el identificador de la zona aproximada.</Body>
       </> : null}
@@ -416,8 +416,8 @@ export default function ReportScreen() {
 
     </> : null}
     {view === 'new' && step === 2 ? <Card>
-      <Button label="Continuar con descripción" disabled={!zone || locating || !!proposed} onPress={() => moveStep(3)} />
-      <Button label="Volver a situación" secondary onPress={() => moveStep(1)} />
+      <Button label="Continuar con descripción" variant={proposed ? 'secondary' : 'primary'} disabled={!zone || locating || !!proposed} onPress={() => moveStep(3)} />
+      <Button label="Volver a situación" variant="tertiary" onPress={() => moveStep(1)} />
     </Card> : null}
     {view === 'new' && step === 3 ? <Card>
       <Tag text={mode === 'demonstration' ? 'NUEVO REPORTE DE DEMOSTRACIÓN' : 'NUEVO REPORTE REAL'} />
@@ -440,7 +440,7 @@ export default function ReportScreen() {
             : send.publication === 'rejected' || send.publication === 'withdrawn' ? 'Recibido. Su publicación no está habilitada.'
               : 'Recibido para moderación. Aún no aparece públicamente.'} Código de recepción: {send.id}. {zoneLabel(send.zone)}.</Body>
       </View> : send.status === 'error' ? <FieldError message={send.error} /> : null}
-      <Button label="Volver a ubicación" secondary disabled={send.status === 'sending'} onPress={() => moveStep(2)} />
+      <Button label="Volver a ubicación" variant="tertiary" disabled={send.status === 'sending'} onPress={() => moveStep(2)} />
     </Card> : view === 'map' ? <Card>
       <Label>Filtrar por categoría</Label>
       <Segmented<ReportCategory | 'all'> label="Filtrar reportes" value={filter} onChange={value => {
@@ -452,14 +452,14 @@ export default function ReportScreen() {
       <FieldError message={state.error ? `${state.error} Los datos anteriores, si aparecen, conservan su fecha.` : null} />
       {server && !state.loading && !state.error && visibleReports.length === 0 ? <Body>No hay publicaciones para este modo, categoría y zona. Eso no indica ausencia de incidentes.</Body> : null}
       {state.page ? <Body muted>{visibleReports.length} de {reports.length} reportes mostrados. Consultado: {formatTime(state.page.generated_at)}. Contenido moderado no equivale a hecho verificado.</Body> : null}
-      <Button label="Actualizar reportes" secondary disabled={!server || state.loading} onPress={() => refresh(true)} />
+      <Button label="Actualizar reportes" variant="secondary" disabled={!server || state.loading} onPress={() => refresh(true)} />
     </Card> : null}
   </View>;
 
   const listFooter = <View style={{ gap: 12, marginTop: 4 }}>
-    {view === 'map' && state.page?.next_cursor ? <Button label="Cargar más reportes" disabled={state.loading}
+    {view === 'map' && state.page?.next_cursor ? <Button label="Cargar más reportes" variant="secondary" disabled={state.loading}
       onPress={() => setQueryState(prev => ({ ...prev, cursor: state.page?.next_cursor || undefined }))} /> : null}
-    {view === 'map' && zone ? <Button label="Mostrar listado de toda la provincia" secondary
+    {view === 'map' && zone ? <Button label="Mostrar listado de toda la provincia" variant="tertiary"
       onPress={() => { setZone(null); announceImportant('Mostrando reportes de toda la provincia.'); }} /> : null}
     <Body muted>Vigía no atiende emergencias. Si hay personas en peligro inmediato, comunícate con el ECU 911.</Body>
     <ScreenFootnote />

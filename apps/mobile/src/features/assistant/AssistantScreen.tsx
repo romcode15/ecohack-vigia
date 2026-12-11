@@ -24,15 +24,15 @@ export function ExplanationPanel() {
   return <View style={{ gap: 12 }}>
     {load.status === 'loading' ? <Loading /> : null}
     {data && selected ? <>
-      <Button label="¿Qué muestra esta zona?" onPress={() => ask('status')}
+      <Button label="¿Qué muestra esta zona?" variant="secondary" onPress={() => ask('status')}
         hint="Recibe una explicación del nivel de riesgo estimado para la celda seleccionada" />
-      <Button label="Ver fuentes y vigencia" secondary onPress={() => ask('sources')}
+      <Button label="Ver fuentes y vigencia" variant="tertiary" onPress={() => ask('sources')}
         hint="Recibe información sobre las fuentes de datos y hasta cuándo es válida la estimación" />
     </> : data ? <>
       <Empty title="No hay una selección disponible.">Vuelve al Mapa y elige una celda en el mapa o en la lista accesible para consultarla aquí.</Empty>
-      <Button label="Ir al Mapa" secondary onPress={() => router.navigate('/')} />
+      <Button label="Ir al Mapa" variant="tertiary" onPress={() => router.navigate('/')} />
     </> : load.status !== 'loading' ? <Empty title="No hay una selección disponible.">{load.error || 'Elige una celda en el mapa.'}</Empty> : null}
-    {history.length > 0 ? <Button label="Limpiar conversación local" secondary onPress={() => {
+    {history.length > 0 ? <Button label="Limpiar conversación local" variant="tertiary" onPress={() => {
       setHistory([]);
       announceImportant('Conversación local limpiada.');
     }} /> : null}

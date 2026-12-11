@@ -47,7 +47,7 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
     </View> : <Tag text="SIN DATOS EN ESTA CARGA" />}
     <Body>{hazardLabels[app.hazard]} · {app.horizon} h desde la referencia del cálculo.</Body>
     <Body muted>{levels.length - known.length} celdas sin estimación vigente. Este resumen solo representa la muestra cargada, no toda la favorita ni condiciones actuales si es una reconstrucción histórica.</Body>
-    <Button label="Ver una celda en el mapa"
+    <Button label="Ver una celda en el mapa" variant="secondary"
       hint="Abre la pestaña Mapa y selecciona una celda dentro de esta zona"
       onPress={() => {
         if (app.focusFavorite(favorite.id)) {
@@ -68,7 +68,7 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
           setNotice(msg);
           announceImportant(msg);
         }} />
-      <Button label="Eliminar zona" secondary danger
+      <Button label="Eliminar zona" variant="secondary" danger
         hint={'Quita ' + favorite.label + ' de tus favoritas en este dispositivo'}
         onPress={() => {
           app.removeFavorite(favorite.id);
@@ -103,9 +103,9 @@ export function InternalSettings() {
   }
 
   return <Screen eyebrow="EQUIPO · CANAL INTERNO" title="Herramientas de desarrollo.">
-    <Button label="Volver a Mis zonas" secondary onPress={() => router.replace('/favorites')} />
+    <Button label="Volver a Mis zonas" variant="tertiary" onPress={() => router.replace('/favorites')} />
     <Tag text="INTERNO · DEMOSTRACIONES IDENTIFICADAS" />
-    {app.dataMode === 'api' ? <Button label="Abrir gestión de reportes" secondary
+    {app.dataMode === 'api' ? <Button label="Abrir gestión de reportes" variant="tertiary"
       hint="Abre el panel privado en el navegador. Requiere una cuenta de Administrador o Moderador."
       onPress={() => { Linking.openURL(normalizeApiUrl(app.apiUrl) + '/admin').catch(() => {
         setUrlError('No se pudo abrir el panel. Revisa la conexión con el servidor.');
@@ -138,7 +138,7 @@ export function InternalSettings() {
         />
         <FieldError message={urlError} />
         {urlNotice ? <View accessibilityLiveRegion="polite"><Body>{urlNotice}</Body></View> : null}
-        <Button label="Aplicar dirección" secondary onPress={applyUrl} />
+        <Button label="Aplicar dirección" onPress={applyUrl} />
         <Body muted>{'Primero se consulta la última reconstrucción del motor en ' + app.apiUrl
           + '. Si no hay una vigente, se usa la demostración de FastAPI en ' + demoServerUrlSafe(app.apiUrl)
           + ' y el mapa lo indica. Si ninguno responde, se muestra el error.'}</Body>
@@ -165,9 +165,9 @@ export default function FavoritesScreen() {
     {app.favorites.map(favorite => <FavoriteCard key={favorite.id} favorite={favorite} />)}
     <FieldError message={app.favoriteError} />
     <InstallationSyncCard />
-    <Button label="Ver mis avisos" secondary onPress={() => router.navigate('/alerts')} />
+    <Button label="Ver mis avisos" variant="secondary" onPress={() => router.navigate('/alerts')} />
     <Body muted>La bandeja necesita zonas vinculadas. Las notificaciones al teléfono aún no están habilitadas.</Body>
-    <Button label="Acceso para personal de moderación" secondary onPress={() => router.navigate('../management')} />
-    {app.channel === 'interno' ? <Button label="Herramientas internas" secondary onPress={() => router.navigate('../internal')} /> : null}
+    <Button label="Acceso para personal de moderación" variant="tertiary" onPress={() => router.navigate('../management')} />
+    {app.channel === 'interno' ? <Button label="Herramientas internas" variant="tertiary" onPress={() => router.navigate('../internal')} /> : null}
   </Screen>;
 }

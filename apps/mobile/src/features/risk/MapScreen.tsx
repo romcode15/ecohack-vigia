@@ -102,7 +102,7 @@ export default function MapScreen() {
     </> : null}
     <ExplanationPanel />
     {app.dataMode === 'api' ? <Card>
-      <Button label={app.load.refreshing ? 'Actualizando…' : 'Actualizar ahora'} secondary disabled={app.load.refreshing || app.load.status === 'loading'}
+      <Button label={app.load.refreshing ? 'Actualizando…' : 'Actualizar ahora'} variant="secondary" disabled={app.load.refreshing || app.load.status === 'loading'}
         onPress={() => { app.reload(); announceImportant('Actualizando mapa preventivo.'); }} />
       {data && app.load.error ? <FieldError message={`${app.load.error} Se conserva la captura anterior con su vigencia original.`} /> : null}
     </Card> : null}
@@ -117,13 +117,13 @@ export default function MapScreen() {
         <View style={s.row}>
           <Button
             label={showZoneList ? 'Ocultar lista accesible de zonas' : `Elegir zona en lista (${data.features.length})`}
-            secondary={!showZoneList}
+            variant="secondary" tone="utility" expanded={showZoneList}
             hint="Alternativa accesible para seleccionar cualquier celda sin depender del mapa táctil"
             onPress={() => setShowZoneList(v => !v)}
           />
           <Button
             label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
-            secondary
+            variant="secondary" tone="utility" expanded={showMap}
             hint="Oculta o muestra el mapa para evitar quedar dentro del visor cartográfico con lector de pantalla"
             onPress={() => setShowMap(v => !v)}
           />
@@ -147,10 +147,10 @@ export default function MapScreen() {
         </> : <Body muted>Mapa interactivo oculto. Usa la lista accesible o los botones Anterior y Siguiente para recorrer las {data.features.length} zonas.</Body>}
 
         <View style={s.row}>
-          <Button label="Zona anterior" secondary
+          <Button label="Zona anterior" variant="tertiary"
             hint="Selecciona la celda anterior de la lista territorial"
             onPress={() => stepZone(-1)} />
-          <Button label="Siguiente zona" secondary
+          <Button label="Siguiente zona" variant="tertiary"
             hint="Selecciona la siguiente celda de la lista territorial"
             onPress={() => stepZone(1)} />
         </View>
@@ -216,7 +216,7 @@ export default function MapScreen() {
       {app.selected ? <>
         {app.selected.properties.subscription_cell ? (
           saved
-            ? <Button label="Zona guardada en Favoritas" secondary disabled />
+            ? <Button label="Zona guardada en Favoritas" variant="secondary" disabled />
             : <Button label="Guardar zona en Favoritas"
                 onPress={() => {
                   const id = app.selected?.properties.subscription_cell;
@@ -231,7 +231,7 @@ export default function MapScreen() {
       </> : null}
     </> : null}
     <FieldError message={app.favoriteError} />
-    <Button label="Ver reportes de toda la provincia" secondary onPress={() => router.navigate('/report')} />
+    <Button label="Ver reportes de toda la provincia" variant="tertiary" onPress={() => router.navigate('/report')} />
     <Body muted>Los avisos automáticos no están habilitados. La ausencia de avisos no indica ausencia de peligro.</Body>
   </Screen>;
 }

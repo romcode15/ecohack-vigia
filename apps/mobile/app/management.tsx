@@ -16,6 +16,6 @@ export default function ManagementRoute() {
     <Body>El panel requiere una cuenta de Administrador o Moderador. La aprobación revisa el contenido, no confirma que el incidente haya ocurrido.</Body>
     <Button label="Abrir panel de moderación" disabled={!app.apiUrl || !!app.configurationError} onPress={open} />
     <FieldError message={error} />
-    <Button label="Volver a Mis zonas" secondary onPress={() => router.replace('/favorites')} />
+    <Button label="Volver a Mis zonas" variant="tertiary" onPress={() => router.replace('/favorites')} />
   </Screen>;
 }
