@@ -50,14 +50,22 @@ test('NAV-01 público: tres pestañas, selección antes del resultado y rutas in
   await expect(page.getByText('Selecciona una zona para consultar sus condiciones.', { exact: true })).toBeVisible();
   await expect(page.getByText('ESTIMACIÓN DE LA ZONA', { exact: true })).toHaveCount(0);
   await selectZone(page);
-  await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
+  // Arriba, lenguaje simple: nivel, periodo y qué hacer. Lo técnico queda en "Ver datos del cálculo".
+  await expect(page.getByText(/^(Riesgo (bajo|intermedio|alto) de (inundación|deslizamiento)|Sin información suficiente)$/)).toBeVisible();
+  await expect(page.getByText(/^En las próximas \d+ horas\.$/)).toBeVisible();
+  await expect(page.getByText('Es una estimación automática con lluvia pronosticada. No garantiza seguridad.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Hora de emisión meteorológica desconocida/)).toHaveCount(0);
+  await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/Consulta automática cada|Última consulta completada|Hora de consulta:/)).toHaveCount(0);
+  await expect(page.getByText(/Válido hasta:/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Actualizar ahora', exact: true })).toBeEnabled();
+  const details = page.getByRole('button', { name: 'Ver datos del cálculo', exact: true });
+  await expect(details).toHaveAttribute('aria-expanded', 'false');
+  await details.click();
   await expect(page.getByText(/Hora de emisión meteorológica desconocida/)).toBeVisible();
   await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toBeVisible();
   await expect(page.getByText(/Lluvia estimada por modelos, no medición local de estación/)).toBeVisible();
-  await expect(page.getByText(/Consulta automática cada|Última consulta completada|Hora de consulta:/)).toHaveCount(0);
-  await expect(page.getByText(/Vigencia del cálculo hasta:/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Actualizar ahora', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Ver datos del cálculo', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText(/Código de zona: [0-9a-f]{15}/)).toBeVisible();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
   await expect(page.getByRole('button', { name: 'Herramientas internas', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Acceso para personal de moderación', exact: true }).click();
@@ -108,7 +116,7 @@ test('CAN-02 error público no muestra demo ni comandos ni un estado bajo', asyn
   options.offline = false;
   await page.getByRole('button', { name: 'Volver a intentar', exact: true }).click();
   await selectZone(page);
-  await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
+  await expect(page.getByText('Es una estimación automática con lluvia pronosticada. No garantiza seguridad.', { exact: true })).toBeVisible();
 });
 
 test('DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y horizonte', async ({ page }) => {
@@ -144,7 +152,8 @@ test('ZON-01 pregunta primero y conserva la zona elegida entre amenazas, periodo
   await expect(page.getByText('Aprox. 4 km al sur de Alluriquín', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'Deslizamiento', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Zona 43', exact: true })).toBeVisible();
-  await expect(page.getByText('Deslizamiento · Próximas 6 horas', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^(Riesgo (bajo|intermedio|alto) de deslizamiento|Sin información suficiente)$/)).toBeVisible();
+  await expect(page.getByText('En las próximas 6 horas.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Actualizar ahora', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Zona 43', exact: true })).toBeVisible();
   await expect(page.getByText('Aprox. 4 km al sur de Alluriquín', { exact: true })).toBeVisible();

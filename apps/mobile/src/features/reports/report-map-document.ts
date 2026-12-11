@@ -81,7 +81,7 @@ html,body,#map{height:100%;width:100%;margin:0}
   var zones=null,zoneLayersById={},centroidsById={},marks=L.layerGroup().addTo(map),
     base=null,selectedId=null,fitted=false,tileState='';
   var defaultStyle={color:'#486656',weight:0.6,fillOpacity:0.03};
-  var selectedStyle={color:'#173D32',weight:3,fillOpacity:0.22};
+  var selectedStyle={color:'#0F6E56',weight:4,fillColor:'#D6F175',fillOpacity:0.7};
   function send(message){
     if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(message));
     else window.parent.postMessage(message,'*');

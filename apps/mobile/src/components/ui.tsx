@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, Image, KeyboardAvoidingView, Platform,
+  AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, KeyboardAvoidingView, Platform,
   Pressable, ScrollView, StyleSheet, Switch, Text, View, findNodeHandle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -162,13 +162,50 @@ export function StepHeading({ children }: { children: string }) {
     style={s.sectionTitle}>{children}</Text>;
 }
 
+type Box = { x: number; y: number; width: number; height: number };
+
 export function Segmented<T extends string | number>({ value, options, onChange, label, disabled = false }: {
   value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string; disabled?: boolean;
 }) {
+  // El recuadro de la opción elegida se desliza hasta la nueva opción en lugar de saltar.
+  const reducedMotion = useReducedMotion();
+  const [boxes, setBoxes] = useState<Record<string, Box>>({});
+  const pos = useRef(new Animated.ValueXY()).current;
+  const size = useRef(new Animated.ValueXY()).current;
+  const placed = useRef(false);
+  const target = boxes[String(value)];
+  useEffect(() => {
+    if (!target) return;
+    const to = { pos: { x: target.x, y: target.y }, size: { x: target.width, y: target.height } };
+    if (!placed.current || reducedMotion) {
+      // Primera vez (o movimiento reducido): se coloca sin animación.
+      pos.setValue(to.pos); size.setValue(to.size); placed.current = true;
+      return;
+    }
+    const config = { duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false };
+    const slide = Animated.parallel([
+      Animated.timing(pos, { ...config, toValue: to.pos }),
+      Animated.timing(size, { ...config, toValue: to.size }),
+    ]);
+    slide.start();
+    return () => slide.stop();
+  }, [target?.x, target?.y, target?.width, target?.height, reducedMotion]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return <View style={s.segmented} accessibilityRole="radiogroup" accessibilityLabel={label}>
+    {target ? <Animated.View pointerEvents="none" accessible={false} importantForAccessibility="no"
+      style={[s.segmentIndicator, { left: pos.x, top: pos.y, width: size.x, height: size.y }]} /> : null}
     {options.map(option => {
       const checked = value === option.value;
-      return <Pressable key={String(option.value)}
+      const key = String(option.value);
+      return <Pressable key={key}
+        onLayout={event => {
+          const { x, y, width, height } = event.nativeEvent.layout;
+          setBoxes(current => {
+            const old = current[key];
+            return old && old.x === x && old.y === y && old.width === width && old.height === height
+              ? current : { ...current, [key]: { x, y, width, height } };
+          });
+        }}
         accessibilityRole="radio"
         accessibilityLabel={option.label}
         accessibilityState={{ checked, disabled }} disabled={disabled}
@@ -193,7 +230,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
         } : {})}
         hitSlop={2}
         onPress={() => onChange(option.value)}
-        style={({ pressed }) => [s.segment, checked && s.segmentActive, pressed && !checked && { opacity: 0.8 }]}>
+        style={({ pressed }) => [s.segment, checked && !target && s.segmentActive, pressed && !checked && { opacity: 0.8 }]}>
         <Text style={[s.segmentText, checked && s.segmentTextActive]}>{option.label}</Text>
       </Pressable>;
     })}
@@ -297,6 +334,10 @@ export const s = StyleSheet.create({
     borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent',
   },
   segmentActive: { backgroundColor: colors.paper, borderColor: colors.brand },
+  segmentIndicator: {
+    position: 'absolute', borderRadius: 9, borderWidth: 1, borderColor: colors.brand, backgroundColor: colors.paper,
+    shadowColor: colors.brand, shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 },
+  },
   segmentText: { color: colors.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
   segmentTextActive: { color: colors.brand },
   label: { color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
