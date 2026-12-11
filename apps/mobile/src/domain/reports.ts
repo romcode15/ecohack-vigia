@@ -1,3 +1,5 @@
+import { isPublicIncident } from './incidents.ts';
+import type { PublicIncident } from './incidents.ts';
 export type ReportMode = 'real' | 'demonstration';
 export type ReportCategory = 'flood' | 'landslide' | 'road';
 export type Position = [number, number];
@@ -16,10 +18,12 @@ export type CitizenReport = {
   reported_at: string; received_at: string;
   review_status: 'pending'; data_mode: ReportMode;
   publication_status?: 'approved'; moderation_source?: 'staff' | 'gemini';
+  incident?: PublicIncident;
 };
 export type ReportPage = {
   reports: CitizenReport[]; data_mode: ReportMode; next_cursor: string | null;
   generated_at: string; review_available: boolean;
+  coordination?: { active: boolean; active_until: string | null; version: number };
 };
 export const reportLabels: Record<ReportCategory, string> = {
   flood: 'Inundación', landslide: 'Derrumbe', road: 'Vía / puente',
@@ -71,7 +75,9 @@ export function parseReportPage(value: unknown, mode: ReportMode, territory: Rep
       || !date(r.reported_at) || !date(r.received_at)) throw new Error('Reporte fuera del contrato o del modo seleccionado.');
     if (mode === 'real' && (r.publication_status !== 'approved'
       || !['staff', 'gemini'].includes(r.moderation_source || ''))) throw new Error('Reporte sin publicación aprobada.');
+    if (r.incident && (!isPublicIncident(r.incident) || r.incident.report_id !== r.report_id || r.incident.cell_id !== r.cell_id)) throw new Error('La revisión del reporte no corresponde a esta publicación.');
     seen.add(r.report_id);
   }
+  if (v.coordination && (typeof v.coordination.active !== 'boolean' || (v.coordination.active_until !== null && !date(v.coordination.active_until)) || !Number.isSafeInteger(v.coordination.version))) throw new Error('Disponibilidad de revisión no válida.');
   return v;
 }

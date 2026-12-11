@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import timedelta
+from uuid import uuid4
 
 import h3
 import numpy as np
@@ -14,10 +15,12 @@ from pyproj import Transformer
 from .basin_weather import basin_weather
 from .config import REPO_ROOT
 from .contracts import validate_risk_cells
+from .operational import NATURE, NOTICE, live_context
 from .terrain_build import digest, save_json
 from .timeutil import instant, iso, load_json, utc_now
 
 DESIGN = REPO_ROOT / "data/pilot/index-design.v0.1.json"
+OPERATIONAL_DESIGN = REPO_ROOT / "data/pilot/index-design.operational.v0.1.json"
 REPLAYS = REPO_ROOT / "data/evidence/preventive"
 
 
@@ -165,20 +168,27 @@ def estimate(parts, total, horizon, rules, hazard):
     )
 
 
-def build_indices(folder=None):
-    rules = load_json(DESIGN.read_bytes())
+def build_indices(folder=None, *, execution_mode="historical_replay"):
+    rules = load_json(
+        (OPERATIONAL_DESIGN if execution_mode == "operational" else DESIGN).read_bytes()
+    )
+    if folder is None and execution_mode == "operational":
+        raise ValueError("El motor operativo requiere una captura nueva explícita del worker.")
     folder = folder or REPO_ROOT / rules["capture"]
     basin_weather(folder)
-    return render_indices(folder, rules)
+    return render_indices(folder, rules, execution_mode=execution_mode)
 
 
-def render_indices(folder, rules):
+def render_indices(folder, rules, *, execution_mode="historical_replay"):
+    if execution_mode not in {"historical_replay", "operational"}:
+        raise ValueError("Modo del motor no admitido.")
     inputs = load_json((folder / "inputs.json").read_bytes())
     terrain_file = REPO_ROOT / "data/evidence/hydrology" / inputs["terrain_run"] / "manifest.json"
     terrain = load_json(terrain_file.read_bytes())
     capture = load_json((folder / "capture.json").read_bytes())
     units = terrain_units(inputs, terrain, rules)
     now = utc_now()
+    context = live_context(capture, now) if execution_mode == "operational" else None
     run = now.strftime("%Y%m%dT%H%M%S%fZ")
     ref = instant(inputs["reference_time"])
     sources = [
@@ -201,7 +211,7 @@ def render_indices(folder, rules):
             (
                 "weather",
                 capture.get("provider_label", "Open-Meteo ECMWF IFS, captura H04B"),
-                "captured_model_series",
+                NATURE if context else "captured_model_series",
                 folder / "inputs.json",
                 max(b["retrieved_at"] for b in capture["batches"]),
             ),
@@ -209,8 +219,10 @@ def render_indices(folder, rules):
     ]
     REPLAYS.mkdir(parents=True, exist_ok=True)
     summary = {}
-    out = REPO_ROOT / "tmp" / ("preventive-" + run)
-    out.mkdir(parents=True, exist_ok=False)
+    staging = REPO_ROOT / "tmp"
+    staging.mkdir(parents=True, exist_ok=True)
+    out = staging / ("preventive-" + run + "-" + uuid4().hex)
+    out.mkdir()
     for hazard in ("flood", "landslide"):
         for horizon in (6, 24):
             name = f"{hazard}-{horizon}h"
@@ -241,7 +253,9 @@ def render_indices(folder, rules):
                     "last_known": None,
                     "calculated_at": iso(now) if detail else None,
                     "valid_from": iso(ref) if detail else None,
-                    "valid_until": iso(ref + timedelta(hours=min(rules["valid_hours"], horizon)))
+                    "valid_until": context["valid_until"]
+                    if context and detail
+                    else iso(ref + timedelta(hours=min(rules["valid_hours"], horizon)))
                     if detail
                     else None,
                 }
@@ -255,10 +269,12 @@ def render_indices(folder, rules):
                     }
                 )
             metadata = {
-                "schema_version": "0.1.2",
+                "schema_version": "0.1.3" if context else "0.1.2",
                 "run_id": run + "-" + name,
-                "execution_mode": "historical_replay",
-                "notice": capture.get("replay_notice")
+                "execution_mode": execution_mode,
+                "notice": NOTICE
+                if context
+                else capture.get("replay_notice")
                 or (
                     "Reconstrucción exploratoria. Parámetros provisionales y emisión meteorológica "
                     "desconocida. Disponibilidad a la hora de referencia sin verificar."
@@ -276,6 +292,8 @@ def render_indices(folder, rules):
                 "parameters": {"version": rules["version"], "provisional": True},
                 "sources": sources,
             }
+            if context:
+                metadata["operational_context"] = context
             doc = validate_risk_cells(
                 {"type": "FeatureCollection", "metadata": metadata, "features": features}
             )

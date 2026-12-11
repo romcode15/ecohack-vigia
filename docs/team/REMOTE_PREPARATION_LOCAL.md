@@ -1,6 +1,10 @@
 # Continuar la preparación remota
 
+**Actualización F4:** el código actual requiere PostgreSQL 0006. Esta guía conserva la base de preparación de PR #35/0003; antes de continuar seguir [F4](F4_INCIDENTS_LOCAL.md), incluida la actualización conjunta de API/app y sus dependencias. El mismo sitio/origen efectivo para web/API es requisito de la cookie ciudadana; resolverlo en F5 sin sustituirla por secretos en localStorage.
+
 La preparación está integrada en `dev` mediante [PR #35](https://github.com/romcode15/ecohack-vigia/pull/35). Prepara código y artefactos, pero **no acredita un despliegue ni permisos reales de Supabase/Vercel**. El 10 de diciembre se respaldó, restauró y migró la base del equipo del líder a 0003; ver la [entrega local](../project/milestones/actualizacion-local-0003.md). Las bases de los demás integrantes se actualizan por separado siguiendo [LOCAL_SETUP](LOCAL_SETUP.md).
+
+Para implementar y activar el servicio territorial completo, seguir la [ruta F1–F7](../project/release-v1/README.md) y la [arquitectura objetivo](../deployment/ARCHITECTURE.md). [F1 incorpora el recorrido operativo local](F1_OPERATIONAL_LOCAL.md) sobre esta base; preserva las reconstrucciones y aún no incluye avisos/push. Configurar proveedores no cierra esas brechas por sí solo. El resultado histórico de PR #35 permanece documentado con su alcance original.
 
 ## Qué cambia
 

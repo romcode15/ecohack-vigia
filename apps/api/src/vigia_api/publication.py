@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from .config import REPO_ROOT
 from .contracts import validate_risk_cells
+from .operational import live_context
 from .storage_errors import StorageUnavailable
 from .store import SnapshotConflict
 from .timeutil import canonical, instant, iso, load_json, utc_now
@@ -73,17 +74,20 @@ def read_bundle(folder: Path, source: Path) -> dict:
         document = validate_risk_cells(load_json(files[name + ".geojson"]))
         load_json(files[name + ".trace.json"])
         m = document["metadata"]
-        if (m["run_id"], m["hazard"], m["horizon_hours"], m["execution_mode"]) != (
+        if (m["run_id"], m["hazard"], m["horizon_hours"]) != (
             run + "-" + name,
             hazard,
             horizon,
-            "historical_replay",
-        ):
-            raise ValueError("Las cuatro capas deben pertenecer a la misma reconstrucción.")
+        ) or m["execution_mode"] not in {"historical_replay", "operational"}:
+            raise ValueError("Las cuatro capas deben pertenecer a la misma ejecución.")
         docs[name] = document
     references = {d["metadata"]["reference_time"] for d in docs.values()}
     if len(references) != 1:
         raise ValueError("Las capas tienen referencias temporales diferentes.")
+    modes = {d["metadata"]["execution_mode"] for d in docs.values()}
+    if len(modes) != 1:
+        raise ValueError("Las capas no pueden mezclar operación y reconstrucción.")
+    mode = modes.pop()
     inputs_raw = source.read_bytes()
     inputs = load_json(inputs_raw)
     capture_raw = source.with_name("capture.json").read_bytes()
@@ -105,7 +109,15 @@ def read_bundle(folder: Path, source: Path) -> dict:
     ).read_bytes()
     if sha(files["design.json"]) != manifest["design_sha256"]:
         raise ValueError("El diseño no coincide con el hash registrado.")
+    design = load_json(files["design.json"])
     for d in docs.values():
+        if d["metadata"]["parameters"]["version"] != design["version"]:
+            raise ValueError("La capa no declara la versión de parámetros utilizada.")
+        if mode == "operational" and (
+            d["metadata"].get("operational_context")
+            != live_context(capture, instant(d["metadata"]["generated_at"]))
+        ):
+            raise ValueError("La procedencia operativa no coincide con la captura original.")
         sources = {s["id"]: s for s in d["metadata"]["sources"]}
         if sources["weather"]["uri"] != "urn:sha256:" + sha(inputs_raw) or sources["terrain"][
             "uri"
@@ -131,6 +143,7 @@ def read_bundle(folder: Path, source: Path) -> dict:
         "documents": docs,
         "reference": references.pop(),
         "capture": capture,
+        "execution_mode": mode,
     }
 
 
@@ -142,8 +155,18 @@ def publish_bundle(
     version: str | None = None,
     cycle: str | None = None,
     claim_token: str | None = None,
+    execution_mode: str | None = None,
+    clock=utc_now,
 ) -> dict:
     bundle = read_bundle(folder, source)
+    mode = bundle["execution_mode"]
+    if execution_mode is not None and mode != execution_mode:
+        raise ValueError("El modo de la ejecución no coincide con el solicitado.")
+    if mode == "operational":
+        for doc in bundle["documents"].values():
+            validate_risk_cells(doc, as_of=clock())
+            if instant(doc["metadata"]["generated_at"]) > clock():
+                raise ValueError("La generación operativa está en el futuro.")
     manifest = bundle["manifest"]
     run = manifest["run"]
     objects = {
@@ -215,10 +238,11 @@ def publish_bundle(
             "INSERT INTO vigia.engine_runs(run_id, scope, execution_mode, "
             "reference_time, code_version, design_version, design_sha256, terrain_id,"
             " capture_id, inputs, coverage, status)"
-            " VALUES(%s,'damas_pilot','historical_replay',%s,%s,%s,%s,%s,%s,%s,%s,'validated')"
+            " VALUES(%s,'damas_pilot',%s,%s,%s,%s,%s,%s,%s,%s,%s,'validated')"
             " ON CONFLICT(run_id) DO NOTHING",
             (
                 run,
+                mode,
                 reference,
                 version or code_version(),
                 design["version"],
@@ -250,11 +274,24 @@ def publish_bundle(
                 ),
             )
         latest = db.execute(
-            "SELECT r.reference_time FROM vigia.latest_publication p JOIN "
+            "SELECT r.reference_time,r.execution_mode FROM vigia.latest_publication p JOIN "
             "vigia.engine_runs r USING(run_id) WHERE p.scope='damas_pilot'"
         ).fetchone()
-        if latest is None or latest["reference_time"] <= reference:
+        if latest is None or (
+            (mode == "operational" or latest["execution_mode"] != "operational")
+            and (latest["execution_mode"] != mode or latest["reference_time"] <= reference)
+        ):
+            if mode == "operational":
+                for doc in bundle["documents"].values():
+                    validate_risk_cells(doc, as_of=clock())
             db.execute("SELECT vigia.publish_run(%s)", (run,))
+            if mode == "operational":
+                from .alert_repository import enqueue
+
+                def alert_query(sql, args=()):
+                    return db.execute(sql.replace("@", "vigia.").replace("?", "%s"), args)
+
+                enqueue(alert_query, run, iso(reference), iso(expires), iso(clock()))
         if cycle:
             assert_cycle_owner(db, cycle, claim_token)
             db.execute(
@@ -267,45 +304,81 @@ def publish_bundle(
         "run": run,
         "reference": iso(reference),
         "objects": len(objects),
-        "execution_mode": "historical_replay",
+        "execution_mode": mode,
     }
 
 
-def latest_publication(store, now) -> dict | None:
+def latest_publication(store, now, *, execution_mode=None) -> dict | None:
     with store._connect() as db:
         row = db.execute(
-            "SELECT r.run_id, r.reference_time FROM vigia.latest_publication p JOIN "
+            "SELECT r.run_id, r.reference_time,r.execution_mode "
+            "FROM vigia.latest_publication p JOIN "
             "vigia.engine_runs r USING(run_id) WHERE p.scope='damas_pilot'"
         ).fetchone()
     if row is None:
         return None
+    mode = row["execution_mode"]
+    if execution_mode is not None and mode != execution_mode:
+        return None
     ref = row["reference_time"]
     if now < ref or now >= ref + timedelta(hours=1):
         return None
-    return {
+    result = {
         "run": row["run_id"],
         "reference_time": iso(ref),
         "valid_until": iso(ref + timedelta(hours=1)),
-        "execution_mode": "historical_replay",
+        "execution_mode": mode,
         "risk_cells_path": f"/api/v1/replays/{row['run_id']}/risk-cells",
     }
+    if mode == "operational":
+        with store._connect() as db:
+            outputs = db.execute(
+                "SELECT hazard,horizon_hours,layer_sha256,valid_from,valid_until,verified_at"
+                " FROM vigia.run_outputs WHERE run_id=%s",
+                (row["run_id"],),
+            ).fetchall()
+        if len(outputs) != 4 or any(
+            not o["verified_at"] or not o["valid_from"] <= now < o["valid_until"] for o in outputs
+        ):
+            return None
+        result["risk_cells_path"] = f"/api/v1/publications/{row['run_id']}/risk-cells"
+        result["layers"] = [
+            {
+                "hazard": o["hazard"],
+                "horizon_hours": o["horizon_hours"],
+                "sha256": o["layer_sha256"],
+            }
+            for o in outputs
+        ]
+    return result
 
 
-def read_layer(store, run: str, hazard: str, horizon: int) -> bytes | None:
+def read_layer(
+    store, run: str, hazard: str, horizon: int, *, execution_mode=None, as_of=None
+) -> bytes | None:
     with store._connect() as db:
         row = db.execute(
-            "SELECT o.layer_uri, o.layer_sha256 FROM vigia.run_outputs o JOIN "
+            "SELECT o.layer_uri, o.layer_sha256,r.execution_mode FROM vigia.run_outputs o JOIN "
             "vigia.engine_runs r USING(run_id) WHERE o.run_id=%s AND hazard=%s AND "
             "horizon_hours=%s AND r.status='validated' AND verified_at IS NOT NULL",
             (run, hazard, horizon),
         ).fetchone()
     if row is None:
         return None
+    if execution_mode is not None and execution_mode != row["execution_mode"]:
+        return None
     try:
         raw = store.objects.get(row["layer_uri"])
         if sha(raw) != row["layer_sha256"]:
             raise ValueError("Hash incorrecto.")
-        validate_risk_cells(load_json(raw))
+        meta = validate_risk_cells(load_json(raw), as_of=as_of)["metadata"]
+        if (meta["run_id"], meta["hazard"], meta["horizon_hours"], meta["execution_mode"]) != (
+            f"{run}-{hazard}-{horizon}h",
+            hazard,
+            horizon,
+            row["execution_mode"],
+        ):
+            raise ValueError("La capa no corresponde a su publicación.")
         return raw
     except (OSError, ValueError) as error:
         raise StorageUnavailable(
@@ -313,11 +386,15 @@ def read_layer(store, run: str, hazard: str, horizon: int) -> bytes | None:
         ) from error
 
 
-def refresh_shared(store, *, clock=utc_now, builder=None) -> dict:
+def refresh_shared(
+    store, *, clock=utc_now, builder=None, execution_mode="historical_replay"
+) -> dict:
     from .refresh import produce
 
     start = clock().replace(minute=0, second=0, microsecond=0)
-    key = "damas_pilot:" + iso(start)
+    if execution_mode not in {"historical_replay", "operational"}:
+        raise ValueError("Modo del ciclo no admitido.")
+    key = "damas_pilot:" + ("operational:" if execution_mode == "operational" else "") + iso(start)
     token = str(uuid4())
     with store._connect() as db:
         claimed = db.execute(
@@ -344,7 +421,7 @@ def refresh_shared(store, *, clock=utc_now, builder=None) -> dict:
             }
     # No connection/session is held during network requests or geoprocessing.
     try:
-        actual, run, source = (builder or produce)()
+        actual, run, source = builder() if builder else produce(execution_mode=execution_mode)
         if instant(actual) != start or clock() >= start + timedelta(hours=1):
             raise ValueError("La captura pertenece a otra hora o ya venció.")
         return publish_bundle(
@@ -353,6 +430,8 @@ def refresh_shared(store, *, clock=utc_now, builder=None) -> dict:
             Path(source),
             cycle=key,
             claim_token=token,
+            execution_mode=execution_mode,
+            clock=clock,
         )
     except Exception as error:
         with store._connect() as db:

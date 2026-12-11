@@ -2,6 +2,8 @@
 
 Estado: **pendiente de confirmación del equipo**. El líder eligió comprobarla antes del cierre. Registrar el commit usado; los tests automáticos y los bundles no sustituyen estos recorridos.
 
+Actualización de ruta, 10 de diciembre: el cliente actual tiene Inicio, Reportar y Mis zonas. Los recorridos de avisos/push para el servicio futuro se añadirán al implementar F3/F6 de la [ruta de release](../project/release-v1/README.md); no marcarlos aprobados con Expo Go. La carga concurrente de 50 clientes no es requisito de esta entrega; el ensayo de listados de abajo es distinto y queda como diagnóstico de rendimiento, sin bloquear la release por volumen artificial.
+
 ## Preparar la versión candidata
 
 Actualizar al commit indicado del PR o de `dev`, instalar dependencias si cambian y ejecutar `npm.cmd run mobile:sync`. Registrar `git rev-parse --short HEAD`. Con PostgreSQL de H09 activo, usar terminales separadas:
@@ -25,10 +27,10 @@ En Favoritas elegir Servidor Vigía y la IP LAN de la computadora, puerto 8000. 
 
 ## Recorridos en Android y en iPhone
 
-1. **Lector de pantalla:** activar TalkBack o VoiceOver. Recorrer Mapa, Avisos, Reportar, Consultar y Favoritas; identificar encabezados y controles. Elegir una zona y consultar su ficha usando la lista accesible, ocultando el mapa. Guardar/eliminar una favorita y enviar/consultar una demostración. Confirmar que el foco puede salir del mapa y que la recepción se anuncia correctamente.
-2. **Texto y teclado:** ampliar texto al 200 % o al máximo disponible, registrando cuál se usó. Revisar las cinco pestañas y el formulario con teclado abierto. No deben perderse datos, controles ni botones. Activar movimiento reducido, volver a la app y comprobar que ambos mapas siguen mostrando sus zonas; ocultarlos y mostrarlos también debe funcionar.
+1. **Lector de pantalla:** activar TalkBack o VoiceOver. Recorrer Inicio, Reportar y Mis zonas; identificar encabezados y controles. Elegir una zona y consultar su ficha usando la lista accesible, ocultando el mapa. Guardar/eliminar una favorita y enviar/consultar una demostración en el entorno aislado de aceptación. Confirmar que el foco puede salir del mapa y que la recepción se anuncia correctamente.
+2. **Texto y teclado:** ampliar texto al 200 % o al máximo disponible, registrando cuál se usó. Revisar las tres pestañas y el formulario con teclado abierto. No deben perderse datos, controles ni botones. Activar movimiento reducido, volver a la app y comprobar que ambos mapas siguen mostrando sus zonas; ocultarlos y mostrarlos también debe funcionar.
 3. **Contexto y conexión:** cambiar rápidamente amenaza y horizonte, usar favoritos y consultar. La ficha y la respuesta anterior conservan su zona/fecha. Enviar una demostración y filtrar su categoría; no debe aparecer en Reportes reales. Quitar conexión, actualizar/intentar enviar, reconectar y volver desde segundo plano: no se confirma un envío sin recibo ni se confunde indisponibilidad con nivel bajo.
-4. **Carga:** comprobar listado, mapa, filtro, selección y desplazamiento con 100 y 1000 demostraciones en el servidor de carga aislado descrito abajo. Registrar tiempos observados, muestra, bloqueos y condiciones; no comparar directamente tiempos de teléfono/Expo Go con el benchmark de Node.
+4. **Diagnóstico opcional de volumen:** comprobar listado, mapa, filtro, selección y desplazamiento con 100 y 1000 demostraciones en el servidor de carga aislado descrito abajo. Registrar tiempos observados, muestra, bloqueos y condiciones; no comparar directamente tiempos de teléfono/Expo Go con el benchmark de Node. Los fallos funcionales encontrados sí se corrigen; completar ese volumen no es una condición de publicación.
 
 ## Datos para probar carga sin tocar PostgreSQL
 
@@ -57,10 +59,10 @@ Al terminar, volver al puerto 8000, detener el servidor de carga y retirar `VIGI
 | Commit del cliente y del backend | Pendiente | Pendiente |
 | Modelo / sistema / versión de Expo Go o build | Pendiente | Pendiente |
 | Lector y tamaño de texto utilizados | Pendiente | Pendiente |
-| Recorrido 1: lector, cinco pestañas y alternativas al mapa | Pendiente | Pendiente |
+| Recorrido 1: lector, tres pestañas y alternativas al mapa | Pendiente | Pendiente |
 | Recorrido 2: texto, teclado y movimiento reducido | Pendiente | Pendiente |
 | Recorrido 3: contexto, recepción, modos y recuperación | Pendiente | Pendiente |
-| Recorrido 4: 100 / 1000 reportes, desplazamiento y filtros | Pendiente | Pendiente |
+| Recorrido 4 opcional: 100 / 1000 reportes, desplazamiento y filtros | Sin medir | Sin medir |
 | Tiempos observados / número de repeticiones / red | Pendiente | Pendiente |
 | Problemas, pasos y resultado esperado | Pendiente | Pendiente |
 

@@ -45,7 +45,7 @@ try {
   await Promise.all([start('operational', port), start('demo', 8001)]);
   const combinations = [];
   for (const hazard of ['flood', 'landslide']) for (const horizon of [6, 24]) {
-    const result = await client.loadRiskCollection({ mode: 'api', apiUrl: main, hazard, horizon, signal: signal() });
+    const result = await client.loadRiskCollection({ mode: 'api', apiUrl: main, hazard, horizon, executionMode: 'historical_replay', signal: signal() });
     assert.equal(result.source, 'replay');
     assert.equal(result.data.features.length, 78);
     combinations.push({ hazard, horizon, cells: result.data.features.length });

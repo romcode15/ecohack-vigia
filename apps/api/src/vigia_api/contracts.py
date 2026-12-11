@@ -65,6 +65,21 @@ def validate_risk_cells(document: Any, *, as_of: datetime | None = None) -> dict
     )
     _require(generated >= reference, "La generación precede al instante de referencia.")
     sources = {}
+    live = meta.get("operational_context")
+    if live:
+        start, completed, expires = (
+            instant(live[key])
+            for key in ("capture_started_at", "capture_completed_at", "valid_until")
+        )
+        _require(
+            not (reference.minute or reference.second or reference.microsecond)
+            and reference <= start <= completed <= generated < expires
+            and expires == reference + timedelta(hours=1),
+            "La captura operativa no pertenece a un ciclo horario vigente.",
+        )
+        _require(reference <= checked < expires, "La publicación operativa no está vigente.")
+        if as_of is not None:
+            _require(generated <= checked, "La publicación operativa aún no fue generada.")
     for source in meta["sources"]:
         _require(source["id"] not in sources, "Fuente duplicada.")
         sources[source["id"]] = source
@@ -81,6 +96,11 @@ def validate_risk_cells(document: Any, *, as_of: datetime | None = None) -> dict
             meta["execution_mode"] == "demo" or source["nature"] != "synthetic",
             "Una fuente sintética requiere modo demo.",
         )
+        if live and source["nature"] == "live_model_series":
+            _require(
+                source["issued_at"] is None and retrieved == completed,
+                "La captura de modelo conserva emisión desconocida y fin de recuperación.",
+            )
 
     seen = set()
     for cell in document["features"]:
@@ -124,6 +144,17 @@ def validate_risk_cells(document: Any, *, as_of: datetime | None = None) -> dict
                 "La estimación no está vigente.",
             )
             _require(instant(p["valid_until"]) <= forecast_end, "Vigencia fuera del horizonte.")
+            if live:
+                _require(
+                    any(sources[s]["nature"] == "live_model_series" for s in p["source_ids"]),
+                    "Una estimación operativa requiere su fuente de lluvia reciente.",
+                )
+                _require(
+                    calculated == generated
+                    and instant(p["valid_from"]) == reference
+                    and instant(p["valid_until"]) == expires,
+                    "La celda no respeta la vigencia operativa.",
+                )
             _require(
                 all(instant(sources[s]["retrieved_at"]) <= calculated for s in p["source_ids"]),
                 "El cálculo precede a la recuperación de sus fuentes.",

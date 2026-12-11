@@ -15,9 +15,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
+from .alert_routes import router as alert_router
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
 from .governance import ControlError, Governance
+from .incident_routes import router as incident_router
+from .installation_routes import router as installation_router
 from .objects import ObjectIntegrityError
 from .report_territory import reporting_cells, reporting_territory
 from .staff_routes import router as staff_router
@@ -131,17 +134,21 @@ def create_app(
 
     app.include_router(terrain_router)
     app.include_router(staff_router)
+    app.include_router(installation_router)
+    app.include_router(incident_router)
+    app.include_router(alert_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.allowed_origins),
-        allow_methods=["GET", "HEAD", "POST"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "HEAD", "POST", "PUT", "DELETE"],
+        allow_headers=["Content-Type", "Authorization", "X-Vigia-Installation-CSRF"],
+        allow_credentials=True,
         expose_headers=["X-Vigia-Execution-Mode", "X-Source-SHA256"],
     )
 
     @app.middleware("http")
     async def response_headers(request: Request, call_next):
-        if request.method == "POST":
+        if request.method in {"POST", "PUT", "PATCH"}:
             # Rechazar también cuerpos chunked; no registrar su contenido.
             raw = bytearray()
             async for chunk in request.stream():
@@ -164,7 +171,9 @@ def create_app(
             "service": "vigia-fastapi",
             "risk_mode": config.risk_mode,
             "channel": config.channel,
-            "risk_engine_implemented": False,
+            "risk_engine_implemented": bool(
+                config.database_url and config.risk_mode == "operational"
+            ),
             **store.counts(),
         }
 
@@ -181,13 +190,21 @@ def create_app(
             "capabilities": {
                 "weather_capture": True,
                 "risk_snapshot_storage": True,
-                "terrain_risk_engine": False,
+                "terrain_risk_engine": bool(
+                    config.database_url and config.risk_mode == "operational"
+                ),
+                "operational_risk_publication": bool(
+                    config.database_url and config.risk_mode == "operational"
+                ),
                 "exploratory_risk_replay": True,
                 "notifications": False,
+                "installation_subscriptions": True,
                 "citizen_reports": True,
                 "staff_moderation": True,
                 "report_photos": False,
-                "active_alerts": False,
+                "active_alerts": True,
+                "private_alert_inbox": True,
+                "reviewed_incidents": True,
                 "report_map": True,
                 "scheduled_updates": False,
                 "hourly_replay_worker_available": True,
@@ -208,13 +225,14 @@ def create_app(
         except sqlite3.Error:
             raise StorageUnavailable("El almacenamiento no está disponible.") from None
         pipeline = pipeline_status_view()
+        operational_ready = pipeline["fresh"] and pipeline["execution_mode"] == "operational"
         return JSONResponse(
-            status_code=200 if pipeline["fresh"] else 503,
+            status_code=200 if operational_ready else 503,
             content={
                 "api": "ready",
                 "database": "reachable",
                 "pipeline": pipeline,
-                "ready_for": "exploratory_prevention" if pipeline["fresh"] else "reports_only",
+                "ready_for": "operational_prevention" if operational_ready else "reports_only",
             },
         )
 
@@ -278,29 +296,22 @@ def create_app(
         if config.risk_mode == "demo" and data_mode != "demonstration":
             raise HTTPException(422, detail={"code": "demo_reports_only"})
         try:
-            rows, next_cursor = Governance(store).public_reports(data_mode, limit, cursor, hazard)
+            rows, next_cursor = Governance(store).public_reports(
+                data_mode, limit, cursor, hazard, as_of=iso(clock())
+            )
         except ValueError as error:
             raise HTTPException(400, detail={"code": "invalid_report_cursor"}) from error
+        from .incidents import active_coordination
+
+        with Governance(store).transaction() as q:
+            coordination = active_coordination(q, iso(clock()))
         return {
             "reports": rows,
             "next_cursor": next_cursor,
             "data_mode": data_mode,
             "generated_at": iso(clock()),
             "review_available": True,
-        }
-
-    @app.get("/api/v1/alerts/active")
-    def active_alerts():
-        # v1: aún no hay reglas de emisión revisadas; la lista vacía se informa explícitamente.
-        return {
-            "alerts": [],
-            "generated_at": iso(clock()),
-            "source": "risk_snapshot",
-            "emission_status": "not_enabled",
-            "push_enabled": False,
-            "notice": (
-                "La emisión de avisos aún no está habilitada. La lista vacía no evalúa peligro."
-            ),
+            "coordination": coordination,
         }
 
     @app.get("/contracts/risk-cells.schema.json")
@@ -314,12 +325,47 @@ def create_app(
         if config.database_url:
             from .publication import latest_publication
 
-            result = latest_publication(store, clock())
+            result = latest_publication(store, clock(), execution_mode="historical_replay")
         else:
             result = latest(config.database, clock())
         if result is None:
             raise HTTPException(503, detail={"code": "pilot_cycle_missing_or_expired"})
         return result
+
+    @app.get("/api/v1/risk/current")
+    def current_risk():
+        from .publication import latest_publication
+
+        result = (
+            latest_publication(store, clock(), execution_mode="operational")
+            if (config.database_url and config.risk_mode == "operational")
+            else None
+        )
+        if result is None:
+            raise HTTPException(503, detail={"code": "operational_publication_missing_or_expired"})
+        return result
+
+    @app.get("/api/v1/publications/{run}/risk-cells")
+    def operational_layer(run: str, query: Annotated[tuple[str, int], Depends(risk_query)]):
+        from .publication import read_layer
+
+        if (
+            not config.database_url
+            or config.risk_mode != "operational"
+            or not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z", run)
+        ):
+            raise HTTPException(404, detail={"code": "operational_publication_not_found"})
+        raw = read_layer(store, run, *query, execution_mode="operational", as_of=clock())
+        if raw is None:
+            raise HTTPException(404, detail={"code": "operational_publication_not_found"})
+        return Response(
+            raw,
+            media_type="application/geo+json",
+            headers={
+                "X-Vigia-Execution-Mode": "operational",
+                "X-Vigia-Run": run,
+            },
+        )
 
     @app.get("/api/v1/replays/{run}/risk-cells")
     def replay(run: str, query: Annotated[tuple[str, int], Depends(risk_query)]):
@@ -328,7 +374,7 @@ def create_app(
         if config.database_url:
             from .publication import read_layer
 
-            raw = read_layer(store, run, *query)
+            raw = read_layer(store, run, *query, execution_mode="historical_replay")
             if raw is None:
                 raise HTTPException(404, detail={"code": "replay_not_found"})
             return Response(
@@ -372,6 +418,9 @@ def create_app(
     def risk_cells(query: Annotated[tuple[str, int], Depends(risk_query)]):
         hazard, horizon = query
         now = clock()
+        if config.database_url and config.risk_mode == "operational":
+            descriptor = current_risk()
+            return operational_layer(descriptor["run"], query)
         document = store.latest_risk(config.risk_mode, hazard, horizon, iso(now))
         if document is None:
             raise HTTPException(

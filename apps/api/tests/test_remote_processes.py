@@ -160,7 +160,8 @@ uvicorn.run(app,host='127.0.0.1',port=int(os.environ['VIGIA_TEST_PORT']),log_lev
                     time.sleep(0.1)
                 else:
                     pytest.fail("La API aislada no respondió.")
-                assert client.get(base + "/ready").status_code == 200
+                assert client.get(base + "/ready").status_code == 503
+                assert client.get(base + "/api/v1/risk/current").status_code == 503
                 assert client.get(base + "/api/v1/pilot/latest-replay").json()["run"] == run
                 for hazard in ["flood", "landslide"]:
                     for hours in [6, 24]:

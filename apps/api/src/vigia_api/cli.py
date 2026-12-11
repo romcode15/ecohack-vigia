@@ -18,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     sub.add_parser("status")
+    alerts = sub.add_parser("evaluate-alerts")
+    alerts.add_argument("--test-outbox", action="store_true")
     sub.add_parser("seed-demo")
     bootstrap = sub.add_parser("create-admin")
     bootstrap.add_argument("--username", required=True)
@@ -36,6 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build-indices")
     cycle = sub.add_parser("refresh-pilot")
     cycle.add_argument("--watch", action="store_true")
+    cycle.add_argument(
+        "--execution-mode", choices=["operational", "historical_replay"], default="operational"
+    )
     case = sub.add_parser("study-case")
     case.add_argument("--replay", type=Path)
     sub.add_parser("inspect-drainage")
@@ -98,7 +103,12 @@ def main(argv: list[str] | None = None) -> int:
                 shared.initialize()
                 while True:
                     try:
-                        print(canonical(refresh_shared(shared)), flush=True)
+                        result = refresh_shared(shared, execution_mode=args.execution_mode)
+                        if args.execution_mode == "operational":
+                            from .alert_engine import reconcile
+
+                            result["alerts"] = reconcile(shared)
+                        print(canonical(result), flush=True)
                     except (ValueError, OSError, httpx.HTTPError, StorageUnavailable) as error:
                         if not args.watch:
                             raise
@@ -109,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
                     if not args.watch:
                         return 0
                     time.sleep(300)
+            if args.execution_mode == "operational":
+                raise ValueError(
+                    "El ciclo operativo requiere PostgreSQL; "
+                    "usa --execution-mode historical_replay para SQLite."
+                )
             if args.watch:
                 watch(config.database)
             else:
@@ -153,6 +168,17 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         store = open_storage(config)
         store.initialize()
+        if args.command == "evaluate-alerts":
+            if config.database_url is None:
+                raise ValueError("El worker de avisos requiere publicaciones PostgreSQL.")
+            from .alert_engine import reconcile
+            from .notification_outbox import NotificationOutbox
+
+            result = reconcile(store)
+            if args.test_outbox:
+                result["test_outbox"] = NotificationOutbox(store).drain_test(iso(utc_now()))
+            print(canonical(result))
+            return 0
         if args.command == "create-admin":
             import getpass
 
@@ -169,7 +195,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "publish-replay":
                 from .publication import publish_bundle
 
-                result = publish_bundle(store, args.run, args.inputs)
+                result = publish_bundle(
+                    store, args.run, args.inputs, execution_mode="historical_replay"
+                )
             else:
                 from .dataset_export import export_dataset
 

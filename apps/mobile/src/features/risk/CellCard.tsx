@@ -13,7 +13,7 @@ export const CellCard = memo(function CellCard({ data, cell, asOf, compact = fal
   const level = viewLevel(cell, asOf);
   const p = cell.properties;
   const sources = data.metadata.sources.filter(source => p.source_ids.includes(source.id));
-  const modelRain = sources.some(source => ['forecast', 'archived_forecast', 'reanalysis', 'captured_model_series'].includes(source.nature));
+  const modelRain = sources.some(source => ['forecast', 'archived_forecast', 'reanalysis', 'captured_model_series', 'live_model_series'].includes(source.nature));
   return <Card>
     <View style={s.between}><Label>ESTIMACIÓN DE LA ZONA</Label>
       <Tag text={levelLabels[level].toUpperCase()} background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
@@ -28,6 +28,7 @@ export const CellCard = memo(function CellCard({ data, cell, asOf, compact = fal
     {data.metadata.parameters.provisional ? <Tag text="PARÁMETROS PROVISIONALES" /> : null}
     <Body muted>{dataAge(p.calculated_at, asOf)}{p.valid_until ? '\nVigencia del cálculo hasta: ' + formatTime(p.valid_until) + ' (Ecuador)' : ''}</Body>
     <Body muted>{modelRain ? 'Lluvia estimada por modelos, no medición local de estación. ' : ''}{sources.length ? 'Fuentes: ' + sources.map(source => source.provider).join(' · ') : 'Sin fuentes suficientes para esta zona.'}</Body>
+    {data.metadata.operational_context ? <Body muted>Hora de emisión meteorológica desconocida. La captura reciente no garantiza que el modelo haya cambiado.</Body> : null}
     <Body muted>El piloto representa sectores del Damas. El nivel estima condiciones; no garantiza seguridad.</Body>
     {!compact ? <Disclosure title="Ver datos del cálculo">
       <Body>Índice orientativo: {level === 'unknown' ? 'no disponible' : `${p.index} de 100`}. No es una probabilidad de ocurrencia.</Body>

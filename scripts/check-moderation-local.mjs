@@ -77,7 +77,7 @@ try{
     try {
       await assert.rejects(repo.loadRiskCollection({mode:'api',apiUrl:base,hazard:'flood',horizon:24,signal:signal()}));
       assert.equal(urls.length,1);
-      assert.equal(urls[0],base+'/api/v1/pilot/latest-replay');
+      assert.equal(urls[0],base+'/api/v1/risk/current');
     } finally {globalThis.fetch=original;}
   }
   const receipt=await repo.sendReport(base,payload,signal());

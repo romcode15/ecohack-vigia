@@ -6,6 +6,7 @@ import { dataAge, horizonText } from '../apps/mobile/src/domain/presentation.ts'
 import { viewLevel } from '../apps/mobile/src/domain/risk.ts';
 import { mobileRepository } from '../scripts/load-mobile-repository.mjs';
 import { buildFixture } from '../scripts/generate-fixtures.mjs';
+import { liveLayer, liveDescriptor } from './helpers/live-model.mjs';
 
 const repository = await mobileRepository();
 const options = { mode: 'api', apiUrl: 'http://local.test:8000', channel: 'publico', hazard: 'flood', horizon: 24 };
@@ -49,11 +50,11 @@ test('CAN-02 público con host silencioso termina y no consulta puerto alterno',
 });
 
 test('CAN-01 público no carga bundled ni acepta demo servido como replay', async t => {
-  const calls = t.mock.method(globalThis, 'fetch', async url => Response.json(url.includes('latest-replay')
-    ? { risk_cells_path: `/api/v1/replays/${catalog.basin_run}/risk-cells` } : buildFixture('flood', 24)));
+  const calls = t.mock.method(globalThis, 'fetch', async url => Response.json(url.endsWith('/risk/current')
+    ? liveDescriptor(liveLayer(real)) : buildFixture('flood', 24)));
   await assert.rejects(repository.loadRiskCollection({ ...options, mode: 'bundled', signal: new AbortController().signal }));
   assert.equal(calls.mock.callCount(), 0);
-  await assert.rejects(repository.loadRiskCollection({ ...options, signal: new AbortController().signal }), /prueba/);
+  await assert.rejects(repository.loadRiskCollection({ ...options, signal: new AbortController().signal }), /no corresponde/);
   assert.equal(calls.mock.callCount(), 2);
 });
 
@@ -70,7 +71,7 @@ test('CAN-03 lecturas y envíos demo manipulados se bloquean antes de llamar al 
 test('DAT-01 reconstrucción real conserva su referencia e índices y no anuncia próximas horas actuales', async t => {
   t.mock.method(globalThis, 'fetch', async url => Response.json(url.includes('latest-replay')
     ? { risk_cells_path: `/api/v1/replays/${catalog.basin_run}/risk-cells` } : real));
-  const result = await repository.loadRiskCollection({ ...options, signal: new AbortController().signal });
+  const result = await repository.loadRiskCollection({ ...options, channel: 'interno', executionMode: 'historical_replay', signal: new AbortController().signal });
   assert.deepEqual(result.data, real);
   assert.equal(result.source, 'replay');
   assert.match(horizonText(result.data), /referencia/);

@@ -1,6 +1,14 @@
 # Vigía · Backend FastAPI
 
-**Preparación remota:** perfil estricto, objetos externos, reclamaciones del worker con token/vencimiento, diagnóstico y paquetes API/worker. No hay despliegue ni credenciales cloud configuradas. La nueva versión requiere migración PostgreSQL **0003**, con respaldo y parada del worker anterior antes de arrancar. [Guía de continuación y pruebas](../../docs/team/REMOTE_PREPARATION_LOCAL.md).
+**F4 local, versión vigente:** PostgreSQL **0006** o SQLite **8**; evidencia aceptada por personal con permiso explícito, coordinación acotada, atención/vigencia separadas y avisos de gestión en `alerts-2`. Aprobar contenido no verifica hechos ni activa por sí solo un aviso. Actualizar API y móvil juntos, con respaldo previo. [Guía F4](../../docs/team/F4_INCIDENTS_LOCAL.md) · [Contrato](../../docs/contracts/incidents-v1.md) · [Entrega](../../docs/project/milestones/F4-evidencia-incidentes.md). Las entradas F1–F3 siguientes conservan el alcance de cada incorporación; el esquema vigente es 0006/8. Continúa F5; todavía no hay proveedor push ni aceptación cloud.
+
+**F3 local:** bandeja privada `alerts-1`, estados/episodios/versiones, evaluación durable y outbox con adaptador exclusivamente de prueba. Requiere PostgreSQL **0005** o SQLite 7. `api:refresh` recupera evaluaciones; `api:alerts` las procesa sin capturar lluvia. [Guía F3](../../docs/team/F3_ALERTS_LOCAL.md) · [Contrato](../../docs/contracts/alerts-v1.md). Push/proveedores y aceptación física nuevos continúan pendientes.
+
+**F2 local:** instalaciones anónimas, consentimiento, zonas aproximadas, preferencias, baja y rotación. Requiere PostgreSQL **0004** (o SQLite 6 automático); respaldar antes de migrar y actualizar el cliente móvil. Se comprobó front/API/PostgreSQL por HTTP real; avisos/push continúan pendientes. [Guía F2](../../docs/team/F2_INSTALLATIONS_LOCAL.md) · [Contrato](../../docs/contracts/installations-v1.md).
+
+**F1 local:** motor operativo PostgreSQL, contrato 0.1.3, descriptor `/api/v1/risk/current` y capas fijadas por ejecución. Captura reciente de modelo con emisión desconocida y parámetros provisionales; vencimiento común al terminar la hora de referencia. `api:refresh` opera por defecto; `--execution-mode historical_replay` conserva la vía histórica. [Arranque y aceptación F1](../../docs/team/F1_OPERATIONAL_LOCAL.md). Sin nuevas migraciones; sin avisos/push o despliegue cloud por esta entrega.
+
+**Preparación remota:** perfil estricto, objetos externos, reclamaciones del worker con token/vencimiento, diagnóstico y paquetes API/worker. No hay despliegue ni credenciales cloud configuradas. Su base introdujo PostgreSQL 0003; el código actual requiere también **0004–0006**, con respaldo y parada del worker anterior antes de arrancar. [Guía de continuación y pruebas](../../docs/team/REMOTE_PREPARATION_LOCAL.md).
 
 **Canales (issue 33):** `VIGIA_CHANNEL=publico` exige riesgo `operational`, no siembra demos y rechaza su lectura/escritura. `interno` conserva las herramientas locales. El cliente público exige URL explícita y no hace fallback sintético. No son permisos: `/admin` y los endpoints de personal siguen autenticados. [Configuración y pruebas aisladas](../../docs/team/CITIZEN_LOCAL.md) · [Decisión 0007](../../docs/decisions/0007-canales-ciudadanos.md).
 
@@ -10,7 +18,7 @@ API de lectura, persistencia SQLite/PostgreSQL local, validación GeoJSON, captu
 
 **H09 local:** incluye PostgreSQL, importación controlada de SQLite v3/v4, reintentos de reportes sin duplicados, fuentes/resultados en objetos y exportación versionada del dataset. Empezar por [la guía H09_LOCAL](../../docs/team/H09_LOCAL.md). La nube queda aplazada por la [decisión 0004](../../docs/decisions/0004-h09-cierre-local.md).
 
-**Entrada operativa del equipo:** [LOCAL_SETUP](../../docs/team/LOCAL_SETUP.md) reúne primera instalación, actualización, migración hasta 0003 y las tres terminales API/worker/Expo. [BACKUP_LOCAL](../../docs/team/BACKUP_LOCAL.md) cubre el respaldo previo. La migración del equipo del líder quedó [comprobada localmente](../../docs/project/milestones/actualizacion-local-0003.md); cada instalación actualiza su propia base.
+**Entrada operativa del equipo:** [LOCAL_SETUP](../../docs/team/LOCAL_SETUP.md) reúne primera instalación, actualización, migraciones vigentes y las tres terminales API/worker/Expo. [BACKUP_LOCAL](../../docs/team/BACKUP_LOCAL.md) cubre el respaldo previo. La migración del equipo del líder quedó [comprobada localmente](../../docs/project/milestones/actualizacion-local-0003.md); cada instalación actualiza su propia base.
 
 ## Preparar y ejecutar
 

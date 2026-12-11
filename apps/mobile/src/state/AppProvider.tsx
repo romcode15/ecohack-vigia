@@ -11,6 +11,8 @@ import { defaultApiUrl } from '../services/api-config';
 import { useForegroundRefresh } from './useForegroundRefresh';
 import { configuredChannel, citizenError } from '../domain/channel.ts';
 import type { Channel } from '../domain/channel.ts';
+import { useInstallationSync } from './useInstallationSync';
+import type { InstallationSync } from './useInstallationSync';
 
 type LoadState = {
   key: string; status: 'loading' | 'ready' | 'error'; data: RiskCollection | null; error: string | null;
@@ -32,6 +34,7 @@ type AppState = {
   riskSource: RiskSource | null; serverUrl: string | null;
   selected: RiskCell | null; selectCell: (id: string) => void;
   favorites: Favorite[]; favoriteError: string | null;
+  installationSync: InstallationSync;
   saveFavorite: (id: string, label: string) => void;
   removeFavorite: (id: string) => void; focusFavorite: (id: string) => boolean;
 };
@@ -59,6 +62,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
+  const installationSync = useInstallationSync(apiUrl, favorites, favoritesLoaded && dataMode === 'api' && !configurationError);
   const sequence = useRef(0);
   const busy = useRef(false);
   const requestKey = JSON.stringify([dataMode, apiUrl, hazard, horizon]);
@@ -165,10 +169,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     clockMode, setClockMode, now, asOf, load: currentLoad,
     riskSource: currentLoad.source, serverUrl: currentLoad.serverUrl,
     reload, selected, selectCell: setSelectedId, favorites, favoriteError,
-    saveFavorite, removeFavorite, focusFavorite,
+    saveFavorite, removeFavorite, focusFavorite, installationSync,
   }), [
     channel, configurationError, hazard, horizon, dataMode, setDataMode, apiUrl, setApiUrl, clockMode, setClockMode, now, asOf, currentLoad,
-    reload, selected, favorites, favoriteError, saveFavorite, removeFavorite, focusFavorite,
+    reload, selected, favorites, favoriteError, saveFavorite, removeFavorite, focusFavorite, installationSync,
   ]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

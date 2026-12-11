@@ -1,0 +1,57 @@
+{
+  "local_date": "2026-12-10",
+  "timezone": "America/Guayaquil",
+  "actual_ui_api_postgres": {
+    "actual_browser": true,
+    "actual_api": true,
+    "api_mocked": false,
+    "explicit_permission": true,
+    "explicit_coordination": true,
+    "content_then_evidence": true,
+    "private_evidence_not_published": true,
+    "separate_incident_detail": true,
+    "resolution_in_inbox": true,
+    "withdrawn_alerts_redacted": true,
+    "installation_revoked": true,
+    "physical_device_acceptance": false,
+    "checked_at": "2026-12-11T03:07:18.714Z",
+    "actual_postgres": true,
+    "controlled_incident_inputs": true,
+    "isolated_test_database": true,
+    "main_database_not_used_for_reports": true,
+    "provider_requests_sent": 0,
+    "cloud_acceptance": false
+  },
+  "migration": {
+    "version": "0006",
+    "original_tables_restored": 28,
+    "original_objects_verified": 82,
+    "dump_bytes": 80462,
+    "original_values_preserved": true,
+    "new_tables": 7
+  },
+  "focused_checks": {
+    "incident_cases_sqlite_postgres": 40,
+    "migration_checks": 5,
+    "mobile_incident_contract": 3,
+    "browser_regression": 11
+  },
+  "regression": {
+    "backend_passed": 333,
+    "backend_skipped": 0,
+    "mobile_general_passed": 87,
+    "mobile_network_passed": 10,
+    "installations_passed": 7,
+    "alerts_passed": 4,
+    "incidents_passed": 3,
+    "citizen_channel_passed": 10,
+    "python_lint": "passed",
+    "typescript": "passed"
+  },
+  "provider_requests_sent": 0,
+  "notification_transport": "test_only",
+  "cloud_acceptance": false,
+  "physical_device_acceptance": false,
+  "publication_branch": "feat/f1-f4-servicio-local",
+  "publication_base": "dev"
+}

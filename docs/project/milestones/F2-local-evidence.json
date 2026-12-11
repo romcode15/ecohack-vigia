@@ -1,0 +1,52 @@
+{
+  "checked_at": "2026-12-11T00:34:36.260Z",
+  "local_date": "2026-12-10",
+  "timezone": "America/Guayaquil",
+  "migration": {
+    "version": "0004",
+    "restoration_matches_all_tables": true,
+    "original_tables_preserved": true,
+    "original_tables": 16,
+    "tables_after": 19,
+    "objects_preserved": 66,
+    "dump_bytes": 46144
+  },
+  "native_repository_http": {
+    "checked_at": "2026-12-11T00:30:34.152Z",
+    "status": "passed",
+    "installation_created_and_revoked": true,
+    "repeated_sync_idempotent": true,
+    "rotation_confirmed": true,
+    "preferences_saved": true,
+    "removal_confirmed": true,
+    "citizen_reports_created": 0,
+    "push_status": "not_enabled",
+    "notice": "HTTP and mobile repository acceptance; no SecureStore device or cloud acceptance."
+  },
+  "web_http_cookie_csrf": true,
+  "original_data_preserved_during_http_acceptance": true,
+  "final_database_audit": {
+    "schema_versions": ["0001", "0002", "0003", "0004"],
+    "tables_matching_post_migration_except_request_limits": 18,
+    "temporary_installations_remaining": 0
+  },
+  "real_browser": {
+    "checked_at": "2026-12-11T00:34:36.260Z",
+    "status": "passed",
+    "actual_browser": "Edge headless",
+    "actual_http_api": true,
+    "actual_postgres": true,
+    "mocked_api": false,
+    "explicit_consent": true,
+    "http_only_cookie": true,
+    "no_credential_in_local_storage": true,
+    "private_label_not_sent": true,
+    "unlink_confirmed": true,
+    "local_favorite_preserved": true,
+    "physical_device_acceptance": false,
+    "cloud_acceptance": false,
+    "installations_remaining": 0
+  },
+  "citizen_reports_created": 0,
+  "scope": "Local acceptance only; no cloud, push delivery or physical-device SecureStore acceptance."
+}

@@ -10,6 +10,11 @@
 | Instalar, actualizar y ejecutar en otra computadora | [Preparación local](team/LOCAL_SETUP.md) |
 | Escanear el QR o usar el navegador del teléfono | [Expo Go y web móvil](team/MOBILE_DEMO.md) |
 | Saber qué funciona y qué falta | [Estado actual](project/STATUS.md) y [pendientes](project/PENDING.md) |
+| Implementar lo que falta para el servicio desplegado | [Fases F1–F7](project/release-v1/README.md), [avisos](contracts/avisos-notificaciones-v1.md) y [arquitectura objetivo](deployment/ARCHITECTURE.md) |
+| Ejecutar y verificar el recorrido operativo F1 | [Guía F1](team/F1_OPERATIONAL_LOCAL.md) y [contrato 0.1.3](contracts/risk-cells-v0.1.3.md) |
+| Sincronizar favoritas y preferencias con consentimiento | [Guía F2](team/F2_INSTALLATIONS_LOCAL.md) y [contrato de instalaciones](contracts/installations-v1.md) |
+| Consultar y desarrollar bandeja, estados y cola de avisos | [Guía F3](team/F3_ALERTS_LOCAL.md), [base alerts-1](contracts/alerts-v1.md) y [extensión alerts-2](contracts/incidents-v1.md) |
+| Revisar evidencia, coordinación, atención y vigencia provincial | [Guía F4](team/F4_INCIDENTS_LOCAL.md) y [contrato de incidentes](contracts/incidents-v1.md) |
 | Respaldar antes de actualizar PostgreSQL | [Respaldo y recuperación local](team/BACKUP_LOCAL.md) |
 | Administrar o moderar contenido | [Usuarios y moderación](team/MODERATION_LOCAL.md) |
 | Preparar el siguiente entorno remoto | [Preparación remota](team/REMOTE_PREPARATION_LOCAL.md) |
@@ -27,6 +32,7 @@
 | `design/` | Reglas UX/UI y revisiones | Aplicar al modificar interfaces; no equivalen a aceptación física. |
 | `data/` | Procedencia, datasets y política de archivos | Separar fuentes públicas, declaraciones privadas y ejemplos. |
 | `validation/` | Protocolos y evaluación | Distinguir reproducibilidad de exactitud predictiva. |
+| `deployment/` | Arquitectura objetivo y condiciones de activación | Un plan no equivale a un proveedor configurado o aceptado. |
 
 El [README principal](../README.md) conserva la propuesta del proyecto en futuro, según la presentación acordada. El estado de implementación se consulta aquí y en STATUS. No reescribir los resultados de un hito antiguo como si se hubieran obtenido con el código actual.
 

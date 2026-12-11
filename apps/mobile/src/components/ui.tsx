@@ -34,6 +34,7 @@ export function useReducedMotion(): boolean {
 function SourceBadge() {
   const app = useOptionalVigia();
   if (!app || app.dataMode === 'bundled') return <Tag text="DEMOSTRACIÓN" color={colors.ink} background={colors.accent} />;
+  if (app.riskSource === 'operational') return <Tag text="RÍO DAMAS · PREVENCIÓN" color={colors.paper} background={colors.ink} />;
   if (app.riskSource === 'replay') return <Tag text="PILOTO DAMAS · EXPLORATORIO" color={colors.paper} background={colors.ink} />;
   if (app.riskSource === 'demo-server') return <Tag text="DEMOSTRACIÓN · SERVIDOR" color={colors.ink} background={colors.accent} />;
   return null;
@@ -193,10 +194,9 @@ export function SwitchRow({ label, hint, value, onValueChange }: {
     <Text accessible={false} importantForAccessibility="no" accessibilityElementsHidden
       style={[s.body, { color: colors.muted, flexShrink: 1 }]}>{label}</Text>
     <Switch
-      accessibilityRole="switch"
+      {...(Platform.OS === 'web' ? {} : { accessibilityRole: 'switch' as const, accessibilityState: { checked: value } })}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ checked: value }}
       value={value}
       onValueChange={onValueChange}
       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}

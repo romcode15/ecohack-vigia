@@ -14,8 +14,11 @@ Entrada vigente al 10 de diciembre de 2026. Trabajar desde `dev`; crear una rama
 | Probar la distribución pública sin contaminar la base habitual | [CITIZEN_LOCAL](CITIZEN_LOCAL.md) |
 | Continuar persistencia, importaciones y exportaciones | [H09_LOCAL](H09_LOCAL.md) |
 | Preparar cloud después de la aceptación local | [REMOTE_PREPARATION_LOCAL](REMOTE_PREPARATION_LOCAL.md) |
+| Completar el servicio real antes de publicar | [Ruta F1–F7](../project/release-v1/README.md), dependencias, módulos y pruebas de cierre |
 
 Consultar [STATUS](../project/STATUS.md) y [PENDING](../project/PENDING.md) antes de elegir trabajo. El nuevo integrante no necesita copiar bases, claves, teselas grandes ni la carpeta `.cache` del líder. Para el piloto existen recortes de terreno versionados; las bases locales se preparan por separado.
+
+El alcance objetivo es prevención delimitada en el sector del Damas y gestión provincial, con avisos y notificaciones reales. [F1 incorpora el recorrido operativo local](F1_OPERATIONAL_LOCAL.md); [F2 añade instalaciones y sincronización consentida](F2_INSTALLATIONS_LOCAL.md). Para actualizar, aplicar PostgreSQL 0006 con respaldo e instalar las dependencias móviles nuevas. [F3 añade estados, historial y bandeja privada](F3_ALERTS_LOCAL.md), con cola de prueba; [F4 añade evidencia, coordinación, atención y vigencia](F4_INCIDENTS_LOCAL.md). La siguiente implementación es F5, integración HTTPS; push continúa pendiente. Actualizar app/API juntas por `alerts-2`. No habilitar capacidades solo cambiando indicadores o etiquetas. La prueba de 50 clientes no será condición de esta release.
 
 ## Continuar el front
 
@@ -31,7 +34,7 @@ La guía contempla navegador móvil y [Expo Go con SDK 58](MOBILE_DEMO.md#abrir-
 | --- | --- |
 | Navegación inferior | `app/(tabs)/_layout.tsx` |
 | Mapa y ficha de zona | `src/features/risk/` |
-| Rutas antiguas de avisos/consulta | Redirigen a Inicio; emisión no habilitada |
+| Bandeja privada y consulta antigua | `app/alerts.tsx`, `src/features/alerts/`; consulta antigua redirige a Inicio |
 | Mapa provincial y formulario de reportes | `src/features/reports/` |
 | Consulta guiada en Inicio | `src/features/assistant/` |
 | Herramientas y personal | `app/internal.tsx`, `app/management.tsx` |
