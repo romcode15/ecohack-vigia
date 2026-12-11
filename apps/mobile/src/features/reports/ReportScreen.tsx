@@ -74,7 +74,7 @@ export default function ReportScreen() {
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [showMap, setShowMap] = useState(true);
-  const [showTiles, setShowTiles] = useState(true);
+  const [mapEpoch, setMapEpoch] = useState(0);
   const [tileError, setTileError] = useState(false);
   const [showZoneList, setShowZoneList] = useState(false);
   const [zoneQuery, setZoneQuery] = useState('');
@@ -317,21 +317,18 @@ export default function ReportScreen() {
       </View>
       {showMap ? <>
         <ReportMap
+          key={mapEpoch}
           territory={territory}
           reports={reports}
           selectedId={zone?.id || null}
           onMessage={handleMapMessage}
-          showTiles={showTiles}
+          showTiles
           onTileStatus={setTileError}
           reducedMotion={reducedMotion}
         />
-        <SwitchRow
-          label="Mapa base en línea"
-          hint="Activa o desactiva el fondo cartográfico de OpenStreetMap"
-          value={showTiles}
-          onValueChange={next => { setShowTiles(next); if (!next) setTileError(false); }}
-        />
-        {tileError && showTiles ? <Body muted>No se pudo cargar el fondo OpenStreetMap. Las zonas y los reportes siguen disponibles.</Body> : null}
+        {tileError ? <><Body muted>No se pudo cargar el fondo del mapa. Las zonas y los reportes siguen disponibles.</Body>
+          <Button label="Reintentar fondo del mapa" variant="tertiary" tone="utility"
+            onPress={() => { setTileError(false); setMapEpoch(value => value + 1); }} /></> : null}
       </> : <Body muted>Mapa interactivo oculto. Usa el selector accesible de zonas, la zona del mapa preventivo o coordenadas.</Body>}
       <Body muted>Toca una zona o usa la lista accesible. Los símbolos identifican categorías y recepción pendiente de revisión; no son niveles preventivos ni incidentes confirmados. Varios reportes de una zona pueden superponerse.</Body>
       <View style={s.row}>

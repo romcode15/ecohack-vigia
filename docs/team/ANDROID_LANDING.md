@@ -4,7 +4,7 @@ La app web/API conserva https://ecohack-vigia.vercel.app. La landing se publica 
 
 ## Versiones y compilación
 
-`deploy/android/release.json` fija versión, versionCode, paquete, nombre de APK y orígenes. Deben coincidir con `apps/mobile/app.json`. La primera versión usa `0.1.0`, `com.vigia.app`, versionCode 1 y `vigia-v0.1.0.apk`. No se anuncia la antigua versión ficticia 1.0.0 de la landing.
+`deploy/android/release.json` fija versión, versionCode, paquete, nombre de APK y orígenes. Deben coincidir con `apps/mobile/app.json`. La actualización de consulta por zona usa `0.1.1`, `com.vigia.app`, versionCode 2 y `vigia-v0.1.1.apk`, con el mismo certificado de la primera entrega. La release 0.1.0 permanece inmutable. La landing habilita la nueva descarga únicamente después de comprobar su publicación real.
 
 1. Integrar el código revisado y esperar el CI del SHA completo.
 2. El propietario crea y sube una etiqueta ligera de la versión en ese SHA revisado. Ejecutar `Compilar y publicar Android` indicando ese SHA. Hace prebuild de Expo, Gradle release, firma propia y verificación con apksigner/aapt. Incluye JavaScript para funcionar sin Expo Go ni Metro, y apunta a la API HTTPS pública.
@@ -38,7 +38,7 @@ Sin validación de release, la landing local muestra descarga en preparación y 
 
 ## Mapa web y comprobaciones
 
-`mobile:sync` genera las páginas estáticas `/maps/risk.html` y `/maps/reports.html`, además de sus variantes con movimiento reducido. Son código propio y Leaflet empaquetado, servidos desde el mismo origen del export web. El iframe no usa origen opaco: `srcdoc` y el sandbox de origen anónimo impedían enviar Referer incluso con una URL estática. La política `origin` envía solo el origen a OpenStreetMap. No se ejecutan scripts remotos ni HTML de reportes; las etiquetas se asignan como texto y el puente solo acepta mensajes de su ventana asociada. Ante error de teselas se retira el fondo roto, permanecen las geometrías y aparece un mensaje con alternativa de consulta. El usuario puede reintentar apagando y encendiendo el fondo.
+`mobile:sync` genera las páginas estáticas `/maps/risk.html` y `/maps/reports.html`, además de sus variantes con movimiento reducido. Son código propio y Leaflet empaquetado, servidos desde el mismo origen del export web. El iframe no usa origen opaco: `srcdoc` y el sandbox de origen anónimo impedían enviar Referer incluso con una URL estática. La política `origin` envía solo el origen a OpenStreetMap. No se ejecutan scripts remotos ni HTML de reportes; las etiquetas se asignan como texto y el puente solo acepta mensajes de su ventana asociada. Ante error de teselas se retira el fondo roto, permanecen las geometrías y aparece un mensaje con alternativa de consulta. El fondo carga de forma automática. Si falla, se ofrece el botón de reintento sin perder la zona o el borrador.
 
 Las pruebas de navegador comprueban Referer y respuesta 403 con peticiones controladas; no descargan mapas completos ni prueban disponibilidad permanente de un servicio externo. La aceptación pública comprueba una vista real sin interceptar teselas. [Política del proveedor](https://operations.osmfoundation.org/policies/tiles/).
 

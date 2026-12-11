@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { liveLayer, liveDescriptor } from '../helpers/live-model.mjs';
+import { selectZone } from '../helpers/select-zone.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../../' + path, import.meta.url), 'utf8'));
 const catalog = await read('data/pilot/reproducible-inputs.json');
@@ -55,6 +56,7 @@ async function setup(page) {
     return route.fulfill({ status: 404, json: {}, headers });
   });
   await page.goto('/');
+  await selectZone(page);
   await page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true }).click();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
   return model;

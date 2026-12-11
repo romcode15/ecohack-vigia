@@ -116,7 +116,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (controller.signal.aborted || request !== sequence.current) return;
         setLoad({ key: requestKey, status: 'ready', data, error: null, source, serverUrl, fallbackReason,
           refreshing: false, updatedAt: new Date().toISOString() });
-        setSelectedId(previous => data.features.some(cell => cell.id === previous) ? previous : data.features[0].id);
+        setSelectedId(previous => data.features.some(cell => cell.id === previous) ? previous : null);
       })
       .catch(error => {
         if (request !== sequence.current) return;

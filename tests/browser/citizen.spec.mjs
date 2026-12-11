@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile, readdir } from 'node:fs/promises';
 import { liveLayer, liveDescriptor } from '../helpers/live-model.mjs';
+import { selectZone } from '../helpers/select-zone.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../../' + path, import.meta.url), 'utf8'));
 const catalog = await read('data/pilot/reproducible-inputs.json');
@@ -41,11 +42,14 @@ async function api(page, options = {}) {
   return { calls, submissions };
 }
 
-test('NAV-01 público: tres pestañas, resultado antes del mapa y rutas internas bloqueadas', async ({ page }) => {
+test('NAV-01 público: tres pestañas, selección antes del resultado y rutas internas bloqueadas', async ({ page }) => {
   await api(page);
   await page.goto('/');
   await expect(page.getByRole('tab')).toHaveCount(3);
   await expect(page.getByRole('tab', { name: /Inicio/ })).toBeVisible();
+  await expect(page.getByText('Selecciona una zona para consultar sus condiciones.', { exact: true })).toBeVisible();
+  await expect(page.getByText('ESTIMACIÓN DE LA ZONA', { exact: true })).toHaveCount(0);
+  await selectZone(page);
   await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
   await expect(page.getByText(/Hora de emisión meteorológica desconocida/)).toBeVisible();
   await expect(page.getByText('PARÁMETROS PROVISIONALES', { exact: true })).toBeVisible();
@@ -103,19 +107,21 @@ test('CAN-02 error público no muestra demo ni comandos ni un estado bajo', asyn
   expect(calls.every(url => new URL(url).port === '18782')).toBeTruthy();
   options.offline = false;
   await page.getByRole('button', { name: 'Volver a intentar', exact: true }).click();
+  await selectZone(page);
   await expect(page.getByText('ESTIMACIÓN DEL SISTEMA', { exact: true })).toBeVisible();
 });
 
 test('DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y horizonte', async ({ page }) => {
   await api(page);
   await page.goto('/');
+  await selectZone(page);
   await page.getByRole('button', { name: '¿Qué muestra esta zona?', exact: true }).click();
   await page.getByRole('radio', { name: 'Deslizamiento', exact: true }).click();
-  await page.getByRole('radio', { name: '6 horas', exact: true }).click();
+  await page.getByRole('radio', { name: 'Próximas 6 horas', exact: true }).click();
   await expect(page.getByText('OTRA SELECCIÓN · RESPUESTA ANTERIOR', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true }).click();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
-  await expect(page.getByText('Deslizamiento · 6 h desde la referencia del cálculo.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Deslizamiento · Próximas 6 horas', { exact: true })).toBeVisible();
   await expect(page.getByText(/no toda la favorita/)).toBeVisible();
   await page.getByRole('textbox', { name: 'Nombre de Zona 1', exact: true }).fill('Referencia privada');
   await page.getByRole('button', { name: 'Guardar nombre', exact: true }).click();
@@ -123,10 +129,52 @@ test('DAT-04 favoritas y explicación conservan contexto al cambiar amenaza y ho
   await expect(page.getByRole('textbox', { name: 'Nombre de Referencia privada', exact: true })).toHaveValue('Referencia privada');
 });
 
+test('ZON-01 pregunta primero y conserva la zona elegida entre amenazas, periodos y recargas', async ({ page }) => {
+  await api(page); await page.goto('/');
+  await expect(page.getByText('Selecciona una zona para consultar sus condiciones.', { exact: true })).toBeVisible();
+  await expect(page.getByText('ESTIMACIÓN DE LA ZONA', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Mapa base en línea', exact: true })).toHaveCount(0);
+  await expect(page.getByText(/piloto|Periodo evaluado desde la referencia/i)).toHaveCount(0);
+  await expect(page.getByRole('progressbar', { name: 'Vigía. Cargando la información de tu zona.', exact: true })).toHaveCount(0);
+  await page.screenshot({ path: 'tmp/zone-initial-390.png', fullPage: true });
+  await page.getByRole('radio', { name: 'Próximas 6 horas', exact: true }).click();
+  await expect(page.getByText('Selecciona una zona para consultar sus condiciones.', { exact: true })).toBeVisible();
+  await expect(page.getByText('ESTIMACIÓN DE LA ZONA', { exact: true })).toHaveCount(0);
+  await selectZone(page, 43);
+  await expect(page.getByText('Aprox. 4 km al sur de Alluriquín', { exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: 'Deslizamiento', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Zona 43', exact: true })).toBeVisible();
+  await expect(page.getByText('Deslizamiento · Próximas 6 horas', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Actualizar ahora', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Zona 43', exact: true })).toBeVisible();
+  await expect(page.getByText('Aprox. 4 km al sur de Alluriquín', { exact: true })).toBeVisible();
+});
+
+test('ZON-02 tocar el mapa revela la ficha debajo del selector sin un resultado previo', async ({ page }) => {
+  await api(page); await page.goto('/');
+  const map = page.frameLocator('iframe[title="Mapa preventivo por zonas"]');
+  await expect(map.locator('path.leaflet-interactive')).toHaveCount(78);
+  // The installed clock also pauses Leaflet's initial fitBounds animation.
+  await page.clock.runFor(1000);
+  await map.locator('path.leaflet-interactive').nth(42).click();
+  await page.clock.runFor(1000);
+  const heading = page.getByRole('heading', { name: 'Zona 43', exact: true });
+  await expect(heading).toBeInViewport();
+  const positions = await page.evaluate(() => ({
+    map: document.querySelector('iframe[title="Mapa preventivo por zonas"]').getBoundingClientRect().top,
+    result: [...document.querySelectorAll('[role="heading"]')].find(el => el.textContent === 'Zona 43').getBoundingClientRect().top,
+  }));
+  expect(positions.result).toBeGreaterThan(positions.map);
+  await page.screenshot({ path: 'tmp/zone-selected-390.png', fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.screenshot({ path: 'tmp/zone-selected-1280.png', fullPage: true });
+});
+
 test('DAT-02/03 captura parcial que vence durante un fallo queda gris y conserva su fecha', async ({ page }) => {
   const options = { offline: false };
   await api(page, options);
   await page.goto('/');
+  await selectZone(page);
   await expect(page.getByText('ESTIMACIÓN PARCIAL', { exact: true })).toBeVisible();
   const cell = layers['flood:24'].features[0];
   await page.clock.setSystemTime(new Date(Date.parse(cell.properties.valid_until) + 1));

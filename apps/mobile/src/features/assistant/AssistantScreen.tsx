@@ -5,11 +5,11 @@ import { announceImportant, Body, Button, Card, Empty, Label, Loading, Screen, T
 import { explainSelection } from '../../domain/assistant.ts';
 import type { Explanation, GuidedQuestion } from '../../domain/assistant.ts';
 import { contextKey, formatTime } from '../../domain/risk.ts';
-import { selectedZoneLabel } from '../../domain/presentation.ts';
+import { geographicReference, zoneLabel } from '../../domain/zone-reference.ts';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
 
-export function ExplanationPanel() {
+export function ExplanationPanel({ embedded = false }: { embedded?: boolean }) {
   const { load, selected, asOf } = useVigia();
   const [history, setHistory] = useState<(Explanation & { displayZone: string })[]>([]);
   const data = load.data;
@@ -17,21 +17,21 @@ export function ExplanationPanel() {
   function ask(question: GuidedQuestion) {
     if (!data || !selected) return;
     const answer = explainSelection(data, selected, asOf, question);
-    const displayZone = selectedZoneLabel(data.features.findIndex(cell => cell.id === selected.id));
+    const displayZone = zoneLabel(selected, data) + ' · ' + geographicReference(selected);
     setHistory(items => [{ ...answer, displayZone }, ...items].slice(0, 10));
     announceImportant(displayZone + ': ' + answer.text);
   }
   return <View style={{ gap: 12 }}>
-    {load.status === 'loading' ? <Loading /> : null}
+    {!embedded && load.status === 'loading' ? <Loading /> : null}
     {data && selected ? <>
       <Button label="¿Qué muestra esta zona?" variant="secondary" onPress={() => ask('status')}
         hint="Recibe una explicación del nivel de riesgo estimado para la celda seleccionada" />
       <Button label="Ver fuentes y vigencia" variant="tertiary" onPress={() => ask('sources')}
         hint="Recibe información sobre las fuentes de datos y hasta cuándo es válida la estimación" />
-    </> : data ? <>
+    </> : !embedded && data ? <>
       <Empty title="No hay una selección disponible.">Vuelve al Mapa y elige una celda en el mapa o en la lista accesible para consultarla aquí.</Empty>
       <Button label="Ir al Mapa" variant="tertiary" onPress={() => router.navigate('/')} />
-    </> : load.status !== 'loading' ? <Empty title="No hay una selección disponible.">{load.error || 'Elige una celda en el mapa.'}</Empty> : null}
+    </> : !embedded && load.status !== 'loading' ? <Empty title="No hay una selección disponible.">{load.error || 'Elige una celda en el mapa.'}</Empty> : null}
     {history.length > 0 ? <Button label="Limpiar conversación local" variant="tertiary" onPress={() => {
       setHistory([]);
       announceImportant('Conversación local limpiada.');

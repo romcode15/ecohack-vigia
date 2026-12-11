@@ -15,6 +15,9 @@ try {
   page.on('pageerror', error => errors.push(error.name));
   page.on('request', request => { if (request.method() !== 'GET' && new URL(request.url()).origin === origin) writes.push({ path: new URL(request.url()).pathname, body: request.postData() || '' }); });
   await page.goto(origin, { waitUntil: 'networkidle', timeout: 60_000 });
+  await expect(page.getByText('Selecciona una zona para consultar sus condiciones.', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: /Elegir zona en lista/ }).click();
+  await page.getByRole('button', { name: /^Zona 1,/ }).click();
   await expect(page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true }).click();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
