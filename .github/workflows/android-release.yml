@@ -1,0 +1,95 @@
+name: Compilar y publicar Android
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: SHA completo de main/dev que paso CI
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: vigia-android-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: vigia-android
+    env:
+      EXPO_NO_DOTENV: '1'
+      EXPO_PUBLIC_VIGIA_CHANNEL: publico
+      EXPO_PUBLIC_VIGIA_PUBLIC_MODE: 'true'
+      EXPO_PUBLIC_VIGIA_DATA_MODE: api
+      EXPO_PUBLIC_VIGIA_API_URL: https://ecohack-vigia.vercel.app
+    steps:
+      - name: Check reviewed source
+        env:
+          REVISION: ${{ inputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/dataset.yml/runs?head_sha=$REVISION&per_page=30" --jq '.workflow_runs | any(.conclusion == "success")' | grep -qx true
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: npm ci --ignore-scripts
+      - run: npm --prefix apps/mobile ci
+      - run: npm run mobile:typecheck
+      - run: node scripts/android-release.mjs prepare
+      - name: Assemble standalone release
+        working-directory: apps/mobile/android
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g -Dorg.gradle.daemon=false
+        run: ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a,x86_64
+      - name: Sign and verify package
+        env:
+          VIGIA_RELEASE_SHA: ${{ inputs.revision }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: node scripts/android-release.mjs sign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vigia-android-release
+          path: tmp/android-release/
+          retention-days: 14
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vigia-android-release
+          path: release
+      - name: Publish immutable release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        shell: bash
+        run: |
+          TAG=$(jq -r .tag release/release-manifest.json)
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists. Choose a new version; published APKs are never overwritten.'
+            exit 1
+          fi
+          printf '%s\n' 'Android firmado, con JavaScript incluido y API HTTPS publica.' 'Prevencion delimitada al Damas y gestion provincial. Incluye bandeja de avisos; entrega push pendiente. La compilacion no acredita prueba en telefonos fisicos ni exactitud predictiva.' > release/notes.md
+          gh release create "$TAG" release/*.apk release/SHA256SUMS release/release-manifest.json --repo "$GITHUB_REPOSITORY" --target "$REVISION" --title "Vigia $TAG para Android" --notes-file release/notes.md

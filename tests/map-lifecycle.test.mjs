@@ -18,11 +18,11 @@ async function moduleUrl(path, replacements = {}, jsx = false) {
 }
 const assets = url('export const leafletJs="",leafletCss="";');
 const riskDocument = await moduleUrl('apps/mobile/src/features/risk/map-document.ts', {
-  "'../../generated/leaflet-assets'": assets,
+  "'../../generated/leaflet-assets.ts'": assets,
   "'../../domain/risk.ts'": new URL('../apps/mobile/src/domain/risk.ts', import.meta.url).href,
 });
 const reportDocument = await moduleUrl('apps/mobile/src/features/reports/report-map-document.ts', {
-  "'../../generated/leaflet-assets'": assets,
+  "'../../generated/leaflet-assets.ts'": assets,
   "'../../domain/reports.ts'": new URL('../apps/mobile/src/domain/reports.ts', import.meta.url).href,
 });
 const risk = await import(riskDocument);

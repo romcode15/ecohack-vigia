@@ -40,4 +40,15 @@ await writeFile(new URL('leaflet-assets.ts', generated),
   + 'export const leafletJs = ' + JSON.stringify(js) + ';\n'
   + 'export const leafletCss = ' + JSON.stringify(css) + ';\n');
 await writeFile(new URL('LEAFLET-LICENSE.txt', generated), license);
+// Real same-origin URLs retain a valid Referer inside the sandboxed web maps.
+// Opaque srcdoc documents suppress it and can be blocked by tile providers.
+const { mapDocument } = await import('../apps/mobile/src/features/risk/map-document.ts');
+const { reportMapDocument } = await import('../apps/mobile/src/features/reports/report-map-document.ts');
+const maps = new URL('../apps/mobile/public/maps/', import.meta.url);
+await mkdir(maps, { recursive: true });
+for (const reduced of [false, true]) {
+  const suffix = reduced ? '-reduced' : '';
+  await writeFile(new URL('risk' + suffix + '.html', maps), mapDocument(reduced));
+  await writeFile(new URL('reports' + suffix + '.html', maps), reportMapDocument(reduced));
+}
 process.stdout.write('Ejemplos validados y recursos Leaflet locales: ' + fileURLToPath(generated) + '\n');

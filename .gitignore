@@ -5,6 +5,11 @@ __pycache__/
 *.py[cod]
 .cache/
 .expo/
+apps/mobile/public/maps/
+apps/mobile/android/
+*.keystore
+*.jks
+*.p12
 
 # Credenciales y configuración local
 .env

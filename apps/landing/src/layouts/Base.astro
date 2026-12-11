@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css';
-import { SITE_URL, VERSION } from '../config';
+import { SITE_URL, VERSION, RELEASE_REVISION } from '../config';
 
 const title = 'Vigía · Alertas preventivas de riesgo natural';
-const description = 'Sistema de alerta temprana de inundación y deslizamiento para Santo Domingo de los Tsáchilas. Piloto cuenca río Damas · EcoHack ESPE 2026.';
+const description = 'Prevención de inundación y deslizamiento en el sector del río Damas, Alluriquín, y reportes en Santo Domingo de los Tsáchilas. Android y web · EcoHack ESPE 2026.';
 const ogImage = new URL('/og-image.png', SITE_URL).toString();
 ---
 <!doctype html>
@@ -15,6 +15,7 @@ const ogImage = new URL('/og-image.png', SITE_URL).toString();
     <meta name="description" content={description} />
     <link rel="canonical" href={SITE_URL} />
     <meta name="theme-color" content="#183D32" />
+    <meta name="vigia:revision" content={RELEASE_REVISION} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -22,7 +23,7 @@ const ogImage = new URL('/og-image.png', SITE_URL).toString();
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_EC" />
     <meta property="og:site_name" content="Vigía" />
-    <meta property="og:title" content={'Vigía v' + VERSION.replace(/\.0$/, '')} />
+    <meta property="og:title" content={'Vigía v' + VERSION} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={SITE_URL} />
     <meta property="og:image" content={ogImage} />
