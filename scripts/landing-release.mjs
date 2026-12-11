@@ -17,7 +17,7 @@ const verified = validateAndroidRelease(config, manifest, release, certificate);
 const download = await fetch(verified.apkUrl, { method: 'HEAD', signal: AbortSignal.timeout(30_000) });
 if (!download.ok) throw new Error('The real APK download does not respond.');
 const android = { 24: '7.0', 25: '7.1', 26: '8.0', 27: '8.1', 28: '9', 29: '10', 30: '11', 31: '12', 32: '12L', 33: '13', 34: '14', 35: '15', 36: '16' };
-const values = { PUBLIC_APK_AVAILABLE: 'true', PUBLIC_APK_SIZE: (verified.bytes / 1024 / 1024).toFixed(1) + ' MB',
+const values = { PUBLIC_APK_AVAILABLE: 'true', PUBLIC_APK_SIZE: (verified.bytes / 1_000_000).toFixed(1) + ' MB',
   PUBLIC_ANDROID_MIN: android[verified.minSdk] ? 'Android ' + android[verified.minSdk] + ' o superior' : 'Android API ' + verified.minSdk + ' o superior',
   PUBLIC_SITE_URL: config.landingOrigin, PUBLIC_WEB_APP_URL: config.apiOrigin,
   PUBLIC_APK_SOURCE_SHA: verified.sourceSha };
