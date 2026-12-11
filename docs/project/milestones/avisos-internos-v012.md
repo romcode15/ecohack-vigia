@@ -13,7 +13,7 @@ Web usa cookie HttpOnly y CSRF; Android/iOS SecureStore. No requiere cuenta ni n
 ## Comprobaciones locales
 
 - 113 pruebas de dominio/transporte con `npm test`, aprobadas.
-- 35 pruebas de persistencia, comprobantes y migraciones en PostgreSQL local aislado, aprobadas antes de añadir la comprobación específica de transición 0006/0007.
+- 36 pruebas de persistencia, comprobantes y migraciones en PostgreSQL local aislado, incluyendo la transición 0006/0007, aprobadas.
 - 18 recorridos de navegador aprobados: aviso desde otra pantalla, pausa al ocultar, recuperación, aprobación y rechazo, acceso privado, ausencia de repeticiones al recargar y regresiones del flujo ciudadano.
 - TypeScript y Ruff aprobados. Exportación pública construida y sin fixtures sintéticos canónicos.
 - Las decisiones usadas en navegador y pruebas HTTP son interceptadas o de bases aisladas; no se publicaron incidentes ficticios en cloud.
