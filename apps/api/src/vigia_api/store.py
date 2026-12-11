@@ -10,7 +10,7 @@ from .contracts import validate_risk_cells
 from .storage_errors import SubmissionConflict, same_report
 from .timeutil import canonical, iso, load_json, utc_now
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 _MIGRATION = """
 CREATE TABLE IF NOT EXISTS risk_snapshots (
   run_id TEXT PRIMARY KEY,
@@ -86,6 +86,12 @@ class SQLiteStore:
                 )
             if "submission_key" not in columns:
                 db.execute("ALTER TABLE citizen_reports ADD COLUMN submission_key TEXT")
+            if "receipt_hash" not in columns:
+                db.execute("ALTER TABLE citizen_reports ADD COLUMN receipt_hash TEXT")
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS citizen_report_receipts ON citizen_reports"
+                "(receipt_hash,received_at DESC) WHERE receipt_hash IS NOT NULL"
+            )
             db.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS report_submission_key"
                 " ON citizen_reports(data_mode, submission_key)"
@@ -210,14 +216,16 @@ class SQLiteStore:
             "received_at": received_at,
             **report,
             "submission_key": report.get("submission_key"),
+            "receipt_hash": report.get("receipt_hash"),
         }
         with self.connection() as db:
             inserted = db.execute(
                 "INSERT INTO citizen_reports "
                 "(report_id, hazard, description, cell_id, reported_at, received_at, data_mode,"
-                " submission_key) "
+                " submission_key, receipt_hash) "
                 "VALUES (:report_id, :hazard, :description, :cell_id, :reported_at, :received_at, "
-                ":data_mode, :submission_key) ON CONFLICT(data_mode, submission_key) DO NOTHING",
+                ":data_mode, :submission_key, :receipt_hash) "
+                "ON CONFLICT(data_mode, submission_key) DO NOTHING",
                 stored,
             )
             if not inserted.rowcount:

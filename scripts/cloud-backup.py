@@ -12,7 +12,7 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
-from vigia_api.migrations import migrate
+from vigia_api.migrations import available
 from vigia_api.remote_objects import SupabaseObjectStore
 
 root = Path.cwd().resolve()
@@ -84,6 +84,7 @@ def pg(binary, args, connection):
             str(Path(state["bin"]) / (binary + (".exe" if os.name == "nt" else ""))),
             *args,
         ],
+        check=False,
         env=env,
         capture_output=True,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -92,6 +93,17 @@ def pg(binary, args, connection):
     assert r.returncode == 0, binary + " failed; private log retained."
 
 
+with psycopg.connect(remote, prepare_threshold=None, connect_timeout=12) as db:
+    source_versions = [
+        row[0]
+        for row in db.execute(
+            "SELECT version FROM vigia.schema_migrations ORDER BY version"
+        )
+    ]
+known = dict(available())
+assert source_versions and source_versions == list(known)[: len(source_versions)], (
+    "Source migration sequence is not supported by this backup tool."
+)
 before = snapshot(remote)
 pg(
     "pg_dump",
@@ -138,7 +150,11 @@ try:
     # Supabase's pg_attver column metadata is not supported by vanilla PostgreSQL.
     # Reconstruct the application schema from its versioned migrations and restore
     # original data without rewriting the original custom-format provider backup.
-    migrate(target)
+    # Restore the exact source schema, including when code is ahead of live migrations.
+    # Applying all locally available migrations could add columns absent from the dump.
+    with psycopg.connect(target, autocommit=True) as db:
+        for version in source_versions:
+            db.execute(known[version].read_text(encoding="utf-8"))
     with psycopg.connect(target) as db:
         db.execute("TRUNCATE vigia.schema_migrations")
     pg(

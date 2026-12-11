@@ -2,11 +2,31 @@
 
 from uuid import uuid4
 
+import pytest
 from test_storage_parity import postgres_schema as postgres_schema
 from test_storage_parity import report
 
 from vigia_api.migrations import available, migrate
 from vigia_api.store import SQLiteStore
+
+
+def test_staged_receipts_require_column_before_accepting_0006(postgres_schema, tmp_path):
+    import psycopg
+
+    from vigia_api.objects import ObjectStore
+    from vigia_api.postgres_store import PostgresStore, SchemaNotReady
+
+    store = PostgresStore(postgres_schema, ObjectStore(tmp_path / "objects"))
+    with psycopg.connect(postgres_schema) as db:
+        db.execute("DELETE FROM vigia.schema_migrations WHERE version='0007'")
+    try:
+        store.initialize()  # Staged column supports the two-phase live rollout.
+        with psycopg.connect(postgres_schema) as db:
+            db.execute("ALTER TABLE vigia.citizen_reports DROP COLUMN receipt_hash")
+        with pytest.raises(SchemaNotReady):
+            store.initialize()
+    finally:
+        migrate(postgres_schema)
 
 
 def test_sqlite_v5_upgrade_keeps_report_and_creates_private_tables(tmp_path):
@@ -23,7 +43,7 @@ def test_sqlite_v5_upgrade_keeps_report_and_creates_private_tables(tmp_path):
     with store.connection() as db:
         assert dict(db.execute("SELECT * FROM citizen_reports").fetchone()) == before
         assert before["report_id"] == receipt["report_id"]
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 9
         assert db.execute("SELECT count(*) FROM installations").fetchone()[0] == 0
 
 
@@ -42,9 +62,11 @@ def test_postgres_0003_upgrade_is_additive(postgres_schema):
             (report_id,),
         )
         before = db.execute("SELECT * FROM vigia.citizen_reports").fetchone()
-    assert migrate(postgres_schema)["applied"] == ["0004", "0005", "0006"]
+    assert migrate(postgres_schema)["applied"] == ["0004", "0005", "0006", "0007"]
     with psycopg.connect(postgres_schema, autocommit=True) as db:
-        assert db.execute("SELECT * FROM vigia.citizen_reports").fetchone() == before
+        after = db.execute("SELECT * FROM vigia.citizen_reports").fetchone()
+        assert after[: len(before)] == before
+        assert after[-1] is None  # Legacy reports do not acquire an author credential.
         assert db.execute("SELECT count(*) FROM vigia.installations").fetchone()[0] == 0
         assert db.execute(
             "SELECT version FROM vigia.schema_migrations ORDER BY version"
@@ -72,13 +94,11 @@ def test_postgres_0004_upgrade_keeps_installation_and_zones(postgres_schema):
             "VALUES('inst_preserved','8766d3680ffffff')"
         )
         before = db.execute("SELECT * FROM vigia.installations").fetchone()
-    assert migrate(postgres_schema)["applied"] == ["0005", "0006"]
+    assert migrate(postgres_schema)["applied"] == ["0005", "0006", "0007"]
     with psycopg.connect(postgres_schema) as db:
         assert db.execute("SELECT * FROM vigia.installations").fetchone() == before
         row = db.execute(
             "SELECT cell_id,subscribed_at FROM vigia.installation_subscriptions"
         ).fetchone()
-        assert row == (
-            "8766d3680ffffff", "1970-01-01T00:00:00.000Z"
-        )
+        assert row == ("8766d3680ffffff", "1970-01-01T00:00:00.000Z")
         assert db.execute("SELECT count(*) FROM vigia.alert_events").fetchone()[0] == 0

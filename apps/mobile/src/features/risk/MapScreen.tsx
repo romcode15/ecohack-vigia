@@ -240,12 +240,12 @@ export default function MapScreen() {
                   }
                 }} />
         ) : <Body muted>Esta celda no admite guardar como zona de seguimiento.</Body>}
-        <Body muted>Se guarda una zona más amplia en este dispositivo. Los avisos aún no están habilitados.</Body>
+        <Body muted>Se guarda una zona más amplia en este dispositivo. Vincúlala desde Mis zonas para recibir avisos internos con Vigía abierta.</Body>
       </> : null}
     </> : null}
     <ExplanationPanel embedded />
     <FieldError message={app.favoriteError} />
     <Button label="Ver reportes de toda la provincia" variant="tertiary" onPress={() => router.navigate('/report')} />
-    <Body muted>Los avisos automáticos no están habilitados. La ausencia de avisos no indica ausencia de peligro.</Body>
+    <Body muted>Los avisos internos requieren vincular tus zonas y mantener Vigía abierta. La ausencia de avisos no indica ausencia de peligro.</Body>
   </Screen>;
 }
