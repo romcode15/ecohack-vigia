@@ -64,6 +64,7 @@ async function reports() {
         card.append(reason);
         for (const [decision, label] of [['approved', 'Aprobar publicación'], ['rejected', 'Rechazar'], ['withdrawn', 'Retirar publicación']]) {
             const button = text('button', label);
+            button.className = decision === 'approved' ? 'primary' : 'secondary danger';
             button.addEventListener('click', async () => { if (reason.value.trim().length < 3) {
                 note('Escribe el motivo de la decisión.');
                 reason.focus();
@@ -82,7 +83,7 @@ async function reports() {
             card.append(button);
         }
         const auditButton = text('button', 'Ver historial');
-        auditButton.className = 'secondary';
+        auditButton.className = 'tertiary';
         const audit = document.createElement('div');
         auditButton.addEventListener('click', async () => { try {
             const data = await api('/reports/' + r.report_id + '/audit');
@@ -107,6 +108,7 @@ async function users() { if (me?.role !== 'admin')
     row.append(text('p', u.username + ' · ' + u.role + ' · ' + (u.active ? 'Activa' : 'Desactivada')));
     if (u.role === 'moderator') {
         const button = text('button', u.active ? 'Desactivar' : 'Activar');
+        button.className = u.active ? 'secondary danger' : 'secondary';
         button.addEventListener('click', async () => { try {
             await api('/users/' + u.user_id + '/active', { active: !u.active });
             note('Acceso actualizado. Sus sesiones anteriores fueron revocadas.');
@@ -119,7 +121,7 @@ async function users() { if (me?.role !== 'admin')
     }
     const enabled = incidentAccess.reviewers.includes(u.user_id);
     const grant = text('button', enabled ? 'Retirar permiso de evidencia a ' + u.username : 'Conceder permiso de evidencia a ' + u.username);
-    grant.className = 'secondary';
+    grant.className = enabled ? 'tertiary danger' : 'tertiary';
     grant.addEventListener('click', async () => {
         grant.disabled = true;
         try { await api('/users/' + u.user_id + '/incident-review', { enabled: !enabled }, 'PUT');
@@ -228,7 +230,7 @@ function select(parent, caption, options, initial = '') {
 const effects = [['road_closed', 'Vía totalmente cerrada'], ['bridge_impassable', 'Puente sin paso'], ['active_overflow', 'Desbordamiento activo']];
 const attentionNames = { pending: 'Atención pendiente', in_progress: 'En atención', resolved: 'Resolución registrada' };
 function incidentEditor(card, report) {
-    const button = text('button', 'Evidencia y atención del incidente'); button.className = 'secondary';
+    const button = text('button', 'Evidencia y atención del incidente'); button.className = 'tertiary';
     const area = document.createElement('div'); card.append(button, area);
     button.addEventListener('click', async () => {
         button.disabled = true;

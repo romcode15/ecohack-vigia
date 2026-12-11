@@ -8,7 +8,7 @@
 <form id="login-form"><label>Usuario<input id="username" autocomplete="username" required maxlength="40"></label>
 <label>Contraseña<input id="password" type="password" autocomplete="current-password" required maxlength="128"></label>
 <button>Iniciar sesión</button></form></section>
-<div id="workspace" hidden><section><p id="identity"></p><button id="logout" class="secondary">Cerrar sesión</button></section>
+<div id="workspace" hidden><section><p id="identity"></p><button id="logout" class="tertiary">Cerrar sesión</button></section>
 <section><h2>Revisión de evidencia de incidentes</h2>
 <p>Es independiente de aprobar contenido. Requiere permiso explícito y coordinación activa. La revisión no certifica el hecho en terreno.</p>
 <p id="incident-access"></p><p id="coordination-state" role="status"></p>
@@ -19,7 +19,7 @@
 <section><h2>Revisar publicaciones</h2><p>Se muestran hasta 100 reportes por selección. La descripción es privada. Las decisiones humanas prevalecen sobre Gemini.</p>
 <label>Estado<select id="status" aria-label="Estado"><option value="pending">Pendientes</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option><option value="withdrawn">Retirados</option></select></label>
 <label>Datos<select id="mode" aria-label="Datos"><option value="real">Reportes reales</option><option value="demonstration">Demostración</option></select></label>
-<button id="refresh">Actualizar reportes</button><div id="reports"></div></section>
+<button id="refresh" class="secondary">Actualizar reportes</button><div id="reports"></div></section>
 <section id="accounts" hidden><h2>Moderadores</h2><form id="user-form">
 <label>Usuario nuevo<input id="new-name" autocomplete="off" required pattern="[a-z0-9_]{3,40}" maxlength="40"></label>
 <label>Contraseña inicial (12–128 caracteres)<input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
