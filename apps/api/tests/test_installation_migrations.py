@@ -13,10 +13,10 @@ from vigia_api.store import SQLiteStore
 def test_staged_receipts_require_column_before_accepting_0006(postgres_schema, tmp_path):
     import psycopg
 
-    from vigia_api.objects import ObjectStore
+    from vigia_api.objects import LocalObjectStore
     from vigia_api.postgres_store import PostgresStore, SchemaNotReady
 
-    store = PostgresStore(postgres_schema, ObjectStore(tmp_path / "objects"))
+    store = PostgresStore(postgres_schema, LocalObjectStore(tmp_path / "objects"))
     with psycopg.connect(postgres_schema) as db:
         db.execute("DELETE FROM vigia.schema_migrations WHERE version='0007'")
     try:
