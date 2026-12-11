@@ -1,0 +1,13 @@
+{
+  "id": "pdot-alluriquin",
+  "requested_url": "https://www.alluriquin.gob.ec/wp-content/uploads/2025/06/PDOT-RESOLUCIONES-ALLURIQUIN-signed-4.pdf",
+  "response_url": "https://www.alluriquin.gob.ec/wp-content/uploads/2025/06/PDOT-RESOLUCIONES-ALLURIQUIN-signed-4.pdf",
+  "method": "GET",
+  "query": null,
+  "retrieved_at": "2026-12-07T01:08:59.211720+00:00",
+  "http_status": 403,
+  "content_type": "text/html; charset=iso-8859-1",
+  "sha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
+  "bytes": 239,
+  "local_path": "data/evidence/territory-sources/pdot-alluriquin.response.txt"
+}

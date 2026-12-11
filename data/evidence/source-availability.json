@@ -1,0 +1,109 @@
+{
+  "audit_date": "2026-12-08",
+  "base_commit": "6a27e54",
+  "recovered_from": "Previously stored public Open-Meteo responses in local SQLite; exact SHA-256 match",
+  "verified": 4,
+  "missing": 16,
+  "files": [
+    {
+      "path": "data/evidence/open-meteo/2026-12-06T22-40-41-364Z/current.response.txt",
+      "expected_sha256": "972305d0ce5877c5d442f03d6c853c34240d8cfe7222bd567d018209f6cfc66e",
+      "status": "verified"
+    },
+    {
+      "path": "data/evidence/open-meteo/2026-12-06T22-40-41-364Z/historical-run.response.txt",
+      "expected_sha256": "808bebdd54db1a0417888da76a0c6bc1ec433be767442a929f18c1ab451580e1",
+      "status": "verified"
+    },
+    {
+      "path": "data/evidence/open-meteo/2026-12-06T22-40-41-364Z/historical-antecedent.response.txt",
+      "expected_sha256": "84974682bb71f59ea9dff4b355abd55cb86b482510e8128c45c231a7f337e6da",
+      "status": "verified"
+    },
+    {
+      "path": "data/evidence/backend-weather/weather-78d93b144676d96b370af2b1/raw.json",
+      "expected_sha256": "3aab83365f6b22b7b8e4eb907ddc60290be3ae00a73c10318af2daf30950ce59",
+      "status": "verified"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261207T224525645332Z/batch-0.json",
+      "expected_sha256": "6be68f07cc4d5bd71559cf8f863ffa7e77880806c1f4a8f7009007fbf3c7c34c",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261207T224525645332Z/batch-24.json",
+      "expected_sha256": "7b9a788c7c6a02c766d246ca9106e6a6f8f02cbdbd21b071fe60cf32e9392cff",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261207T224525645332Z/batch-48.json",
+      "expected_sha256": "cb3a88df010af64eef32347ca8d503e7eaf2a3cd4559b335dd0f041010615893",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261207T224525645332Z/batch-72.json",
+      "expected_sha256": "e7120acb0397a5a109d269507cc0bfb18fdde662e05bdfe41439c796a14747ed",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261208T041033825828Z/batch-0.json",
+      "expected_sha256": "09b632c4a05d4e6ef0ff75382b6851fdd62242bd168dce0f1cedfe5adf63830f",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261208T041033825828Z/batch-24.json",
+      "expected_sha256": "65e415f5c7841ea69bd3269a33cbfeca5930aadcc1d1eb20b390633aaaa83e2d",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261208T041033825828Z/batch-48.json",
+      "expected_sha256": "641e4b933c820e65e4ca3c64920b7444b953353afc98fb949ee7db70896ccedd",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/basin-weather/20261208T041033825828Z/batch-72.json",
+      "expected_sha256": "f0abfaeabd307992ccc3497e08a48e5d76f31071b99a88b82f536977cb49e5af",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/past-0.json",
+      "expected_sha256": "da6507a5754ccba067a4abfb2f4bcdfac353f1ea0b0379bf727258d1e5aa00c6",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/future-0.json",
+      "expected_sha256": "c0ce50e1fadc5ba6ba2a58a23fc20b91e5b4af28c9bca267892a7bfe3fd1c601",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/past-1.json",
+      "expected_sha256": "83b8f1ef338ecb393ef2113d13ad21aaf8ad1ce5bd262909335d129bcddc41c1",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/future-1.json",
+      "expected_sha256": "37d0aa43894753653f9c1518d20bb5e6726450fd5c25f510cb7dd19e70d4b5a0",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/past-2.json",
+      "expected_sha256": "c20bf75749120ac43bd0c9823055c34732990513bbcac6168a79653ea0e0c9a1",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/future-2.json",
+      "expected_sha256": "1532a652e8012c0705b8eea21e984742d9159a8a5a5f3b713f3235f8ea3c9133",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/past-3.json",
+      "expected_sha256": "76d8a1fad684f57a60abc21642019cc9dfdd4391e38f77a0f42d2f3c97351631",
+      "status": "missing"
+    },
+    {
+      "path": "data/evidence/historical-case/20261208T040936711488Z/future-3.json",
+      "expected_sha256": "f5cfa394a6ad1248e487663d323fc8e70ff18aa68e2cf3552d86d52aecdef03c",
+      "status": "missing"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+[project]
+name = "vigia-api"
+version = "0.1.0"
+description = "Backend de integración y captura meteorológica de Vigía"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+  "httpx>=0.27,<1",
+  "jsonschema[format]>=4.23,<5",
+  "h3>=4.2,<5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+geo = [
+  "rasterio>=1.4,<2", "numpy>=2,<3", "pyflwdir>=0.5.10,<0.6",
+  "pyproj>=3.7,<4", "shapely>=2.1,<3", "matplotlib>=3.9,<4",
+]
+research = ["pypdf>=5,<7", "pymupdf>=1.25,<2"]
+# Adaptador PostgreSQL/Supabase (H09). La API local con SQLite no lo necesita.
+postgres = ["psycopg[binary]>=3.2,<4"]
+
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vigia_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,26 @@
+{
+  "version": "damas-design-0.1",
+  "purpose": "Exploratory reconstruction only. No calibration, event selection or assessment of predictive performance.",
+  "capture": "data/evidence/basin-weather/20261209T010843086422Z",
+  "antecedent_24h_scale_mm": 50,
+  "antecedent_prior_48h_scale_mm": 100,
+  "forecast_scale_mm": {"6": 25, "24": 60},
+  "rain_weights": [0.25, 0.25, 0.5],
+  "hand_decay_m": 10,
+  "slope_scale_degrees": 45,
+  "convergence_scale_per_m": 0.02,
+  "landslide_terrain_weights": [0.85, 0.15],
+  "minimum_landslide_slope_degrees": 5,
+  "minimum_reach_osm_fraction": 0.90,
+  "percentile_within_unit": 90,
+  "yellow_from": 35,
+  "red_from": 70,
+  "valid_hours": 24,
+  "rules": [
+    "Clip each rain term to [0,1]. Use A24, A72 minus A24, and the horizon forecast; all must be complete.",
+    "Flood terrain = exp(-HAND/scale); follow D8 to the first connected channel and use its reach-specific upstream rain. Exclude reaches below the cartographic support threshold.",
+    "Landslide terrain = weighted clipped slope and positive elevation Laplacian (local convergence proxy). Use local meteorological cell. Exclude unsupported flat terrain or incomplete central differences.",
+    "For each H3 and contributing reach (or local slope unit), multiply terrain percentile by rain and 100. Show maximum eligible unit. Measure coverage by eligible pixel centres divided by all 30 m pixel centres in the full hexagon.",
+    "These tentative scales are engineering choices. The reference capture was inspected in phase 1. No training or test episodes assigned. Score is not a probability."
+  ]
+}

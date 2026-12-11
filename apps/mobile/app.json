@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Vigía Demo",
+    "name": "Vigía",
     "slug": "vigia-demo",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -8,12 +8,15 @@
     "scheme": "vigiademo",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Vigía usa tu ubicación solo al solicitarla para proponer una zona aproximada del reporte. Puedes elegir el lugar manualmente."
+      }
     },
     "android": {
       "package": "com.vigia.demo",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F6E56",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -27,12 +30,13 @@
     },
     "plugins": [
       "expo-router",
+      "expo-secure-store",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splash-blank.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#0F6E56"
         }
       ]
     ],

@@ -25,8 +25,11 @@ export function explainSelection(data: RiskCollection, selection: Pick<RiskCell,
     horizon: data.metadata.horizon_hours, referenceTime: data.metadata.reference_time,
     calculatedAt: p.calculated_at, validUntil: p.valid_until, asOf,
     text: question === 'sources'
-      ? (providers.length ? 'Fuentes declaradas: ' + providers.join('; ') + '. ' : 'No hay fuentes utilizables para una estimación actual. ')
-        + (p.valid_until ? 'Vigencia hasta ' + formatTime(p.valid_until) + '. ' : '') + status
+      ? (data.metadata.execution_mode === 'demo' ? 'Datos sintéticos de demostración. '
+        : data.metadata.execution_mode === 'historical_replay'
+          ? 'Reconstrucción exploratoria del motor preventivo del Damas; no es un pronóstico oficial. ' : '')
+        + (providers.length ? 'Fuentes declaradas: ' + providers.join('; ') + '. ' : 'No hay fuentes utilizables para una estimación actual. ')
+        + (p.valid_until ? 'Vigencia hasta ' + formatTime(p.valid_until).replace(/\.?$/, '. ') : '') + status
       : status,
   };
 }

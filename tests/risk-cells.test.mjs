@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { buildFixture, FIXTURE_DIR, FIXTURE_NAMES } from '../scripts/generate-fixtures.mjs';
 import { ContractError, displayLevel, validateRiskCells } from '../lib/validate-risk-cells.mjs';
+import { parseRiskCollection } from '../apps/mobile/src/domain/risk.ts';
+import { liveLayer } from './helpers/live-model.mjs';
 
 function rejectChange(change, expected) {
   const document = buildFixture('flood', 24);
@@ -21,6 +23,36 @@ for (const name of FIXTURE_NAMES) {
     assert.equal(document.features.length, 6);
   });
 }
+
+test('Contrato operativo 0.1.3 preserva emisión desconocida y una hora de vigencia', async () => {
+  const catalog = JSON.parse(await readFile('data/pilot/reproducible-inputs.json', 'utf8'));
+  const replay = JSON.parse(await readFile(`data/evidence/preventive/${catalog.basin_run}/flood-24h.geojson`, 'utf8'));
+  const live = liveLayer(replay);
+  assert.equal(validateRiskCells(live), live);
+  assert.equal(parseRiskCollection(live, { hazard: 'flood', horizon: 24 }), live);
+  const equivalent = structuredClone(live);
+  equivalent.metadata.sources[1].retrieved_at = equivalent.metadata.sources[1].retrieved_at.replace('Z', '+00:00');
+  equivalent.features[0].properties.calculated_at = equivalent.features[0].properties.calculated_at.replace('Z', '+00:00');
+  assert.equal(validateRiskCells(equivalent), equivalent);
+  assert.equal(parseRiskCollection(equivalent, { hazard: 'flood', horizon: 24 }), equivalent);
+  for (const change of [
+    d => { d.metadata.sources[1].issued_at = d.metadata.operational_context.capture_completed_at; },
+    d => { d.metadata.operational_context.capture_started_at = '2099-01-01T00:00:00Z'; },
+    d => { d.metadata.operational_context.valid_until = d.metadata.forecast_window.end; },
+    d => { d.metadata.schema_version = '0.1.2'; },
+    d => { d.metadata.execution_mode = 'historical_replay'; },
+    d => { d.metadata.sources[1].nature = 'synthetic'; },
+    d => { d.metadata.parameters.provisional = false; },
+    d => { d.features[0].properties.source_ids = ['terrain']; },
+    d => { d.features[0].properties.valid_until = d.metadata.forecast_window.end; },
+  ]) {
+    const broken = structuredClone(live); change(broken);
+    assert.throws(() => validateRiskCells(broken));
+    assert.throws(() => parseRiskCollection(broken, { hazard: 'flood', horizon: 24 }));
+  }
+  assert.throws(() => validateRiskCells(live, { asOf: live.metadata.operational_context.valid_until }), /vigente/);
+  assert.equal(validateRiskCells(replay), replay);
+});
 
 test('Gris requiere índice nulo, no cero', () => {
   rejectChange(d => { d.features[3].properties.index = 0; }, /index/);

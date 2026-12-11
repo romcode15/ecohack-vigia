@@ -1,6 +1,21 @@
 # Vigía
 
-**Entrega de front disponible.** Se podrá abrir la demo de las cinco pantallas en el navegador del celular con los datos de ejemplo incluidos. Cada integrante seguirá la [guía de arranque y prueba en el celular](docs/team/MOBILE_DEMO.md). La instalación se preparará con los comandos siguientes desde la raíz.
+## Documentación y trabajo del equipo
+
+El equipo utilizará la rama `dev` y encontrará las instrucciones vigentes en la [entrada del equipo](docs/team/START_HERE.md). La propuesta de las secciones siguientes se conservará en futuro; las capacidades implementadas y sus límites se consultarán en el estado actual.
+
+| Consulta | Referencia |
+| --- | --- |
+| Instalar o actualizar y correr en otra computadora | [Preparación local](docs/team/LOCAL_SETUP.md) |
+| Abrir el teléfono con QR o navegador | [Expo Go y web móvil](docs/team/MOBILE_DEMO.md) |
+| Saber qué está implementado y qué queda pendiente | [Estado](docs/project/STATUS.md) y [pendientes](docs/project/PENDING.md) |
+| Encontrar guías, decisiones, contratos y entregas | [Índice de documentación](docs/README.md) |
+
+**Gestión y moderación local.** El equipo podrá habilitar cuentas de Administrador/Moderador y probar publicaciones controladas siguiendo la [guía del hito](docs/team/MODERATION_LOCAL.md). Antes de iniciar el backend actualizado se aplicará la migración indicada; los reportes reales pendientes permanecerán privados. Gemini quedará listo para configurar posteriormente.
+
+**Datos compartidos del piloto.** El equipo podrá consultar el [dataset y la guía de aportes](data/datasets/pilot/README.md), con fuentes conservadas, resultados por celda y comprobaciones de integridad. Las ejecuciones repetidas se agruparán sin contarlas como observaciones nuevas.
+
+**Entrega de front disponible.** Se podrá recorrer Inicio, Reportar y Mis zonas, con ejemplos identificados en canal interno. El canal público utilizará una API explícita y no recurrirá a demostraciones. Cada integrante seguirá la [guía de canales y aceptación](docs/team/CITIZEN_LOCAL.md) y la [guía de arranque en el celular](docs/team/MOBILE_DEMO.md). La instalación se preparará con los comandos siguientes desde la raíz.
 
 ```sh
 npm ci

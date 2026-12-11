@@ -1,6 +1,6 @@
 # Diseño móvil de Vigía
 
-Estado: reglas incorporadas al proyecto el 6 de diciembre de 2026. La revisión de las pantallas existentes sigue pendiente.
+Reglas incorporadas el 6 de diciembre de 2026. Las entregas posteriores registran sus revisiones por candidato; la aceptación física actual y los ajustes de comprensión siguen en [PENDING](../project/PENDING.md). No hay una aprobación general de todas las pantallas.
 
 ## Referencia obligatoria
 
@@ -36,8 +36,10 @@ Usar íntegramente el checklist del documento de referencia y registrar el resul
 - Conservar las diferencias entre falta de internet, fallo del servicio, ausencia de estimación y vencimiento de datos. Ninguna se representa como nivel bajo.
 - Anotar problemas de rendimiento observados y sus condiciones. Una exportación aprobada no demuestra usabilidad ni accesibilidad.
 
-En las funciones aún sin conectar, como el envío de reportes, el estado de éxito queda sin comprobar hasta disponer de una operación real. No se inventan confirmaciones para completar la lista.
+En las funciones aún sin conectar, como las notificaciones push, el estado de éxito queda sin comprobar hasta disponer de una operación real. La recepción de reportes tiene confirmación del servidor y pruebas de integración en H06; H07 registra la aceptación básica reportada por el usuario en Android e iPhone. Accesibilidad y rendimiento conservan su revisión específica. No se inventan confirmaciones para completar la lista.
 
 ## Siguiente revisión
 
-H02 mantiene abierta la revisión visual y de interacción. Al retomarla, aplicar estas reglas a las cinco pestañas, empezando por Mapa y su ficha. Registrar los hallazgos y corregirlos por módulo, con el resultado visible en el traspaso.
+El rediseño ciudadano del [issue 33](../project/milestones/33-experiencia-ciudadana-plan.md) aplica estas reglas a tres pestañas y al formulario progresivo. Su [entrega](../project/milestones/33-experiencia-ciudadana-entrega.md) separa las comprobaciones automatizadas de la aceptación física/usabilidad pendiente. Las correcciones técnicas no completan por sí solas el checklist.
+
+H08 conserva su aceptación física de accesibilidad y rendimiento pendiente. Su [plan de implementación](../team/tasks/H08-accesibilidad-rendimiento.md) y los registros H07/H10 son antecedentes, no una afirmación de que H08 sea el próximo desarrollo. La [lista vigente de pendientes](../project/PENDING.md) incluye la comprensión de zonas/H3, la carga concurrente y la aceptación del candidato actual.

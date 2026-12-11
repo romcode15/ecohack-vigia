@@ -1,0 +1,22 @@
+{
+  "name": "vigia-landing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Página de descarga de Vigía v1.0 para el EcoHack ESPE 2026",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

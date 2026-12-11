@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigía · Moderación y evidencia</title><link rel="stylesheet" href="/admin/style.css"><script src="/admin/app.js" defer></script></head>
+<body><main><header><p class="eyebrow">Vigía · Gestión</p><h1>Moderación de reportes</h1>
+<p>Decide si el contenido puede publicarse. Aprobar no confirma que el incidente ocurrió.</p></header>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="login"><h2>Ingresar</h2><p>Solo Administrador y Moderador. Las cuentas las crea el administrador.</p>
+<form id="login-form"><label>Usuario<input id="username" autocomplete="username" required maxlength="40"></label>
+<label>Contraseña<input id="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+<button>Iniciar sesión</button></form></section>
+<div id="workspace" hidden><section><p id="identity"></p><button id="logout" class="secondary">Cerrar sesión</button></section>
+<section><h2>Revisión de evidencia de incidentes</h2>
+<p>Es independiente de aprobar contenido. Requiere permiso explícito y coordinación activa. La revisión no certifica el hecho en terreno.</p>
+<p id="incident-access"></p><p id="coordination-state" role="status"></p>
+<div id="coordination-controls" hidden><label>Ventana de coordinación (minutos)<input id="coordination-minutes" type="number" min="1" max="480" value="60"></label>
+<button id="coordination-start">Activar revisión de reportes</button><button id="coordination-stop" class="secondary">Desactivar revisión de reportes</button></div>
+<p>Sin coordinación continúa la prevención. Los avisos de esta versión se consultan en la bandeja; las notificaciones al teléfono siguen pendientes.</p>
+</section>
+<section><h2>Revisar publicaciones</h2><p>Se muestran hasta 100 reportes por selección. La descripción es privada. Las decisiones humanas prevalecen sobre Gemini.</p>
+<label>Estado<select id="status" aria-label="Estado"><option value="pending">Pendientes</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option><option value="withdrawn">Retirados</option></select></label>
+<label>Datos<select id="mode" aria-label="Datos"><option value="real">Reportes reales</option><option value="demonstration">Demostración</option></select></label>
+<button id="refresh">Actualizar reportes</button><div id="reports"></div></section>
+<section id="accounts" hidden><h2>Moderadores</h2><form id="user-form">
+<label>Usuario nuevo<input id="new-name" autocomplete="off" required pattern="[a-z0-9_]{3,40}" maxlength="40"></label>
+<label>Contraseña inicial (12–128 caracteres)<input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+<button>Crear moderador</button></form><div id="users"></div></section></div>
+</main></body></html>

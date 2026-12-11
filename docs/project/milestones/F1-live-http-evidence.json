@@ -1,0 +1,69 @@
+{
+  "checked_at": "2026-12-10T21:17:20.347Z",
+  "scope": "F1: real weather, isolated local PostgreSQL, object hashes, real HTTP and mobile repository",
+  "publication": {
+    "run": "20261210T211708070743Z",
+    "reference_time": "2026-12-10T21:00:00.000Z",
+    "valid_until": "2026-12-10T22:00:00.000Z",
+    "execution_mode": "operational",
+    "risk_cells_path": "/api/v1/publications/20261210T211708070743Z/risk-cells",
+    "layers": [
+      {
+        "hazard": "flood",
+        "horizon_hours": 6,
+        "sha256": "8e20c7d030a890567136d144c18dfe3b386220ab9d4a0e581623b272a6bb896e"
+      },
+      {
+        "hazard": "flood",
+        "horizon_hours": 24,
+        "sha256": "3241bfd89ea2b8324d56b8bb1f0dbfe7f18272f01f2c3ff00960ffe54ef5fb4e"
+      },
+      {
+        "hazard": "landslide",
+        "horizon_hours": 6,
+        "sha256": "f475f1dcea43e891d1d57cf6caa50914456231f8ebe958f3f6cd8f58f8df12cd"
+      },
+      {
+        "hazard": "landslide",
+        "horizon_hours": 24,
+        "sha256": "103e3e162e4fae9298f3d5f0eb4eb1d2638d00517e56751bc5a03c115c83367b"
+      }
+    ]
+  },
+  "layers": [
+    {
+      "hazard": "flood",
+      "horizon": 6,
+      "sha256": "8e20c7d030a890567136d144c18dfe3b386220ab9d4a0e581623b272a6bb896e",
+      "cells": 78,
+      "mobile_run": "20261210T211708070743Z-flood-6h"
+    },
+    {
+      "hazard": "flood",
+      "horizon": 24,
+      "sha256": "3241bfd89ea2b8324d56b8bb1f0dbfe7f18272f01f2c3ff00960ffe54ef5fb4e",
+      "cells": 78,
+      "mobile_run": "20261210T211708070743Z-flood-24h"
+    },
+    {
+      "hazard": "landslide",
+      "horizon": 6,
+      "sha256": "f475f1dcea43e891d1d57cf6caa50914456231f8ebe958f3f6cd8f58f8df12cd",
+      "cells": 78,
+      "mobile_run": "20261210T211708070743Z-landslide-6h"
+    },
+    {
+      "hazard": "landslide",
+      "horizon": 24,
+      "sha256": "103e3e162e4fae9298f3d5f0eb4eb1d2638d00517e56751bc5a03c115c83367b",
+      "cells": 78,
+      "mobile_run": "20261210T211708070743Z-landslide-24h"
+    }
+  ],
+  "repeat_cycle": "already_published",
+  "citizen_reports_created": 0,
+  "cloud_acceptance": false,
+  "physical_device_acceptance": false,
+  "predictive_accuracy_established": false,
+  "notice": "Local acceptance receipt; original capture and output files remain local. Not a claim of present freshness or calibrated probability."
+}

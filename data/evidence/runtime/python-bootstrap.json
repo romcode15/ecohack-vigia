@@ -1,0 +1,23 @@
+{
+  "recorded_date": "2026-12-06",
+  "purpose": "Preparación local reproducible para ejecutar el backend; no modifica PATH ni instala un servicio global.",
+  "platform": "windows-x86_64",
+  "uv": {
+    "version": "0.13.13",
+    "release_url": "https://github.com/astral-sh/uv/releases/tag/0.13.13",
+    "archive_url": "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-pc-windows-msvc.zip",
+    "archive_sha256": "b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a",
+    "hash_checked_against_release_asset": true,
+    "local_executable": ".cache/uv/uv.exe"
+  },
+  "python": {
+    "version": "3.13.18",
+    "installed_by": "uv python install 3.13 --no-bin",
+    "install_directory": ".cache/python",
+    "project_environment": "apps/api/.venv"
+  },
+  "dependencies": {
+    "lockfile": "apps/api/uv.lock",
+    "runtime_tested_with_geo_group": true
+  }
+}

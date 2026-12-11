@@ -1,0 +1,22 @@
+{
+  "episode": "damas-2025-03-10-candidate",
+  "role": "descriptive_case_only",
+  "reference_time": "2025-03-10T12:00:00Z",
+  "forecast_run": "2025-03-09T12:00",
+  "design": "damas-design-0.1",
+  "choices": "Reuse the H01 reference hour and previously chosen forecast initialization, H04C design and coverage. No adjustment or reserved test events.",
+  "baseline": "Per eligible unit 100 times the H04C rainfall factor, maximum per hexagon. Report fixed-threshold workload and a matched alert-count ranking with ties reported. Same mask and one hour of design validity.",
+  "area_time": "Eligible pixel count times 0.0009 km2 times one hour of validity, separated by level. Case slice only.",
+  "event_match": "Requires a documented affected reach/geometry and event interval compatible with the horizon. No coordinates inferred from a village name. No lead time without onset and verified availability.",
+  "event_review": "Accounts differ between overflow and a contained rise. Count one documented episode of high water, zero incidents eligible for confirmed flood hits; exclude other rivers and unspecified landslides.",
+  "sources": [
+    "https://www.primicias.ec/sociedad/lluvias-santo-domingo-rio-damas-alluriquin-agua-potable-91496/",
+    "https://www.lahora.com.ec/santodomingo/Alluriquin-tres-barrios-en-riesgo-si-el-rio-Damas-se-desborda-20250312-0026.html",
+    "https://radioguayaquil.com.ec/2025/03/12/en-santo-domingo-continua-suspendido-el-servicio-de-agua-potable-por-desbordamiento-del-rio-lelia/"
+  ],
+  "protocol_version": "damas-case-v2",
+  "supersedes": "data/validation/damas-case-v1.json",
+  "reason": "New retrieval after loss of original response files; preserve the original case and one-hour design.",
+  "design_path": "data/evidence/preventive/20261208T040945267409Z/design.json",
+  "design_sha256": "c680218ce418cec2de56aaf14a058c9851622f0273f3db0cfaafa98d8b971edd"
+}

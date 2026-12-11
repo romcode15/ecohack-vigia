@@ -1,0 +1,40 @@
+---
+const features = [
+  { icon: '◈', title: 'Mapa preventivo',
+    text: 'Hexágonos H3 con nivel de riesgo estimado por amenaza y horizonte temporal. Inundación y deslizamiento, 6 y 24 horas.' },
+  { icon: '◎', title: 'Avisos con trazabilidad',
+    text: 'Consulta el estado de los avisos del modelo preventivo. Los reportes ciudadanos se mantienen separados del índice.' },
+  { icon: '☆', title: 'Zonas favoritas',
+    text: 'Guarda las zonas que te importan. Los datos se calculan en el servidor; tus preferencias permanecen en tu dispositivo.' },
+];
+---
+<section class="section features" id="funciones">
+  <div class="container">
+    <p class="eyebrow reveal">Funciones</p>
+    <h2 class="reveal">Qué hace Vigía</h2>
+    <div class="grid">
+      {features.map(f => (
+        <article class="card reveal">
+          <span class="icon" aria-hidden="true">{f.icon}</span>
+          <h3>{f.title}</h3>
+          <p>{f.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .features { background: var(--paper); }
+  .grid { display: grid; gap: 20px; margin-top: 36px; }
+  @media (min-width: 820px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    background: var(--white); border: 1px solid var(--mint); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 28px;
+  }
+  .icon {
+    display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 18px;
+    border-radius: 14px; background: var(--mint); color: var(--sage); font-size: 1.6rem;
+  }
+  .card p { color: var(--muted); margin-top: 8px; }
+</style>

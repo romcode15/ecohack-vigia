@@ -1,26 +1,483 @@
-import { useState } from 'react';
-import { TextInput } from 'react-native';
-import { Body, Button, Card, Label, Screen, Segmented, Tag, s } from '../../components/ui';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as Location from 'expo-location';
+import { useFocusEffect } from 'expo-router';
+import { ActivityIndicator, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  announceImportant, Body, Button, Card, FieldError, Label, ScreenFootnote,
+  ScreenFrame, ScreenHeader, Segmented, StepHeading, SwitchRow, Tag, s, useReducedMotion,
+} from '../../components/ui';
+import { proposeReportZone } from '../../domain/report-location';
+import { loadReports, sendReport } from '../../services/risk-repository';
+import { prepareReport } from '../../domain/report-submission.ts';
+import type { PendingReport } from '../../domain/report-submission.ts';
+import { reportColors, reportLabels, zoneAt, zoneFromMessage } from '../../domain/reports.ts';
+import type { CitizenReport, ReportCategory, ReportMode, ReportPage, ReportTerritory, ReportZone } from '../../domain/reports.ts';
+import { reportingTerritory } from '../../generated/report-territory';
+import { formatTime } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
+import { useForegroundRefresh } from '../../state/useForegroundRefresh';
+import { colors } from '../../theme';
+import ReportMap from './ReportMap';
+import { IncidentSummary } from '../../components/IncidentSummary';
+
+const territory = reportingTerritory as ReportTerritory;
+const zoneById = new Map<string, ReportZone>(territory.features.map(z => [z.id, z]));
+const zoneNumber = new Map(territory.features.map((z, index) => [z.id, index + 1]));
+const MAX_ACCESSIBLE_ZONES = 25;
+const zoneLabel = (id: string) => `Zona provincial ${zoneNumber.get(id) ?? 'sin referencia'}`;
+
+type SendState = { status: 'idle' | 'sending' } | { status: 'sent'; id: string; mode: ReportMode; zone: string; publication?: string }
+  | { status: 'error'; error: string };
+type Listing = { key: string; page: ReportPage | null; loading: boolean; error: string | null };
+
+const ReportCardItem = memo(function ReportCardItem({ report }: { report: CitizenReport }) {
+  const location = zoneLabel(report.cell_id);
+  const modeLabel = report.data_mode === 'demonstration' ? 'DEMOSTRACIÓN' : 'REAL';
+  const reported = formatTime(report.reported_at);
+  const received = formatTime(report.received_at);
+  return <Card style={{ marginBottom: 12 }}>
+    <View accessible accessibilityLabel={`${reportLabels[report.hazard]}, modo ${modeLabel.toLowerCase()}, ${location}, sin verificación del hecho, reportado ${reported}, recibido ${received}`}
+      style={{ gap: 8 }}>
+      <Tag text={reportLabels[report.hazard] + ' · ' + modeLabel} color={reportColors[report.hazard]} />
+      <Body>{location} · {report.publication_status === 'approved' ? 'Contenido aprobado para publicar' : 'Demostración sin revisión'}</Body>
+      <Body muted>El hecho no ha sido verificado. {report.moderation_source === 'gemini' ? 'Moderación automática de texto.' : report.moderation_source === 'staff' ? 'Contenido revisado por el equipo.' : ''}</Body>
+      {!report.incident ? <Body muted>Sin evidencia revisada ni atención registrada.</Body> : null}
+      <Body muted>Reportado: {reported}{'\n'}Recibido: {received}</Body>
+    </View>
+    {report.incident ? <IncidentSummary incident={report.incident} /> : null}
+  </Card>;
+});
 
 export default function ReportScreen() {
-  const { selected } = useVigia();
-  const [category, setCategory] = useState('flood');
+  const app = useVigia();
+  const reducedMotion = useReducedMotion();
+  // The map's automatic demo fallback must never redirect report submissions.
+  const server = app.dataMode === 'api' && !app.configurationError && app.apiUrl ? app.apiUrl : null;
+  const [mode, setMode] = useState<ReportMode>(app.channel === 'publico' ? 'real' : 'demonstration');
+  const [view, setView] = useState<'map' | 'new'>('map');
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [category, setCategory] = useState<ReportCategory>('flood');
+  const [filter, setFilter] = useState<ReportCategory | 'all'>('all');
   const [description, setDescription] = useState('');
-  return <Screen eyebrow="GESTIÓN · EVIDENCIA CIUDADANA" title="Contar lo que ves."
-    description="Un reporte describe un hecho y se muestra separado del índice preventivo.">
-    <Card><Tag text="FORMULARIO DE PRÁCTICA · NO SE ENVÍA" />
-      <Label>Zona elegida en el mapa</Label><Body>{selected?.properties.label || 'Selecciona una zona en Mapa.'}</Body>
-      <Label>Situación</Label><Segmented value={category} onChange={setCategory} options={[
-        { value: 'flood', label: 'Inundación' }, { value: 'landslide', label: 'Derrumbe' }, { value: 'road', label: 'Vía / puente' },
-      ]} />
-      <Label>Descripción</Label>
-      <TextInput style={[s.input, { minHeight: 110, textAlignVertical: 'top' }]} multiline maxLength={500}
-        accessibilityLabel="Descripción de práctica" placeholder="Describe la situación sin datos personales."
-        value={description} onChangeText={setDescription} />
-      <Button label="Envío pendiente de conectar" disabled />
-      <Body muted>Este borrador permanece solo en esta pantalla. Aún no hay carga de fotos, almacenamiento de reportes ni revisión humana conectada.</Body>
+  const [zone, setZone] = useState<ReportZone | null>(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [proposed, setProposed] = useState<{ zone: ReportZone; accuracy: number | null } | null>(null);
+  const locationRequest = useRef(0);
+  useEffect(() => () => { locationRequest.current += 1; }, []);
+  useFocusEffect(useCallback(() => () => {
+    locationRequest.current += 1;
+    setLocating(false);
+    setProposed(null);
+  }, []));
+  const [coordinates, setCoordinates] = useState(false);
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [showMap, setShowMap] = useState(true);
+  const [showTiles, setShowTiles] = useState(true);
+  const [tileError, setTileError] = useState(false);
+  const [showZoneList, setShowZoneList] = useState(false);
+  const [zoneQuery, setZoneQuery] = useState('');
+  const [zonePage, setZonePage] = useState(0);
+  const [onlyZonesWithReports, setOnlyZonesWithReports] = useState(false);
+  const [send, setSend] = useState<SendState>({ status: 'idle' });
+  const [queryState, setQueryState] = useState<{ cursor?: string; revision: number }>({ revision: 0 });
+  const key = JSON.stringify([server, mode, filter]);
+  const [listing, setListing] = useState<Listing>({ key: '', page: null, loading: false, error: null });
+  const state = listing.key === key ? listing : { key, page: null, loading: true, error: null };
+  const sendController = useRef<AbortController | null>(null);
+  const sendingSequence = useRef(0);
+  const pendingReport = useRef<PendingReport | null>(null);
+  const lastKey = useRef(key);
+  const manualRefresh = useRef(false);
+  useEffect(() => {
+    sendingSequence.current += 1;
+    sendController.current?.abort();
+    sendController.current = null;
+    pendingReport.current = null;
+    setSend({ status: 'idle' });
+  }, [server, mode]);
+  useEffect(() => { pendingReport.current = null; }, [category, description, zone?.id]);
+
+  function moveStep(next: 1 | 2 | 3) {
+    locationRequest.current += 1;
+    setLocating(false);
+    setProposed(null);
+    setStep(next);
+  }
+
+  const effectiveCursor = lastKey.current === key ? queryState.cursor : undefined;
+  useEffect(() => {
+    if (lastKey.current !== key) {
+      lastKey.current = key;
+      if (queryState.cursor !== undefined) {
+        setQueryState(prev => ({ ...prev, cursor: undefined }));
+        return;
+      }
+    }
+    if (!server) return;
+    let active = true;
+    const controller = new AbortController();
+    const announce = manualRefresh.current;
+    manualRefresh.current = false;
+    setListing(previous => ({ key, page: previous.key === key ? previous.page : null, loading: true, error: null }));
+    loadReports(server, mode, territory, controller.signal, {
+      hazard: filter === 'all' ? undefined : filter, cursor: effectiveCursor,
+    }).then(page => {
+      if (!active) return;
+      setListing(previous => {
+        const merged = effectiveCursor && previous.key === key && previous.page
+          ? [...previous.page.reports, ...page.reports] : page.reports;
+        const deduped = Array.from(new Map(merged.map(report => [report.report_id, report])).values());
+        if (announce) announceImportant(`Listado actualizado: ${deduped.length} reportes cargados.`);
+        return { key, loading: false, error: null, page: { ...page, reports: deduped } };
+      });
+    }).catch(error => {
+      if (!active) return;
+      const msg = error instanceof Error ? error.message : 'No se pudieron consultar los reportes.';
+      setListing(previous => ({ ...previous, key, loading: false, error: msg }));
+      if (announce) announceImportant('Error al consultar reportes: ' + msg);
+    });
+    return () => { active = false; controller.abort(); };
+  }, [key, server, mode, filter, effectiveCursor, queryState.revision, queryState.cursor]);
+
+  const refresh = useCallback((announce = false) => {
+    manualRefresh.current = announce;
+    setQueryState(prev => ({ cursor: undefined, revision: prev.revision + 1 }));
+  }, []);
+
+  useForegroundRefresh(() => { if (!state.loading) refresh(false); }, !!server);
+  useEffect(() => () => { sendingSequence.current += 1; sendController.current?.abort(); }, []);
+
+  const choose = useCallback((selected: ReportZone | null, announce = true) => {
+    locationRequest.current += 1;
+    setLocating(false);
+    setProposed(null);
+    setZone(selected);
+    if (selected) {
+      setLocationError(null);
+      if (announce) announceImportant(`Seleccionada ${zoneLabel(selected.id)}.`);
+    } else {
+      const msg = 'Elige un punto dentro del límite provincial. Fuera de él no se reciben reportes.';
+      setLocationError(msg);
+      if (announce) announceImportant('Error de ubicación: ' + msg);
+    }
+  }, []);
+
+  const handleMapMessage = useCallback((value: unknown) => {
+    choose(zoneFromMessage(value, territory), true);
+  }, [choose]);
+
+  async function useLocation() {
+    const current = ++locationRequest.current;
+    setLocating(true);
+    setProposed(null);
+    setLocationError(null);
+    try {
+      const proposal = await proposeReportZone(territory, {
+        permission: async () => (await Location.requestForegroundPermissionsAsync()).granted,
+        position: async () => {
+          if (current !== locationRequest.current) throw new Error('Solicitud de ubicación cancelada.');
+          const result = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+          return result.coords;
+        },
+      });
+      if (current !== locationRequest.current) return;
+      setProposed(proposal);
+      announceImportant('Ubicación propuesta. Confirma si el incidente ocurrió allí antes de enviar.');
+    } catch (error) {
+      if (current === locationRequest.current) setLocationError(error instanceof Error ? error.message : 'No se pudo obtener la ubicación. Elige el lugar manualmente.');
+    } finally { if (current === locationRequest.current) setLocating(false); }
+  }
+
+  async function submit() {
+    if (!server || !zone || !description.trim() || proposed || locating || sendController.current || send.status === 'sending') return;
+    const sequence = ++sendingSequence.current;
+    const controller = new AbortController();
+    sendController.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 12_000);
+    setSend({ status: 'sending' });
+    try {
+      pendingReport.current = prepareReport(pendingReport.current, server, {
+        hazard: category, description: description.trim(),
+        cell_id: zone.id, data_mode: mode,
+      });
+      const result = await sendReport(server, pendingReport.current.body, controller.signal);
+      if (sequence !== sendingSequence.current) return;
+      pendingReport.current = null;
+      setSend({ status: 'sent', id: result.report_id, mode: result.data_mode, zone: zone.id, publication: result.publication_status });
+      setDescription('');
+      announceImportant(`${result.data_mode === 'demonstration' ? 'Demostración recibida' : 'Reporte recibido para moderación'}. Zona ${zone.properties.label}.`);
+      refresh(false);
+    } catch (error) {
+      if (sequence !== sendingSequence.current) return;
+      const msg = error instanceof Error ? error.message : 'No se pudo enviar.';
+      setSend({ status: 'error', error: msg });
+      announceImportant('Error al enviar el reporte: ' + msg);
+    } finally { clearTimeout(timeout); if (sequence === sendingSequence.current) sendController.current = null; }
+  }
+
+  const reports = useMemo(() => state.page?.reports || [], [state.page]);
+  const visibleReports = useMemo(
+    () => (zone ? reports.filter(report => report.cell_id === zone.id) : reports),
+    [reports, zone],
+  );
+  const reportCountsByZone = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of reports) counts.set(r.cell_id, (counts.get(r.cell_id) || 0) + 1);
+    return counts;
+  }, [reports]);
+
+  const matchingZones = useMemo(() => {
+    const q = zoneQuery.trim().toLowerCase();
+    const list: ReportZone[] = [];
+    for (const candidate of territory.features) {
+      if (onlyZonesWithReports && !reportCountsByZone.has(candidate.id)) continue;
+      if (q && !zoneLabel(candidate.id).toLowerCase().includes(q)
+        && !candidate.properties.label.toLowerCase().includes(q) && !candidate.id.toLowerCase().includes(q)) continue;
+      list.push(candidate);
+    }
+    return list;
+  }, [zoneQuery, onlyZonesWithReports, reportCountsByZone]);
+  const zonePages = Math.max(1, Math.ceil(matchingZones.length / MAX_ACCESSIBLE_ZONES));
+  const currentZonePage = Math.min(zonePage, zonePages - 1);
+
+  const missingForSubmit = proposed || locating ? 'Confirma la ubicación propuesta o elige el lugar manualmente.' : !server
+    ? 'El servicio no está disponible para enviar. Revisa la conexión.'
+    : !zone
+      ? 'Selecciona una zona dentro de la provincia.'
+      : !description.trim()
+        ? 'Escribe una breve descripción sin datos personales.'
+        : null;
+
+  const renderItem = useCallback(
+    ({ item }: { item: CitizenReport }) => <ReportCardItem report={item} />,
+    [],
+  );
+
+  const listHeader = <View style={{ gap: 16, marginBottom: view === 'map' && visibleReports.length ? 12 : 0 }}>
+    <ScreenHeader
+      eyebrow="GESTIÓN · PROVINCIA"
+      title="Reportes de la comunidad."
+      description="Ubica y consulta hechos reportados en Santo Domingo de los Tsáchilas. No modifican el índice preventivo."
+    />
+    <Card>
+      {app.channel === 'interno' ? <>
+      <Label>Modo de reportes</Label>
+      <Segmented<ReportMode> label="Modo de reportes" value={mode}
+        disabled={send.status === 'sending'} onChange={value => {
+          setMode(value);
+          announceImportant(value === 'demonstration' ? 'Modo Demostración seleccionado.' : 'Modo Reportes reales seleccionado.');
+        }}
+        options={[
+          { value: 'demonstration', label: 'Demostración' }, { value: 'real', label: 'Reportes reales' },
+        ]} />
+      <Body muted>{mode === 'demonstration' ? 'Las pruebas se guardan y consultan separadas de los reportes reales.'
+        : 'Solo publicaciones aprobadas. La moderación revisa el contenido; no confirma que el incidente ocurrió.'}</Body>
+      </> : <Body muted>Solo contenido aprobado para publicar. La moderación no confirma que el incidente ocurrió.</Body>}
+      <Label>Acción de reportes</Label>
+      <Segmented<'map' | 'new'> label="Acción de reportes" value={view}
+        disabled={send.status === 'sending'} onChange={value => {
+          locationRequest.current += 1; setLocating(false); setProposed(null);
+          setView(value);
+          announceImportant(value === 'map' ? 'Mostrando consulta de reportes.' : 'Mostrando formulario de nuevo reporte.');
+        }}
+        options={[
+          { value: 'map', label: 'Ver reportes' }, { value: 'new', label: 'Nuevo reporte' },
+        ]} />
+      {!server ? <Body>El servicio no está disponible. Puedes elegir una zona sin conexión; el envío requiere conexión al servidor.</Body> : null}
+      <Body muted>{state.page?.coordination
+        ? state.page.coordination.active && !!state.page.coordination.active_until && Date.parse(state.page.coordination.active_until) > Date.now()
+          ? 'Revisión de reportes: coordinación activa hasta ' + formatTime(state.page.coordination.active_until) + '.'
+          : 'Revisión de reportes: sin coordinación en este momento.'
+        : 'Disponibilidad de revisión: sin información reciente.'} La prevención continúa de forma independiente.</Body>
     </Card>
-    <Body muted>Vigía no es un canal de atención de emergencias. Si hay personas en peligro inmediato, comunícate con el ECU 911.</Body>
-  </Screen>;
+    {view === 'new' ? <StepHeading>{`Paso ${step} de 3 · ${step === 1 ? '¿Qué ocurrió?' : step === 2 ? '¿Dónde ocurrió?' : 'Describe, revisa y envía'}`}</StepHeading> : null}
+    {view === 'new' && step === 1 ? <Card>
+      <Label>Situación observada</Label>
+      <Segmented<ReportCategory> label="Situación observada" value={category} onChange={setCategory}
+        options={Object.entries(reportLabels).map(([value, label]) => ({ value: value as ReportCategory, label }))} />
+      <Body muted>No incluyas solicitudes de emergencia. Si hay personas en peligro inmediato, comunícate con el ECU 911.</Body>
+      <Button label="Continuar con ubicación" onPress={() => moveStep(2)} />
+    </Card> : null}
+    {view === 'map' || step === 2 ? <><Card style={{ padding: 12 }}>
+      <View style={s.row}>
+        <Button
+          label={showZoneList ? 'Ocultar selector accesible de zonas' : 'Elegir zona en lista accesible'}
+          secondary={!showZoneList}
+          hint="Permite elegir cualquiera de las 732 zonas provinciales sin tocar el mapa"
+          onPress={() => setShowZoneList(v => !v)}
+        />
+        <Button
+          label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
+          secondary
+          hint="Evita quedar dentro del visor cartográfico al navegar con lector de pantalla"
+          onPress={() => setShowMap(v => !v)}
+        />
+      </View>
+      {showMap ? <>
+        <ReportMap
+          territory={territory}
+          reports={reports}
+          selectedId={zone?.id || null}
+          onMessage={handleMapMessage}
+          showTiles={showTiles}
+          onTileStatus={setTileError}
+          reducedMotion={reducedMotion}
+        />
+        <SwitchRow
+          label="Mapa base en línea"
+          hint="Activa o desactiva el fondo cartográfico de OpenStreetMap"
+          value={showTiles}
+          onValueChange={next => { setShowTiles(next); if (!next) setTileError(false); }}
+        />
+        {tileError && showTiles ? <Body muted>No se pudo cargar el fondo OpenStreetMap. Las zonas y los reportes siguen disponibles.</Body> : null}
+      </> : <Body muted>Mapa interactivo oculto. Usa el selector accesible de zonas, la zona del mapa preventivo o coordenadas.</Body>}
+      <Body muted>Toca una zona o usa la lista accesible. Los símbolos identifican categorías y recepción pendiente de revisión; no son niveles preventivos ni incidentes confirmados. Varios reportes de una zona pueden superponerse.</Body>
+      <View style={s.row}>
+        {Object.entries(reportLabels).map(([id, label]) => <Tag key={id} text={label} color={reportColors[id as ReportCategory]} />)}
+      </View>
+      <Body muted>{territory.metadata.source.attribution}. {territory.metadata.source.notice}</Body>
+    </Card>
+
+    <Card>
+      <Label>Zona aproximada seleccionada</Label>
+      <Button label={locating ? 'Buscando ubicación…' : 'Usar mi ubicación actual'} secondary disabled={locating} onPress={useLocation}
+        hint="Solicita permiso de ubicación en primer plano y propone una zona para confirmar. Puedes elegir manualmente." />
+      <Body muted>Tu ubicación puede ser distinta del lugar del incidente. Solo se envía la zona aproximada, sin coordenadas exactas.</Body>
+      {proposed ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+        <Label>¿El incidente ocurrió aquí?</Label><Body>{zoneLabel(proposed.zone.id)}</Body>
+        {proposed.accuracy !== null ? <Body muted>Precisión indicada por el teléfono: aproximadamente {Math.round(proposed.accuracy)} m. Revisa la zona.</Body> : null}
+        <Button label="Confirmar esta zona" onPress={() => { choose(proposed.zone, true); setProposed(null); }} />
+        <Button label="Elegir otro lugar" secondary onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
+      </View> : null}
+      <View accessibilityLiveRegion="polite">
+        <Body>{zone ? `${zoneLabel(zone.id)} · referencia aproximada en la provincia` : 'Ninguna. Elige un lugar en el mapa o en el selector accesible.'}</Body>
+      </View>
+      <FieldError message={locationError} />
+      {app.selected?.properties.subscription_cell ? <Button label="Usar zona del mapa preventivo" secondary
+        onPress={() => choose(zoneById.get(app.selected?.properties.subscription_cell || '') || null, true)} /> : null}
+      {showZoneList ? <View style={{ gap: 10, paddingTop: 4 }}>
+        <Label>Buscar zona provincial (732 disponibles; muestra hasta {MAX_ACCESSIBLE_ZONES})</Label>
+        <TextInput
+          style={s.input}
+          accessibilityLabel="Buscar zona provincial por número o referencia"
+          placeholder="Ej. Zona provincial 20"
+          placeholderTextColor={colors.muted}
+          value={zoneQuery}
+          onChangeText={value => { setZoneQuery(value); setZonePage(0); }}
+        />
+        <SwitchRow
+          label={`Solo zonas con reportes cargados (${reportCountsByZone.size})`}
+          value={onlyZonesWithReports}
+          onValueChange={setOnlyZonesWithReports}
+        />
+        {matchingZones.length === 0 ? <Body muted>No hay zonas que coincidan con ese filtro.</Body> : null}
+        <View style={{ gap: 8 }}>
+          {matchingZones.slice(currentZonePage * MAX_ACCESSIBLE_ZONES, (currentZonePage + 1) * MAX_ACCESSIBLE_ZONES).map(candidate => {
+            const isSelected = zone?.id === candidate.id;
+            const count = reportCountsByZone.get(candidate.id) || 0;
+            return <Pressable
+              key={candidate.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={`${zoneLabel(candidate.id)}${count ? `, ${count} reportes` : ''}`}
+              onPress={() => choose(candidate, true)}
+              style={({ pressed }) => [{
+                minHeight: 48, padding: 12, borderRadius: 12,
+                borderWidth: isSelected ? 2 : 1,
+                borderColor: isSelected ? colors.brand : colors.line,
+                backgroundColor: isSelected ? colors.soft : colors.paper,
+                gap: 4, opacity: pressed ? 0.8 : 1,
+              }]}>
+              <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700' }}>{zoneLabel(candidate.id)}</Text>
+              {count ? <Body muted>{count} reporte(s) cargados</Body> : null}
+              {app.channel === 'interno' ? <Body muted>Referencia H3 {candidate.id}</Body> : null}
+            </Pressable>;
+          })}
+        </View>
+        <Body muted>Página {currentZonePage + 1} de {zonePages}. Los números identifican zonas aproximadas, no nombres de barrios.</Body>
+        <Button label="Zonas anteriores" secondary disabled={currentZonePage === 0} onPress={() => setZonePage(currentZonePage - 1)} />
+        <Button label="Más zonas" secondary disabled={currentZonePage + 1 >= zonePages} onPress={() => setZonePage(currentZonePage + 1)} />
+      </View> : null}
+      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} secondary onPress={() => setCoordinates(value => !value)} /> : null}
+      {coordinates && app.channel === 'interno' ? <>
+        <Label>Latitud</Label>
+        <TextInput accessibilityLabel="Latitud para elegir zona" style={s.input} value={latitude} onChangeText={setLatitude}
+          placeholder="Latitud, por ejemplo -0.25" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
+        <Label>Longitud</Label>
+        <TextInput accessibilityLabel="Longitud para elegir zona" style={s.input} value={longitude} onChangeText={setLongitude}
+          placeholder="Longitud, por ejemplo -79.17" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
+        <Button label="Seleccionar zona" onPress={() => choose(latitude.trim() && longitude.trim()
+          ? zoneAt(territory, Number(longitude.replace(',', '.')), Number(latitude.replace(',', '.'))) : null, true)} />
+        <Body muted>Las coordenadas solo se usan aquí para elegir una zona. Se envía el identificador de la zona aproximada.</Body>
+      </> : null}
+    </Card>
+
+    </> : null}
+    {view === 'new' && step === 2 ? <Card>
+      <Button label="Continuar con descripción" disabled={!zone || locating || !!proposed} onPress={() => moveStep(3)} />
+      <Button label="Volver a situación" secondary onPress={() => moveStep(1)} />
+    </Card> : null}
+    {view === 'new' && step === 3 ? <Card>
+      <Tag text={mode === 'demonstration' ? 'NUEVO REPORTE DE DEMOSTRACIÓN' : 'NUEVO REPORTE REAL'} />
+      <Body>{reportLabels[category]} · {zone ? zoneLabel(zone.id) : 'Sin zona seleccionada'}</Body>
+      <Label>Describe lo observado</Label>
+      <TextInput style={[s.input, { minHeight: 110, textAlignVertical: 'top' }]} multiline maxLength={500}
+        accessibilityLabel="Descripción sin datos personales"
+        accessibilityHint="Hasta 500 caracteres. No incluyas nombres, teléfonos ni direcciones exactas."
+        placeholder="Sin nombres, teléfonos, direcciones ni solicitudes de emergencia."
+        placeholderTextColor={colors.muted}
+        editable={send.status !== 'sending'} value={description} onChangeText={value => { setDescription(value); setSend({ status: 'idle' }); }} />
+      <Body muted>{description.length}/500 caracteres. La descripción queda privada para moderación. El mapa público muestra categoría, zona, fechas y estado.</Body>
+      {missingForSubmit ? <Body muted>Pendiente para enviar: {missingForSubmit}</Body> : null}
+      <Button label={send.status === 'sending' ? 'Enviando…' : mode === 'demonstration' ? 'Enviar demostración' : 'Enviar reporte real'}
+        disabled={Boolean(missingForSubmit) || send.status === 'sending'} onPress={submit} />
+      {send.status === 'sent' ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+        <Tag text={send.mode === 'demonstration' ? 'DEMOSTRACIÓN RECIBIDA' : 'REPORTE REAL RECIBIDO'} />
+        <Body>{send.mode === 'demonstration' ? 'Prueba guardada por separado.'
+          : send.publication === 'approved' ? 'Contenido aprobado para publicar; el hecho sigue sin verificar.'
+            : send.publication === 'rejected' || send.publication === 'withdrawn' ? 'Recibido. Su publicación no está habilitada.'
+              : 'Recibido para moderación. Aún no aparece públicamente.'} Código de recepción: {send.id}. {zoneLabel(send.zone)}.</Body>
+      </View> : send.status === 'error' ? <FieldError message={send.error} /> : null}
+      <Button label="Volver a ubicación" secondary disabled={send.status === 'sending'} onPress={() => moveStep(2)} />
+    </Card> : view === 'map' ? <Card>
+      <Label>Filtrar por categoría</Label>
+      <Segmented<ReportCategory | 'all'> label="Filtrar reportes" value={filter} onChange={value => {
+        setFilter(value);
+        announceImportant(value === 'all' ? 'Mostrando todas las categorías.' : 'Filtrado por ' + reportLabels[value] + '.');
+      }}
+        options={[{ value: 'all', label: 'Todos' }, ...Object.entries(reportLabels).map(([value, label]) => ({ value: value as ReportCategory, label }))]} />
+      {state.loading && server ? <View accessibilityLiveRegion="polite"><ActivityIndicator color={colors.ink} accessibilityLabel="Cargando reportes" /></View> : null}
+      <FieldError message={state.error ? `${state.error} Los datos anteriores, si aparecen, conservan su fecha.` : null} />
+      {server && !state.loading && !state.error && visibleReports.length === 0 ? <Body>No hay publicaciones para este modo, categoría y zona. Eso no indica ausencia de incidentes.</Body> : null}
+      {state.page ? <Body muted>{visibleReports.length} de {reports.length} reportes mostrados. Consultado: {formatTime(state.page.generated_at)}. Contenido moderado no equivale a hecho verificado.</Body> : null}
+      <Button label="Actualizar reportes" secondary disabled={!server || state.loading} onPress={() => refresh(true)} />
+    </Card> : null}
+  </View>;
+
+  const listFooter = <View style={{ gap: 12, marginTop: 4 }}>
+    {view === 'map' && state.page?.next_cursor ? <Button label="Cargar más reportes" disabled={state.loading}
+      onPress={() => setQueryState(prev => ({ ...prev, cursor: state.page?.next_cursor || undefined }))} /> : null}
+    {view === 'map' && zone ? <Button label="Mostrar listado de toda la provincia" secondary
+      onPress={() => { setZone(null); announceImportant('Mostrando reportes de toda la provincia.'); }} /> : null}
+    <Body muted>Vigía no atiende emergencias. Si hay personas en peligro inmediato, comunícate con el ECU 911.</Body>
+    <ScreenFootnote />
+  </View>;
+
+  return <ScreenFrame sourceLabel={mode === 'demonstration' ? 'REPORTES · DEMOSTRACIÓN' : 'REPORTES · MODERACIÓN DE CONTENIDO'}>
+    <FlatList
+      data={view === 'map' ? visibleReports : []}
+      keyExtractor={item => item.report_id}
+      renderItem={renderItem}
+      ListHeaderComponent={listHeader}
+      ListFooterComponent={listFooter}
+      contentContainerStyle={s.content}
+      keyboardShouldPersistTaps="handled"
+      initialNumToRender={12}
+      maxToRenderPerBatch={12}
+      windowSize={7}
+      removeClippedSubviews={Platform.OS === 'android'}
+    />
+  </ScreenFrame>;
 }

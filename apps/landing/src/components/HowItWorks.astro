@@ -1,0 +1,49 @@
+---
+const steps = [
+  { n: '1', icon: 'terrain', title: 'Datos reales',
+    lines: ['DEM Copernicus GLO-30 + Open-Meteo ECMWF.', 'Terreno e hidrología de la cuenca del río Damas.'] },
+  { n: '2', icon: 'engine', title: 'Motor territorial',
+    lines: ['78 zonas H3 · índice 0–100 por amenaza.', 'Parámetros provisionales documentados.'] },
+  { n: '3', icon: 'phone', title: 'Tu celular',
+    lines: ['Mapa interactivo · ficha de zona · favoritas.', 'Sin cuenta. Sin datos personales.'] },
+];
+// Iconos simples en SVG (trazo blanco), para no depender de caracteres que cada sistema dibuja distinto.
+const icons: Record<string, string> = {
+  terrain: '<path d="M3 20 L10 8 L14 14 L17 10 L21 20 Z"/><path d="M3 20h18"/>',
+  engine: '<path d="M12 2.5 L20.5 7.25 V16.75 L12 21.5 L3.5 16.75 V7.25 Z"/><path d="M8 12.5c1.3-1.6 2.7-1.6 4 0s2.7 1.6 4 0"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+};
+---
+<section class="section how" id="como-funciona">
+  <div class="container">
+    <p class="eyebrow reveal">Cómo funciona</p>
+    <h2 class="reveal">Del terreno a tu celular</h2>
+    <ol class="steps">
+      {steps.map(s => (
+        <li class="step reveal">
+          <div class="badge" aria-hidden="true"><span class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" set:html={icons[s.icon]} /></span><span class="num">{s.n}</span></div>
+          <h3>{s.title}</h3>
+          {s.lines.map(line => <p>{line}</p>)}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how { background: var(--mint); }
+  .steps { list-style: none; padding: 0; display: grid; gap: 28px; margin-top: 40px; counter-reset: none; }
+  @media (min-width: 820px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 36px; } }
+  .badge { position: relative; width: 72px; height: 72px; margin-bottom: 18px; }
+  .icon {
+    display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px;
+    background: var(--forest); color: var(--white); font-size: 2rem;
+  }
+  .num {
+    position: absolute; right: -10px; bottom: -10px; width: 30px; height: 30px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: var(--accent); color: var(--ink); font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem;
+  }
+  .step p { color: var(--muted); margin-top: 6px; }
+  .step h3 { font-size: 1.25rem; }
+</style>

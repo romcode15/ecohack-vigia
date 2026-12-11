@@ -1,0 +1,49 @@
+---
+import HexPattern from './HexPattern.astro';
+import { ANDROID_MIN, APK_SIZE, APK_URL, VERSION } from '../config';
+
+const steps = [
+  'Toca "Descargar APK" en este dispositivo.',
+  'Abre el archivo descargado desde la notificación o la carpeta Descargas.',
+  'Si Android lo pide, permite instalar desde fuentes desconocidas para tu navegador o gestor de archivos.',
+  'Instala y abre Vigía.',
+];
+---
+<section class="section download" id="descargar">
+  <HexPattern />
+  <div class="container download-inner">
+    <p class="eyebrow">Descarga</p>
+    <h2>Vigía v{VERSION.replace(/\.0$/, '')} para Android</h2>
+    <a class="btn btn-primary btn-xl" href={APK_URL} download><span aria-hidden="true">↓</span> Descargar APK</a>
+    <p class="meta">{[APK_SIZE, ANDROID_MIN].filter(Boolean).join(' · ')}</p>
+
+    <div class="install">
+      <h3>Instalación</h3>
+      <ol>{steps.map(step => <li>{step}</li>)}</ol>
+    </div>
+
+    <p class="warning" role="note">
+      <strong><span aria-hidden="true">⚠</span> Prototipo experimental.</strong> Las estimaciones no garantizan seguridad.
+      Ante una emergencia, comunícate con el <strong>ECU 911</strong>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .download { position: relative; background: var(--ink); color: var(--white); overflow: hidden; }
+  .download-inner { position: relative; display: grid; justify-items: center; text-align: center; }
+  .eyebrow { color: var(--accent); }
+  .btn-xl { margin-top: 28px; font-size: 1.2rem; padding: 18px 36px; }
+  .meta { margin-top: 12px; font-family: var(--font-mono); font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); }
+  .install {
+    margin-top: 40px; width: min(100%, 560px); text-align: left;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius); padding: 24px 28px;
+  }
+  .install ol { margin-top: 12px; padding-left: 1.3em; display: grid; gap: 8px; color: rgba(255, 255, 255, 0.9); }
+  .install li::marker { color: var(--accent); font-family: var(--font-mono); font-weight: 700; }
+  .warning {
+    margin-top: 28px; width: min(100%, 560px);
+    background: var(--amber); color: var(--ink); border-radius: 12px; padding: 14px 18px; font-size: 0.95rem;
+  }
+</style>

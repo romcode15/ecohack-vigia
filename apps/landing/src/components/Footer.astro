@@ -1,0 +1,30 @@
+---
+import { VERSION } from '../config';
+const team = ['Romel Yugcha', 'Henry Sosapanta', 'Sebastián Lanche', 'Diego Párraga'];
+---
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="brand">VIGÍA · v{VERSION.replace(/\.0$/, '')}</p>
+      <p>EcoHack ESPE 2026 · Territorio y Sostenibilidad</p>
+      <p>Prevención y Gestión de Riesgos Naturales</p>
+    </div>
+    <div>
+      <p><strong>Equipo:</strong> {team.join(' · ')}</p>
+      <p>ESPE · Santo Domingo de los Tsáchilas · Ecuador</p>
+    </div>
+    <div class="note">
+      <p>Prototipo experimental · Las estimaciones no garantizan seguridad.</p>
+      <p>Motor preventivo sobre cuenca piloto del río Damas, Alluriquín.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--ink); color: rgba(255, 255, 255, 0.78); border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.9rem; }
+  .footer-inner { display: grid; gap: 22px; padding: 40px 0 48px; }
+  @media (min-width: 820px) { .footer-inner { grid-template-columns: 1fr 1.3fr 1.2fr; } }
+  .brand { font-family: var(--font-title); font-weight: 800; letter-spacing: 0.08em; color: var(--white); font-size: 1.05rem; margin-bottom: 6px; }
+  strong { color: var(--white); font-weight: 600; }
+  .note { color: rgba(255, 255, 255, 0.62); }
+</style>

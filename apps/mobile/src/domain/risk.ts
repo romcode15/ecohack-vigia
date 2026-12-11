@@ -3,6 +3,11 @@ export type Horizon = 6 | 24;
 export type Level = 'low' | 'moderate' | 'high' | 'unknown';
 export type DataMode = 'bundled' | 'api';
 export type ClockMode = 'reference' | 'current';
+export type OperationalContext = {
+  policy_version: 'live-hourly-v1'; capture_started_at: string; capture_completed_at: string;
+  valid_until: string; issuance_known: false; antecedent_kind: 'model_estimate';
+  historical_availability: 'not_established';
+};
 
 export type Source = {
   id: string; provider: string; nature: string; uri: string | null;
@@ -44,6 +49,7 @@ export type RiskCollection = {
     h3_resolution: number; model_version: string;
     parameters: { version: string; provisional: boolean };
     sources: Source[];
+    operational_context?: OperationalContext;
   };
   features: RiskCell[];
 };
@@ -56,6 +62,13 @@ export const levelLabels: Record<Level, string> = {
 };
 export const levelColors: Record<Level, string> = {
   low: '#2C805B', moderate: '#D6A229', high: '#C95445', unknown: '#8A9690',
+};
+/** Accessible foreground colors (>= 4.5:1 on paper and on matching badge backgrounds). */
+export const levelTextColors: Record<Level, string> = {
+  low: '#1F5E42', moderate: '#7A5C1E', high: '#9A3227', unknown: '#4A5E55',
+};
+export const levelTagBackgrounds: Record<Level, string> = {
+  low: '#E4F2EC', moderate: '#FBF0D6', high: '#FCEAE8', unknown: '#E8F0E4',
 };
 export const reasonLabels: Record<string, string> = {
   unresolved_drainage: 'Drenaje sin resolver',
@@ -87,7 +100,7 @@ export function parseRiskCollection(value: unknown, expected: { hazard: Hazard; 
   if (!record(value) || value.type !== 'FeatureCollection' || !record(value.metadata)
     || !Array.isArray(value.features) || !value.features.length) return invalid();
   const m = value.metadata;
-  if (!['0.1.0', '0.1.1', '0.1.2'].includes(m.schema_version)
+  if (!['0.1.0', '0.1.1', '0.1.2', '0.1.3'].includes(m.schema_version)
     || m.hazard !== expected.hazard || m.horizon_hours !== expected.horizon
     || !['demo', 'operational', 'historical_replay'].includes(m.execution_mode)
     || !nonempty(m.run_id) || !nonempty(m.notice) || !nonempty(m.model_version)
@@ -100,9 +113,23 @@ export function parseRiskCollection(value: unknown, expected: { hazard: Hazard; 
     || Date.parse(m.forecast_window.end) - Date.parse(m.reference_time) !== m.horizon_hours * 3_600_000
     || Date.parse(m.generated_at) < Date.parse(m.reference_time)) return invalid();
   if (m.execution_mode === 'demo' && !m.notice.includes('DEMOSTRACIÓN')) return invalid();
+  const live = m.operational_context;
+  if (m.schema_version === '0.1.3') {
+    if (m.execution_mode !== 'operational' || m.parameters.provisional !== true || !record(live)
+      || live.policy_version !== 'live-hourly-v1' || live.issuance_known !== false
+      || live.antecedent_kind !== 'model_estimate' || live.historical_availability !== 'not_established'
+      || !date(live.capture_started_at) || !date(live.capture_completed_at) || !date(live.valid_until)
+      || Date.parse(m.reference_time) % 3_600_000 !== 0
+      || !(Date.parse(m.reference_time) <= Date.parse(live.capture_started_at)
+        && Date.parse(live.capture_started_at) <= Date.parse(live.capture_completed_at)
+        && Date.parse(live.capture_completed_at) <= Date.parse(m.generated_at)
+        && Date.parse(m.generated_at) < Date.parse(live.valid_until))
+      || Date.parse(live.valid_until) !== Date.parse(m.reference_time) + 3_600_000
+      || !m.sources.some(source => record(source) && source.nature === 'live_model_series')) return invalid();
+  } else if (live !== undefined) return invalid();
   const sources = new Set<string>();
   const natures = ['synthetic', 'station_observation', 'satellite_estimate', 'reanalysis',
-    'forecast', 'archived_forecast', 'terrain_model', 'vector_dataset', 'captured_model_series'];
+    'forecast', 'archived_forecast', 'terrain_model', 'vector_dataset', 'captured_model_series', 'live_model_series'];
   for (const source of m.sources) {
     if (!record(source) || !nonempty(source.id) || sources.has(source.id)
       || !nonempty(source.provider) || !natures.includes(source.nature)
@@ -111,6 +138,12 @@ export function parseRiskCollection(value: unknown, expected: { hazard: Hazard; 
     if (m.execution_mode !== 'demo' && source.nature === 'synthetic') return invalid();
     if (source.nature === 'captured_model_series'
       && (m.execution_mode !== 'historical_replay' || m.schema_version !== '0.1.2')) return invalid();
+    if (Date.parse(source.retrieved_at) > Date.parse(m.generated_at)
+      || (source.issued_at && Date.parse(source.issued_at) > Date.parse(source.retrieved_at))
+      || (['forecast', 'archived_forecast'].includes(source.nature)
+        && (!source.issued_at || Date.parse(source.issued_at) > Date.parse(m.reference_time)))) return invalid();
+    if (source.nature === 'live_model_series' && (m.schema_version !== '0.1.3'
+      || source.issued_at !== null || Date.parse(source.retrieved_at) !== Date.parse(live.capture_completed_at))) return invalid();
     sources.add(source.id);
   }
   const ids = new Set<string>();
@@ -141,6 +174,10 @@ export function parseRiskCollection(value: unknown, expected: { hazard: Hazard; 
         || !p.quality.reason_codes.length || p.calculated_at !== null
         || p.valid_from !== null || p.valid_until !== null) return invalid();
     } else {
+      if (live && !m.sources.some(source => p.source_ids.includes(source.id) && source.nature === 'live_model_series')) return invalid();
+      if (live && (Date.parse(p.calculated_at) !== Date.parse(m.generated_at)
+        || Date.parse(p.valid_from) !== Date.parse(m.reference_time)
+        || Date.parse(p.valid_until) !== Date.parse(live.valid_until))) return invalid();
       if (typeof p.index !== 'number' || !Number.isFinite(p.index) || p.index < 0 || p.index > 100
         || p.quality.status === 'unavailable' || !date(p.calculated_at)
         || !date(p.valid_from) || !date(p.valid_until) || !p.source_ids.length
@@ -149,6 +186,8 @@ export function parseRiskCollection(value: unknown, expected: { hazard: Hazard; 
         || Date.parse(p.valid_until) > Date.parse(m.forecast_window.end)
         || Date.parse(p.calculated_at) > Date.parse(m.generated_at)
         || p.quality.reason_codes.some(code => code !== 'incomplete_coverage')) return invalid();
+      if (m.sources.some(source => p.source_ids.includes(source.id)
+        && Date.parse(source.retrieved_at) > Date.parse(p.calculated_at))) return invalid();
     }
     if (p.last_known !== null && (!record(p.last_known) || p.level !== 'unknown'
       || !['low', 'moderate', 'high'].includes(p.last_known.level)
@@ -187,9 +226,11 @@ export function isExpired(cell: RiskCell, asOf: string): boolean {
 export function contextKey(data: RiskCollection, cellId: string): string {
   return [data.metadata.run_id, data.metadata.hazard, data.metadata.horizon_hours, cellId].join(':');
 }
+const timeFormatter = new Intl.DateTimeFormat('es-EC', {
+  timeZone: 'America/Guayaquil', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
 export function formatTime(value: string | null): string {
   if (!value || !date(value)) return 'No disponible';
-  return new Intl.DateTimeFormat('es-EC', {
-    timeZone: 'America/Guayaquil', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  }).format(new Date(value));
+  return timeFormatter.format(new Date(value));
 }

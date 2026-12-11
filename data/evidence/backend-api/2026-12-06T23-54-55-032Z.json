@@ -1,0 +1,98 @@
+{
+  "checked_at": "2026-12-06T23:54:55.032Z",
+  "purpose": "Prueba HTTP local, contrato del cliente y paridad de ventanas; no evalúa amenaza.",
+  "results": [
+    {
+      "base_url": "http://127.0.0.1:8000/",
+      "health": {
+        "status": "ok",
+        "service": "vigia-fastapi",
+        "risk_mode": "operational",
+        "risk_engine_implemented": false,
+        "risk_snapshots_by_mode": {
+          "demo": 4
+        },
+        "risk_snapshots": 4,
+        "weather_captures": 4,
+        "database_schema_version": 1
+      },
+      "combinations": [
+        {
+          "hazard": "flood",
+          "horizon_hours": 6,
+          "http_status": 503
+        },
+        {
+          "hazard": "flood",
+          "horizon_hours": 24,
+          "http_status": 503
+        },
+        {
+          "hazard": "landslide",
+          "horizon_hours": 6,
+          "http_status": 503
+        },
+        {
+          "hazard": "landslide",
+          "horizon_hours": 24,
+          "http_status": 503
+        }
+      ],
+      "weather": {
+        "capture_id": "weather-78d93b144676d96b370af2b1",
+        "raw_hash_verified": true,
+        "windows_match_javascript": true,
+        "nature": "forecast",
+        "freshness": "fresh"
+      },
+      "openapi_http_status": 200,
+      "duplicate_query_http_status": 400
+    },
+    {
+      "base_url": "http://127.0.0.1:8001/",
+      "health": {
+        "status": "ok",
+        "service": "vigia-fastapi",
+        "risk_mode": "demo",
+        "risk_engine_implemented": false,
+        "risk_snapshots_by_mode": {
+          "demo": 4
+        },
+        "risk_snapshots": 4,
+        "weather_captures": 4,
+        "database_schema_version": 1
+      },
+      "combinations": [
+        {
+          "hazard": "flood",
+          "horizon_hours": 6,
+          "http_status": 200
+        },
+        {
+          "hazard": "flood",
+          "horizon_hours": 24,
+          "http_status": 200
+        },
+        {
+          "hazard": "landslide",
+          "horizon_hours": 6,
+          "http_status": 200
+        },
+        {
+          "hazard": "landslide",
+          "horizon_hours": 24,
+          "http_status": 200
+        }
+      ],
+      "weather": {
+        "capture_id": "weather-78d93b144676d96b370af2b1",
+        "raw_hash_verified": true,
+        "windows_match_javascript": true,
+        "nature": "forecast",
+        "freshness": "fresh"
+      },
+      "openapi_http_status": 200,
+      "duplicate_query_http_status": 400
+    }
+  ]
+}

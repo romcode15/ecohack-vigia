@@ -1,0 +1,180 @@
+{
+  "started_at": "2026-12-06T22:40:41.364Z",
+  "completed_at": "2026-12-06T22:40:42.396Z",
+  "purpose": "Prueba de acceso y estructura; no calcula índices ni valida capacidad predictiva.",
+  "point": {
+    "latitude": -0.3235,
+    "longitude": -78.9977,
+    "role": "Punto exploratorio próximo a Alluriquín; no es una cuenca delimitada ni coordenada de un incidente."
+  },
+  "requested_model": "ecmwf_ifs",
+  "limitations": [
+    "Un punto no prueba cobertura de una cuenca ni resolución de tormentas locales.",
+    "El producto antecedente archivado es una serie ensamblada; no prueba disponibilidad exacta en una decisión histórica.",
+    "No se han calibrado umbrales, calculado HAND ni producido estimaciones de amenaza."
+  ],
+  "results": [
+    {
+      "id": "current",
+      "nature": "forecast",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=-0.3235&longitude=-78.9977&hourly=precipitation&models=ecmwf_ifs&timezone=GMT&past_hours=73&forecast_hours=48",
+      "retrieved_at": "2026-12-06T22:40:41.890Z",
+      "status": 200,
+      "response_date": "Sun, 06 Dec 2026 22:40:42 GMT",
+      "elapsed_ms": 520,
+      "sha256": "972305d0ce5877c5d442f03d6c853c34240d8cfe7222bd567d018209f6cfc66e",
+      "response_grid": {
+        "latitude": -0.2460457,
+        "longitude": -79.039825,
+        "elevation": 739
+      },
+      "checks": {
+        "aligned_arrays": true,
+        "precipitation_unit_mm": true,
+        "utc_offset_zero": true,
+        "hourly_timestamps": true,
+        "finite_nonnegative_values": true,
+        "samples": 121,
+        "null_samples": 0,
+        "first_time": "2026-12-03T21:00",
+        "last_time": "2026-12-08T21:00"
+      },
+      "windows": {
+        "reference_time": "2026-12-06T22:00:00.000Z",
+        "antecedent_24h": {
+          "period_start": "2026-12-05T22:00:00.000Z",
+          "period_end": "2026-12-06T22:00:00.000Z",
+          "status": "complete",
+          "total_mm": 4.8,
+          "expected_samples": 24,
+          "usable_samples": 24,
+          "missing_timestamps": []
+        },
+        "antecedent_72h": {
+          "period_start": "2026-12-03T22:00:00.000Z",
+          "period_end": "2026-12-06T22:00:00.000Z",
+          "status": "complete",
+          "total_mm": 162.6,
+          "expected_samples": 72,
+          "usable_samples": 72,
+          "missing_timestamps": []
+        },
+        "forecast_6h": {
+          "period_start": "2026-12-06T22:00:00.000Z",
+          "period_end": "2026-12-07T04:00:00.000Z",
+          "status": "complete",
+          "total_mm": 0,
+          "expected_samples": 6,
+          "usable_samples": 6,
+          "missing_timestamps": []
+        },
+        "forecast_24h": {
+          "period_start": "2026-12-06T22:00:00.000Z",
+          "period_end": "2026-12-07T22:00:00.000Z",
+          "status": "complete",
+          "total_mm": 8.1,
+          "expected_samples": 24,
+          "usable_samples": 24,
+          "missing_timestamps": []
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "historical-run",
+      "nature": "archived_forecast",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?latitude=-0.3235&longitude=-78.9977&hourly=precipitation&models=ecmwf_ifs&timezone=GMT&run=2025-03-09T12%3A00&forecast_days=3",
+      "retrieved_at": "2026-12-06T22:40:42.396Z",
+      "status": 200,
+      "response_date": "Sun, 06 Dec 2026 22:40:42 GMT",
+      "elapsed_ms": 899,
+      "sha256": "808bebdd54db1a0417888da76a0c6bc1ec433be767442a929f18c1ab451580e1",
+      "response_grid": {
+        "latitude": -0.2460457,
+        "longitude": -79.039825,
+        "elevation": 739
+      },
+      "checks": {
+        "aligned_arrays": true,
+        "precipitation_unit_mm": true,
+        "utc_offset_zero": true,
+        "hourly_timestamps": true,
+        "finite_nonnegative_values": true,
+        "samples": 72,
+        "null_samples": 1,
+        "first_time": "2025-03-09T12:00",
+        "last_time": "2025-03-12T11:00"
+      },
+      "windows": {
+        "reference_time": "2025-03-10T12:00:00Z",
+        "forecast_6h": {
+          "period_start": "2025-03-10T12:00:00.000Z",
+          "period_end": "2025-03-10T18:00:00.000Z",
+          "status": "complete",
+          "total_mm": 0.6,
+          "expected_samples": 6,
+          "usable_samples": 6,
+          "missing_timestamps": []
+        },
+        "forecast_24h": {
+          "period_start": "2025-03-10T12:00:00.000Z",
+          "period_end": "2025-03-11T12:00:00.000Z",
+          "status": "complete",
+          "total_mm": 9.9,
+          "expected_samples": 24,
+          "usable_samples": 24,
+          "missing_timestamps": []
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "historical-antecedent",
+      "nature": "archived_forecast_stitched",
+      "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=-0.3235&longitude=-78.9977&hourly=precipitation&models=ecmwf_ifs&timezone=GMT&start_date=2025-03-06&end_date=2025-03-10",
+      "retrieved_at": "2026-12-06T22:40:42.265Z",
+      "status": 200,
+      "response_date": "Sun, 06 Dec 2026 22:40:42 GMT",
+      "elapsed_ms": 765,
+      "sha256": "84974682bb71f59ea9dff4b355abd55cb86b482510e8128c45c231a7f337e6da",
+      "response_grid": {
+        "latitude": -0.2460457,
+        "longitude": -79.039825,
+        "elevation": 739
+      },
+      "checks": {
+        "aligned_arrays": true,
+        "precipitation_unit_mm": true,
+        "utc_offset_zero": true,
+        "hourly_timestamps": true,
+        "finite_nonnegative_values": true,
+        "samples": 120,
+        "null_samples": 0,
+        "first_time": "2025-03-06T00:00",
+        "last_time": "2025-03-10T23:00"
+      },
+      "windows": {
+        "reference_time": "2025-03-10T12:00:00Z",
+        "antecedent_24h": {
+          "period_start": "2025-03-09T12:00:00.000Z",
+          "period_end": "2025-03-10T12:00:00.000Z",
+          "status": "complete",
+          "total_mm": 9.7,
+          "expected_samples": 24,
+          "usable_samples": 24,
+          "missing_timestamps": []
+        },
+        "antecedent_72h": {
+          "period_start": "2025-03-07T12:00:00.000Z",
+          "period_end": "2025-03-10T12:00:00.000Z",
+          "status": "complete",
+          "total_mm": 25.4,
+          "expected_samples": 72,
+          "usable_samples": 72,
+          "missing_timestamps": []
+        }
+      },
+      "error": null
+    }
+  ]
+}
