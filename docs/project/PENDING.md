@@ -26,6 +26,8 @@ No condicionan esta entrega: prueba de 50 clientes, entrenamiento ML, API Gemini
 
 La [consulta por zona 0.1.1](milestones/consulta-zonas-v011.md) implementa referencias geográficas, numeración estable, selección previa al resultado y lenguaje del periodo. F7 conserva la aceptación física de esas pantallas; no queda pendiente inventar nombres para las celdas. Cualquier referencia adicional necesitará una fuente documentada.
 
+La web/API y el APK 0.1.1 ya están publicados, con firma/hash del build aprobados y enlaces de la landing comprobados. Repetir la descarga binaria completa y su hash desde otra conexión: la comprobación local agotó el tiempo de transferencia de GitHub. No se marca como aprobada ni se confunde con la comprobación completa de 0.1.0. [Recibo 0.1.1](milestones/consulta-zonas-v011-evidence.json).
+
 H08 y H10 mantienen la aceptación física del candidato: lectores, texto ampliado y recorridos en Android/iPhone. La carga de 50 clientes deja de ser requisito de esta release por instrucción del líder, sin borrar hallazgos o pruebas anteriores. Seguir el [guion físico](../team/H08_H10_PHYSICAL.md) y registrar el alcance comprobado; las pruebas H07 no certifican automáticamente pantallas posteriores.
 
 H09 permanece cerrado en alcance local. Integrar Supabase/HTTPS no transforma su cierre anterior en aceptación remota. Gemini de moderación sigue listo para configurar posteriormente; la revisión humana existente permite avanzar sin él.
