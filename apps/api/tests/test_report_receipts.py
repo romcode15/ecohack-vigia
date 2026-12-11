@@ -45,6 +45,21 @@ def decide(control, report, status, reason="spam"):
     assert control.decide(report, status, reason, admin["user_id"], NOW, version=0)
 
 
+def test_legacy_apk_can_read_reports_after_new_category_is_published(context):
+    client, control, _ = context
+    admin = control.create_user("admin", "test-only-long-password", NOW)
+    for hazard in ["other", "road", "sinkhole"]:
+        result = client.post("/api/v1/reports", json={**body(), "hazard": hazard})
+        assert result.status_code == 201
+        assert control.decide(
+            result.json()["report_id"], "approved", "appropriate", admin["user_id"], NOW, version=0
+        )
+    old = client.get("/api/v1/reports?data_mode=real&limit=1").json()
+    assert [r["hazard"] for r in old["reports"]] == ["road"] and old["next_cursor"] is None
+    current = client.get("/api/v1/reports?data_mode=real&categories_version=2").json()
+    assert {r["hazard"] for r in current["reports"]} == {"road", "other", "sinkhole"}
+
+
 def test_native_owner_status_and_rejection_reason_are_private(context):
     client, control, _ = context
     owner, other = native(client), native(client)

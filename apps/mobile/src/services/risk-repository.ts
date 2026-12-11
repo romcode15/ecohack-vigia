@@ -147,7 +147,7 @@ export type { ReportCategory } from '../domain/reports.ts';
 export async function loadReports(serverUrl: string, mode: ReportMode, territory: ReportTerritory,
   signal: AbortSignal, options: { hazard?: ReportCategory; cursor?: string } = {}): Promise<ReportPage> {
   assertReportChannel(mode);
-  const query = new URLSearchParams({ data_mode: mode });
+  const query = new URLSearchParams({ data_mode: mode, categories_version: '2' });
   if (options.hazard) query.set('hazard', options.hazard);
   if (options.cursor) query.set('cursor', options.cursor);
   try {
