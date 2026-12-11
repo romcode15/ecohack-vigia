@@ -37,6 +37,7 @@ jobs:
       - run: npm run test:installations
       - run: npm run test:alerts
       - run: npm run test:incidents
+      - run: npm run test:cloud
       - run: npm run test:citizen
       - run: npm run mobile:typecheck
       - run: npm run validate
@@ -90,6 +91,7 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install uv==0.13.13
       - run: uv run --project apps/api --locked --group postgres ruff check apps/api/src apps/api/tests
+      - run: uv run --project apps/api --locked --group postgres ruff check --config apps/api/pyproject.toml scripts/cloud-cycle.py scripts/cloud-backup.py deploy/vercel/app.py
       - run: >-
           uv run --project apps/api --locked --group postgres pytest
           apps/api/tests/test_governance.py apps/api/tests/test_reports_alerts.py

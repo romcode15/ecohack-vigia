@@ -41,6 +41,11 @@ def main():
             raise ValueError("The configured database is not the project's owned local cluster.")
     for port in (18781, 18782):
         with socket.socket() as sock:
+            # A preceding Linux browser server can leave TIME_WAIT sockets after
+            # closing. Reuse that inactive address, but still reject a listener.
+            # Windows REUSEADDR has different sharing semantics: keep its guard.
+            if os.name != "nt":
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind(("127.0.0.1", port))
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(3)
     out = root / "tmp/f4-local" / stamp

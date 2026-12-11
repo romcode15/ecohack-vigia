@@ -18,6 +18,7 @@
 | Respaldar antes de actualizar PostgreSQL | [Respaldo y recuperación local](team/BACKUP_LOCAL.md) |
 | Administrar o moderar contenido | [Usuarios y moderación](team/MODERATION_LOCAL.md) |
 | Preparar el siguiente entorno remoto | [Preparación remota](team/REMOTE_PREPARATION_LOCAL.md) |
+| Operar la web/API y el motor en la nube | [Operación F5](team/F5_CLOUD_OPERATIONS.md) |
 
 ## Clasificación y mantenimiento
 

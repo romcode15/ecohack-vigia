@@ -1,0 +1,52 @@
+{
+    "project_ref":  "zcllujcmsyjvrclcsibg",
+    "checked_at":  "2026-12-11T04:10:00.648948+00:00",
+    "code_revision":  "0b45c8fc8bf8089333b4e4b54c4d4c9bd4796ffd",
+    "tls_verified":  true,
+    "migration":  {
+                      "dry_run":  false,
+                      "applied":  [
+
+                                  ],
+                      "current":  [
+                                      "0001",
+                                      "0002",
+                                      "0003",
+                                      "0004",
+                                      "0005",
+                                      "0006"
+                                  ]
+                  },
+    "application_tables":  35,
+    "data_tables_empty":  true,
+    "rls_all_tables":  true,
+    "direct_client_roles_blocked":  {
+                                        "anon":  true,
+                                        "authenticated":  true
+                                    },
+    "bucket_private":  true,
+    "storage_write_read_hash_verified":  true,
+    "anonymous_object_read_denied":  true,
+    "probe_bytes":  172,
+    "owned_probe_removed":  true,
+    "local_profile_unchanged":  true,
+    "local_private_data_imported":  false,
+    "fictitious_reports_inserted":  false,
+    "cloud_api_deployed":  false,
+    "push_provider_enabled":  false,
+    "initial_migrations_applied":  [
+                                       "0001",
+                                       "0002",
+                                       "0003",
+                                       "0004",
+                                       "0005",
+                                       "0006"
+                                   ],
+    "cleanup":  {
+                    "owned_probe_remnants_removed":  1,
+                    "bucket_objects_remaining":  0,
+                    "unrelated_objects_deleted":  false
+                },
+    "remote_restore_verified":  false,
+    "f5_complete":  false
+}
