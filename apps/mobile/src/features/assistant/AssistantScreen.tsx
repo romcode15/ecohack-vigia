@@ -9,6 +9,7 @@ import { plainExplanation, plainSources } from '../../domain/zone-summary.ts';
 import { geographicReference, zoneLabel } from '../../domain/zone-reference.ts';
 import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
+import { useAppearance } from '../../state/AppearanceProvider';
 
 type Answer = { context: string; question: GuidedQuestion; zone: string; lines: string[] };
 
@@ -17,6 +18,7 @@ type Answer = { context: string; question: GuidedQuestion; zone: string; lines: 
  * La respuesta es una copia de esa consulta: si luego cambia la selección, se avisa en lugar de cambiarla sola.
  */
 export function ExplanationPanel({ embedded = false }: { embedded?: boolean }) {
+  useAppearance();
   const { load, selected, asOf } = useVigia();
   const [answer, setAnswer] = useState<Answer | null>(null);
   const data = load.data;

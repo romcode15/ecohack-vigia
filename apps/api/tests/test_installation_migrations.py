@@ -62,7 +62,7 @@ def test_postgres_0003_upgrade_is_additive(postgres_schema):
             (report_id,),
         )
         before = db.execute("SELECT * FROM vigia.citizen_reports").fetchone()
-    assert migrate(postgres_schema)["applied"] == ["0004", "0005", "0006", "0007"]
+    assert migrate(postgres_schema)["applied"] == ["0004", "0005", "0006", "0007", "0008"]
     with psycopg.connect(postgres_schema, autocommit=True) as db:
         after = db.execute("SELECT * FROM vigia.citizen_reports").fetchone()
         assert after[: len(before)] == before
@@ -94,7 +94,7 @@ def test_postgres_0004_upgrade_keeps_installation_and_zones(postgres_schema):
             "VALUES('inst_preserved','8766d3680ffffff')"
         )
         before = db.execute("SELECT * FROM vigia.installations").fetchone()
-    assert migrate(postgres_schema)["applied"] == ["0005", "0006", "0007"]
+    assert migrate(postgres_schema)["applied"] == ["0005", "0006", "0007", "0008"]
     with psycopg.connect(postgres_schema) as db:
         assert db.execute("SELECT * FROM vigia.installations").fetchone() == before
         row = db.execute(

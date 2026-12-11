@@ -10,7 +10,8 @@ import {
 } from '../../domain/risk.ts';
 import type { Hazard, Horizon, Level } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
-import { colors } from '../../theme';
+import { colors, fs } from '../../theme';
+import { useAppearance } from '../../state/AppearanceProvider';
 import { geographicReference, zoneLabel } from '../../domain/zone-reference.ts';
 import RiskMap from './RiskMap';
 import { CellCard } from './CellCard';
@@ -20,6 +21,7 @@ import { router } from 'expo-router';
 const LEVEL_ORDER: Record<Level, number> = { high: 0, moderate: 1, low: 2, unknown: 3 };
 
 export default function MapScreen() {
+  const { version: paletteVersion } = useAppearance();
   const app = useVigia();
   const reducedMotion = useReducedMotion();
   const [mapEpoch, setMapEpoch] = useState(0);
@@ -139,7 +141,7 @@ export default function MapScreen() {
           />
         </View>
         {showMap ? <>
-          <RiskMap
+          <RiskMap paletteVersion={paletteVersion}
             key={mapEpoch}
             data={mapData || data} asOf={app.asOf} selectedId={app.selected?.id || null}
             onSelect={id => selectWithFeedback(id, false)}
@@ -167,7 +169,7 @@ export default function MapScreen() {
             accessible
             accessibilityLabel={`Color ${level === 'low' ? 'verde' : level === 'moderate' ? 'amarillo' : level === 'high' ? 'rojo' : 'gris'}: nivel ${levelLabels[level].toLowerCase()}`}>
             <View style={{ height: 10, width: 10, borderRadius: 5, backgroundColor: levelColors[level] }} />
-            <Text style={{ fontSize: 12, color: colors.muted }}>{levelLabels[level]}</Text>
+            <Text style={{ fontSize: fs(12), color: colors.muted }}>{levelLabels[level]}</Text>
           </View>)}</View>
         <Body muted>Contorno discontinuo: cobertura parcial. Toca una celda en el mapa o usa la lista accesible para ver sus datos.</Body>
       </Card>
@@ -210,7 +212,7 @@ export default function MapScreen() {
                 gap: 4, opacity: pressed ? 0.8 : 1,
               }]}>
               <View style={s.between}>
-                <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', flexShrink: 1 }}>{labelFor(cell.id)}</Text>
+                <Text style={{ color: colors.ink, fontSize: fs(14), fontWeight: '700', flexShrink: 1 }}>{labelFor(cell.id)}</Text>
                 <Tag text={levelLabels[level].toUpperCase()} background={levelTagBackgrounds[level]} color={levelTextColors[level]} />
               </View>
               <Body muted>{geographicReference(cell)}</Body>

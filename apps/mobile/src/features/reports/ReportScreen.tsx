@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   announceImportant, Body, Button, Card, FieldError, Label, ScreenFootnote,
   ScreenFrame, ScreenHeader, Segmented, StepHeading, SwitchRow, Tag, s, useReducedMotion,
@@ -17,7 +17,8 @@ import { formatTime } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
 import { useInternalNotices } from '../../state/InternalNoticesProvider';
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
-import { colors } from '../../theme';
+import { colors, fs, reportPalettes, themed } from '../../theme';
+import { useAppearance } from '../../state/AppearanceProvider';
 import ReportMap from './ReportMap';
 import { IncidentSummary } from '../../components/IncidentSummary';
 
@@ -32,6 +33,7 @@ type SendState = { status: 'idle' | 'sending' } | { status: 'sent'; id: string; 
 type Listing = { key: string; page: ReportPage | null; loading: boolean; error: string | null };
 
 const ReportCardItem = memo(function ReportCardItem({ report }: { report: CitizenReport }) {
+  useAppearance();
   const location = zoneLabel(report.cell_id);
   const modeLabel = report.data_mode === 'demonstration' ? 'DEMOSTRACIÓN' : 'REAL';
   const reported = formatTime(report.reported_at);
@@ -50,12 +52,13 @@ const ReportCardItem = memo(function ReportCardItem({ report }: { report: Citize
 });
 
 export default function ReportScreen() {
+  useAppearance();
   const internalNotices = useInternalNotices();
   const app = useVigia();
   const reducedMotion = useReducedMotion();
   // The map's automatic demo fallback must never redirect report submissions.
   const server = app.dataMode === 'api' && !app.configurationError && app.apiUrl ? app.apiUrl : null;
-  const [mode, setMode] = useState<ReportMode>(app.channel === 'publico' ? 'real' : 'demonstration');
+  const [mode, setMode] = useState<ReportMode>('real');
   const [view, setView] = useState<'map' | 'new'>('map');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [category, setCategory] = useState<ReportCategory>('flood');
@@ -265,13 +268,142 @@ export default function ReportScreen() {
     : !zone
       ? 'Selecciona una zona dentro de la provincia.'
       : !description.trim()
-        ? 'Escribe una breve descripción sin datos personales.'
+        ? 'Escribe qué viste para poder enviar el reporte.'
         : null;
 
   const renderItem = useCallback(
     ({ item }: { item: CitizenReport }) => <ReportCardItem report={item} />,
     [],
   );
+
+  const mapCard = <Card style={{ padding: 12 }}>
+      {view === 'new' ? <Label>O toca el lugar en el mapa</Label> : null}
+      <View style={s.row}>
+        <Button
+          label={showZoneList ? 'Ocultar selector accesible de zonas' : 'Elegir zona en lista accesible'}
+          variant="secondary" tone="utility" expanded={showZoneList}
+          hint="Permite elegir cualquiera de las 732 zonas provinciales sin tocar el mapa"
+          onPress={() => setShowZoneList(v => !v)}
+        />
+        <Button
+          label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
+          variant="secondary" tone="utility" expanded={showMap}
+          hint="Evita quedar dentro del visor cartográfico al navegar con lector de pantalla"
+          onPress={() => setShowMap(v => !v)}
+        />
+      </View>
+      {showMap ? <>
+        <ReportMap
+          key={mapEpoch}
+          territory={territory}
+          // Durante un reporte nuevo no se dibujan los reportes existentes: confundían con la ubicación propia.
+          reports={view === 'new' ? noReports : reports}
+          selectedId={proposed?.zone.id || zone?.id || null}
+          onMessage={handleMapMessage}
+          showTiles
+          onTileStatus={setTileError}
+          reducedMotion={reducedMotion}
+        />
+        {tileError ? <><Body muted>No se pudo cargar el fondo del mapa. Las zonas y los reportes siguen disponibles.</Body>
+          <Button label="Reintentar fondo del mapa" variant="tertiary" tone="utility"
+            onPress={() => { setTileError(false); setMapEpoch(value => value + 1); }} /></> : null}
+        {/* La atribución del límite provincial solo hace falta cuando el mapa está a la vista. */}
+        <Text style={[s.footnote, { textAlign: 'left', paddingTop: 0 }]}>
+          {territory.metadata.source.attribution} · {territory.metadata.source.notice}
+        </Text>
+      </> : <Body muted>Mapa interactivo oculto. Usa el selector accesible de zonas, la zona del mapa preventivo o coordenadas.</Body>}
+      {view === 'new' ? null : <>
+        <Body muted>Toca una zona o usa la lista accesible. Los puntos de colores son reportes ya enviados, según su categoría; no son niveles preventivos ni incidentes confirmados. Varios reportes de una zona pueden superponerse.</Body>
+        <View style={s.row}>
+          {Object.entries(reportLabels).map(([id, label]) => <Tag key={id} text={'● ' + label} color={reportColors[id as ReportCategory]} />)}
+        </View>
+      </>}
+    </Card>;
+
+  const locationCard = <Card>
+      <Label>{view === 'new' ? 'Lugar del incidente' : 'Zona aproximada seleccionada'}</Label>
+      <Button label={locating ? 'Buscando ubicación…' : 'Usar mi ubicación actual'} variant={view === 'new' ? 'primary' : 'secondary'} disabled={locating} onPress={useLocation}
+        hint="Solicita permiso de ubicación en primer plano y propone una zona para confirmar. Puedes elegir manualmente." />
+      <Body muted>{view === 'new'
+        ? 'Solo enviamos la zona aproximada, nunca tu ubicación exacta. Si pasó en otro lugar, tócalo en el mapa.'
+        : 'Tu ubicación puede ser distinta del lugar del incidente. Solo se envía la zona aproximada, sin coordenadas exactas.'}</Body>
+      {proposed ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+        <View style={rs.locationBox}>
+          <Text style={rs.locationTitle}>Tu ubicación aproximada</Text>
+          <Text style={rs.locationZone}>{zoneLabel(proposed.zone.id)}</Text>
+          <Body muted>Está resaltada en el mapa de arriba.</Body>
+        </View>
+        <Label>¿El incidente ocurrió aquí?</Label>
+        {proposed.accuracy !== null ? <Body muted>Precisión indicada por el teléfono: aproximadamente {Math.round(proposed.accuracy)} m. Revisa la zona.</Body> : null}
+        <Button label="Confirmar esta zona" onPress={() => { choose(proposed.zone, true); setProposed(null); }} />
+        <Button label="Elegir otro lugar" variant="tertiary" onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
+      </View> : null}
+      <View accessibilityLiveRegion="polite">
+        {zone && !proposed ? <View style={rs.locationBox}>
+          <Text style={rs.locationTitle}>Lugar elegido</Text>
+          <Text style={rs.locationZone}>{zoneLabel(zone.id)}</Text>
+          <Body muted>Zona aproximada, resaltada en el mapa.</Body>
+        </View> : !proposed ? <Body>Todavía no elegiste un lugar. Toca el mapa, usa tu ubicación o elige en la lista.</Body> : null}
+      </View>
+      <FieldError message={locationError} />
+      {app.selected?.properties.subscription_cell ? <Button label="Usar zona del mapa preventivo" variant="secondary"
+        onPress={() => choose(zoneById.get(app.selected?.properties.subscription_cell || '') || null, true)} /> : null}
+      {showZoneList ? <View style={{ gap: 10, paddingTop: 4 }}>
+        <Label>Buscar zona provincial (732 disponibles; muestra hasta {MAX_ACCESSIBLE_ZONES})</Label>
+        <TextInput
+          style={s.input}
+          accessibilityLabel="Buscar zona provincial por número o referencia"
+          placeholder="Ej. Zona provincial 20"
+          placeholderTextColor={colors.muted}
+          value={zoneQuery}
+          onChangeText={value => { setZoneQuery(value); setZonePage(0); }}
+        />
+        <SwitchRow
+          label={`Solo zonas con reportes cargados (${reportCountsByZone.size})`}
+          value={onlyZonesWithReports}
+          onValueChange={setOnlyZonesWithReports}
+        />
+        {matchingZones.length === 0 ? <Body muted>No hay zonas que coincidan con ese filtro.</Body> : null}
+        <View style={{ gap: 8 }}>
+          {matchingZones.slice(currentZonePage * MAX_ACCESSIBLE_ZONES, (currentZonePage + 1) * MAX_ACCESSIBLE_ZONES).map(candidate => {
+            const isSelected = zone?.id === candidate.id;
+            const count = reportCountsByZone.get(candidate.id) || 0;
+            return <Pressable
+              key={candidate.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={`${zoneLabel(candidate.id)}${count ? `, ${count} reportes` : ''}`}
+              onPress={() => choose(candidate, true)}
+              style={({ pressed }) => [{
+                minHeight: 48, padding: 12, borderRadius: 12,
+                borderWidth: isSelected ? 2 : 1,
+                borderColor: isSelected ? colors.brand : colors.line,
+                backgroundColor: isSelected ? colors.soft : colors.paper,
+                gap: 4, opacity: pressed ? 0.8 : 1,
+              }]}>
+              <Text style={{ color: colors.ink, fontSize: fs(14), fontWeight: '700' }}>{zoneLabel(candidate.id)}</Text>
+              {count ? <Body muted>{count} reporte(s) cargados</Body> : null}
+              {app.channel === 'interno' ? <Body muted>Referencia H3 {candidate.id}</Body> : null}
+            </Pressable>;
+          })}
+        </View>
+        <Body muted>Página {currentZonePage + 1} de {zonePages}. Los números identifican zonas aproximadas, no nombres de barrios.</Body>
+        <Button label="Zonas anteriores" variant="tertiary" disabled={currentZonePage === 0} onPress={() => setZonePage(currentZonePage - 1)} />
+        <Button label="Más zonas" variant="tertiary" disabled={currentZonePage + 1 >= zonePages} onPress={() => setZonePage(currentZonePage + 1)} />
+      </View> : null}
+      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} variant="secondary" tone="utility" expanded={coordinates} onPress={() => setCoordinates(value => !value)} /> : null}
+      {coordinates && app.channel === 'interno' ? <>
+        <Label>Latitud</Label>
+        <TextInput accessibilityLabel="Latitud para elegir zona" style={s.input} value={latitude} onChangeText={setLatitude}
+          placeholder="Latitud, por ejemplo -0.25" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
+        <Label>Longitud</Label>
+        <TextInput accessibilityLabel="Longitud para elegir zona" style={s.input} value={longitude} onChangeText={setLongitude}
+          placeholder="Longitud, por ejemplo -79.17" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
+        <Button label="Seleccionar zona" variant="secondary" onPress={() => choose(latitude.trim() && longitude.trim()
+          ? zoneAt(territory, Number(longitude.replace(',', '.')), Number(latitude.replace(',', '.'))) : null, true)} />
+        <Body muted>Las coordenadas solo se usan aquí para elegir una zona. Se envía el identificador de la zona aproximada.</Body>
+      </> : null}
+    </Card>;
 
   const cancelButton = <Button label="Cancelar reporte" variant="secondary" disabled={send.status === 'sending'}
     hint="Descarta este reporte y vuelve a la lista de reportes" onPress={() => finishReport('map')} />;
@@ -314,142 +446,39 @@ export default function ReportScreen() {
           : 'Revisión de reportes: sin coordinación en este momento.'
         : 'Disponibilidad de revisión: sin información reciente.'} La prevención continúa de forma independiente.</Body>
     </Card>}
-    {view === 'new' && send.status !== 'sent' ? <StepHeading>{`Paso ${step} de 3 · ${step === 1 ? '¿Qué ocurrió?' : step === 2 ? '¿Dónde ocurrió?' : 'Describe, revisa y envía'}`}</StepHeading> : null}
+    {view === 'new' && send.status !== 'sent' ? <View style={{ gap: 10 }}>
+      <StepHeading>{`Paso ${step} de 3 · ${step === 1 ? '¿Qué pasó?' : step === 2 ? '¿Dónde pasó?' : 'Cuéntanos y envía'}`}</StepHeading>
+      <View style={{ flexDirection: 'row', gap: 6 }} accessible={false} importantForAccessibility="no">
+        {[1, 2, 3].map(n => <View key={n} style={[rs.progress, n <= step && rs.progressDone]} />)}
+      </View>
+    </View> : null}
     {view === 'new' && step === 1 ? <Card>
-      <Label>Situación observada</Label>
-      <Segmented<ReportCategory> label="Situación observada" value={category} onChange={setCategory}
-        options={Object.entries(reportLabels).map(([value, label]) => ({ value: value as ReportCategory, label }))} />
-      <Body muted>No incluyas solicitudes de emergencia. Si hay personas en peligro inmediato, comunícate con el ECU 911.</Body>
+      <Body>Elige lo que viste:</Body>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Situación observada" style={{ gap: 10 }}>
+        {categoryOptions.map(option => {
+          const checked = category === option.value;
+          return <Pressable key={option.value} accessibilityRole="radio" accessibilityLabel={reportLabels[option.value]}
+            accessibilityHint={option.text} accessibilityState={{ checked }} aria-checked={checked}
+            onPress={() => { setCategory(option.value); announceImportant(reportLabels[option.value] + ' seleccionado.'); }}
+            style={({ pressed }) => [rs.option, checked && rs.optionChecked, pressed && { opacity: 0.85 }]}>
+            <View style={[rs.optionIcon, { backgroundColor: reportPalettes.light[option.value] }]}>
+              <Text accessible={false} importantForAccessibility="no" style={rs.optionGlyph}>{option.icon}</Text>
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={rs.optionTitle}>{reportLabels[option.value]}</Text>
+              <Text style={rs.optionText}>{option.text}</Text>
+            </View>
+            <View style={[rs.radio, checked && rs.radioChecked]}>{checked ? <View style={rs.radioDot} /> : null}</View>
+          </Pressable>;
+        })}
+      </View>
+      <Body muted>Si hay personas en peligro, llama primero al ECU 911.</Body>
       <Button label="Continuar con ubicación" onPress={() => moveStep(2)} />
       {cancelButton}
     </Card> : null}
-    {view === 'map' || step === 2 ? <><Card style={{ padding: 12 }}>
-      <View style={s.row}>
-        <Button
-          label={showZoneList ? 'Ocultar selector accesible de zonas' : 'Elegir zona en lista accesible'}
-          variant="secondary" tone="utility" expanded={showZoneList}
-          hint="Permite elegir cualquiera de las 732 zonas provinciales sin tocar el mapa"
-          onPress={() => setShowZoneList(v => !v)}
-        />
-        <Button
-          label={showMap ? 'Ocultar mapa interactivo' : 'Mostrar mapa interactivo'}
-          variant="secondary" tone="utility" expanded={showMap}
-          hint="Evita quedar dentro del visor cartográfico al navegar con lector de pantalla"
-          onPress={() => setShowMap(v => !v)}
-        />
-      </View>
-      {showMap ? <>
-        <ReportMap
-          key={mapEpoch}
-          territory={territory}
-          // Durante un reporte nuevo no se dibujan los reportes existentes: confundían con la ubicación propia.
-          reports={view === 'new' ? noReports : reports}
-          selectedId={proposed?.zone.id || zone?.id || null}
-          onMessage={handleMapMessage}
-          showTiles
-          onTileStatus={setTileError}
-          reducedMotion={reducedMotion}
-        />
-        {tileError ? <><Body muted>No se pudo cargar el fondo del mapa. Las zonas y los reportes siguen disponibles.</Body>
-          <Button label="Reintentar fondo del mapa" variant="tertiary" tone="utility"
-            onPress={() => { setTileError(false); setMapEpoch(value => value + 1); }} /></> : null}
-        {/* La atribución del límite provincial solo hace falta cuando el mapa está a la vista. */}
-        <Text style={[s.footnote, { textAlign: 'left', paddingTop: 0 }]}>
-          {territory.metadata.source.attribution} · {territory.metadata.source.notice}
-        </Text>
-      </> : <Body muted>Mapa interactivo oculto. Usa el selector accesible de zonas, la zona del mapa preventivo o coordenadas.</Body>}
-      {view === 'new' ? <Body muted>Toca en el mapa el lugar donde ocurrió, usa tu ubicación o elige en la lista.</Body> : <>
-        <Body muted>Toca una zona o usa la lista accesible. Los puntos de colores son reportes ya enviados, según su categoría; no son niveles preventivos ni incidentes confirmados. Varios reportes de una zona pueden superponerse.</Body>
-        <View style={s.row}>
-          {Object.entries(reportLabels).map(([id, label]) => <Tag key={id} text={'● ' + label} color={reportColors[id as ReportCategory]} />)}
-        </View>
-      </>}
-    </Card>
-
-    <Card>
-      <Label>Zona aproximada seleccionada</Label>
-      <Button label={locating ? 'Buscando ubicación…' : 'Usar mi ubicación actual'} variant="secondary" disabled={locating} onPress={useLocation}
-        hint="Solicita permiso de ubicación en primer plano y propone una zona para confirmar. Puedes elegir manualmente." />
-      <Body muted>Tu ubicación puede ser distinta del lugar del incidente. Solo se envía la zona aproximada, sin coordenadas exactas.</Body>
-      {proposed ? <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
-        <View style={locationBox}>
-          <Text style={locationTitle}>Tu ubicación aproximada</Text>
-          <Text style={locationZone}>{zoneLabel(proposed.zone.id)}</Text>
-          <Body muted>Está resaltada en el mapa de arriba.</Body>
-        </View>
-        <Label>¿El incidente ocurrió aquí?</Label>
-        {proposed.accuracy !== null ? <Body muted>Precisión indicada por el teléfono: aproximadamente {Math.round(proposed.accuracy)} m. Revisa la zona.</Body> : null}
-        <Button label="Confirmar esta zona" onPress={() => { choose(proposed.zone, true); setProposed(null); }} />
-        <Button label="Elegir otro lugar" variant="tertiary" onPress={() => { setProposed(null); setShowMap(true); announceImportant('Elige el lugar del incidente en el mapa o la lista.'); }} />
-      </View> : null}
-      <View accessibilityLiveRegion="polite">
-        {zone && !proposed ? <View style={locationBox}>
-          <Text style={locationTitle}>Lugar elegido</Text>
-          <Text style={locationZone}>{zoneLabel(zone.id)}</Text>
-          <Body muted>Zona aproximada, resaltada en el mapa.</Body>
-        </View> : !proposed ? <Body>Todavía no elegiste un lugar. Toca el mapa, usa tu ubicación o elige en la lista.</Body> : null}
-      </View>
-      <FieldError message={locationError} />
-      {app.selected?.properties.subscription_cell ? <Button label="Usar zona del mapa preventivo" variant="secondary"
-        onPress={() => choose(zoneById.get(app.selected?.properties.subscription_cell || '') || null, true)} /> : null}
-      {showZoneList ? <View style={{ gap: 10, paddingTop: 4 }}>
-        <Label>Buscar zona provincial (732 disponibles; muestra hasta {MAX_ACCESSIBLE_ZONES})</Label>
-        <TextInput
-          style={s.input}
-          accessibilityLabel="Buscar zona provincial por número o referencia"
-          placeholder="Ej. Zona provincial 20"
-          placeholderTextColor={colors.muted}
-          value={zoneQuery}
-          onChangeText={value => { setZoneQuery(value); setZonePage(0); }}
-        />
-        <SwitchRow
-          label={`Solo zonas con reportes cargados (${reportCountsByZone.size})`}
-          value={onlyZonesWithReports}
-          onValueChange={setOnlyZonesWithReports}
-        />
-        {matchingZones.length === 0 ? <Body muted>No hay zonas que coincidan con ese filtro.</Body> : null}
-        <View style={{ gap: 8 }}>
-          {matchingZones.slice(currentZonePage * MAX_ACCESSIBLE_ZONES, (currentZonePage + 1) * MAX_ACCESSIBLE_ZONES).map(candidate => {
-            const isSelected = zone?.id === candidate.id;
-            const count = reportCountsByZone.get(candidate.id) || 0;
-            return <Pressable
-              key={candidate.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${zoneLabel(candidate.id)}${count ? `, ${count} reportes` : ''}`}
-              onPress={() => choose(candidate, true)}
-              style={({ pressed }) => [{
-                minHeight: 48, padding: 12, borderRadius: 12,
-                borderWidth: isSelected ? 2 : 1,
-                borderColor: isSelected ? colors.brand : colors.line,
-                backgroundColor: isSelected ? colors.soft : colors.paper,
-                gap: 4, opacity: pressed ? 0.8 : 1,
-              }]}>
-              <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700' }}>{zoneLabel(candidate.id)}</Text>
-              {count ? <Body muted>{count} reporte(s) cargados</Body> : null}
-              {app.channel === 'interno' ? <Body muted>Referencia H3 {candidate.id}</Body> : null}
-            </Pressable>;
-          })}
-        </View>
-        <Body muted>Página {currentZonePage + 1} de {zonePages}. Los números identifican zonas aproximadas, no nombres de barrios.</Body>
-        <Button label="Zonas anteriores" variant="tertiary" disabled={currentZonePage === 0} onPress={() => setZonePage(currentZonePage - 1)} />
-        <Button label="Más zonas" variant="tertiary" disabled={currentZonePage + 1 >= zonePages} onPress={() => setZonePage(currentZonePage + 1)} />
-      </View> : null}
-      {app.channel === 'interno' ? <Button label={coordinates ? 'Ocultar entrada por coordenadas' : 'Elegir zona por coordenadas'} variant="secondary" tone="utility" expanded={coordinates} onPress={() => setCoordinates(value => !value)} /> : null}
-      {coordinates && app.channel === 'interno' ? <>
-        <Label>Latitud</Label>
-        <TextInput accessibilityLabel="Latitud para elegir zona" style={s.input} value={latitude} onChangeText={setLatitude}
-          placeholder="Latitud, por ejemplo -0.25" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
-        <Label>Longitud</Label>
-        <TextInput accessibilityLabel="Longitud para elegir zona" style={s.input} value={longitude} onChangeText={setLongitude}
-          placeholder="Longitud, por ejemplo -79.17" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" />
-        <Button label="Seleccionar zona" variant="secondary" onPress={() => choose(latitude.trim() && longitude.trim()
-          ? zoneAt(territory, Number(longitude.replace(',', '.')), Number(latitude.replace(',', '.'))) : null, true)} />
-        <Body muted>Las coordenadas solo se usan aquí para elegir una zona. Se envía el identificador de la zona aproximada.</Body>
-      </> : null}
-    </Card>
-
-    </> : null}
+    {view === 'map' || step === 2
+      ? view === 'new' ? <>{locationCard}{mapCard}</> : <>{mapCard}{locationCard}</>
+      : null}
     {view === 'new' && step === 2 ? <Card>
       <Button label="Continuar con descripción" variant={proposed ? 'secondary' : 'primary'} disabled={!zone || locating || !!proposed} onPress={() => moveStep(3)} />
       <Button label="Volver a situación" variant="tertiary" onPress={() => moveStep(1)} />
@@ -458,7 +487,7 @@ export default function ReportScreen() {
     {view === 'new' && send.status === 'sent' ? <Card>
       <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
         <Tag text={send.mode === 'demonstration' ? 'DEMOSTRACIÓN RECIBIDA' : 'REPORTE REAL RECIBIDO'} />
-        <Text accessibilityRole="header" style={sentTitle}>¡Gracias! Recibimos tu reporte.</Text>
+        <Text accessibilityRole="header" style={rs.sentTitle}>¡Gracias! Recibimos tu reporte.</Text>
         <Body>{send.mode === 'demonstration' ? 'Prueba guardada por separado.'
           : send.publication === 'approved' ? 'Contenido aprobado para publicar; el hecho sigue sin verificar.'
             : send.publication === 'rejected' || send.publication === 'withdrawn' ? 'Recibido. Su publicación no está habilitada.'
@@ -469,19 +498,28 @@ export default function ReportScreen() {
         <Button label="Ver reportes" variant="secondary" onPress={() => finishReport('map')} />
       </View>
     </Card> : view === 'new' && step === 3 ? <Card>
-      <Tag text={mode === 'demonstration' ? 'NUEVO REPORTE DE DEMOSTRACIÓN' : 'NUEVO REPORTE REAL'} />
-      <Body>{reportLabels[category]} · {zone ? zoneLabel(zone.id) : 'Sin zona seleccionada'}</Body>
-      <Label>Describe lo observado</Label>
+      {mode === 'demonstration' ? <Tag text="NUEVO REPORTE DE DEMOSTRACIÓN" /> : null}
+      <View style={rs.summary}>
+        <View style={rs.summaryRow}>
+          <View style={{ flex: 1 }}><Text style={rs.summaryLabel}>Qué pasó</Text><Text style={rs.summaryValue}>{reportLabels[category]}</Text></View>
+          <Button label="Cambiar qué pasó" variant="tertiary" disabled={send.status === 'sending'} onPress={() => moveStep(1)} />
+        </View>
+        <View style={rs.summaryRow}>
+          <View style={{ flex: 1 }}><Text style={rs.summaryLabel}>Dónde</Text><Text style={rs.summaryValue}>{zone ? zoneLabel(zone.id) : 'Sin lugar elegido'}</Text></View>
+          <Button label="Cambiar lugar" variant="tertiary" disabled={send.status === 'sending'} onPress={() => moveStep(2)} />
+        </View>
+      </View>
+      <Label>Cuéntanos qué viste</Label>
       <TextInput style={[s.input, { minHeight: 110, textAlignVertical: 'top' }]} multiline maxLength={500}
         accessibilityLabel="Descripción sin datos personales"
         accessibilityHint="Hasta 500 caracteres. No incluyas nombres, teléfonos ni direcciones exactas."
-        placeholder="Sin nombres, teléfonos, direcciones ni solicitudes de emergencia."
+        placeholder="Ej.: El agua cubre la vía frente a la escuela y no pasan los carros."
         placeholderTextColor={colors.muted}
         editable={send.status !== 'sending'} value={description} onChangeText={value => { setDescription(value); setSend({ status: 'idle' }); }} />
-      <Body muted>{description.length}/500 caracteres. La descripción queda privada para moderación. El mapa público muestra categoría, zona, fechas y estado.</Body>
-      {mode === 'real' ? <Body muted>Guardaremos el seguimiento en este dispositivo para mostrarte el resultado en Mis reportes y avisarte mientras Vigía esté abierta.</Body> : null}
-      {missingForSubmit ? <Body muted>Pendiente para enviar: {missingForSubmit}</Body> : null}
-      <Button label={send.status === 'sending' ? 'Enviando…' : mode === 'demonstration' ? 'Enviar demostración' : 'Enviar reporte real'}
+      <Body muted>{description.length}/500 · No escribas nombres ni teléfonos: lo que escribas solo lo lee el equipo que revisa los reportes.</Body>
+      {mode === 'real' ? <Body muted>Podrás ver cómo va tu reporte en Mis reportes.</Body> : null}
+      {missingForSubmit ? <Body muted>{missingForSubmit}</Body> : null}
+      <Button label={send.status === 'sending' ? 'Enviando…' : mode === 'demonstration' ? 'Enviar demostración' : 'Enviar reporte'}
         disabled={Boolean(missingForSubmit) || send.status === 'sending'} onPress={submit} />
       {send.status === 'error' ? <FieldError message={send.error} /> : null}
       <Button label="Volver a ubicación" variant="tertiary" disabled={send.status === 'sending'} onPress={() => moveStep(2)} />
@@ -529,10 +567,39 @@ export default function ReportScreen() {
 
 const noReports: CitizenReport[] = [];
 
-const locationBox = {
-  backgroundColor: colors.soft, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: colors.brand,
-  paddingVertical: 10, paddingHorizontal: 12, gap: 2,
-};
-const locationTitle = { color: colors.brand, fontSize: 13, fontWeight: '800' as const };
-const locationZone = { color: colors.ink, fontSize: 17, fontWeight: '800' as const };
-const sentTitle = { color: colors.ink, fontSize: 20, lineHeight: 26, fontWeight: '800' as const };
+/** Las tres situaciones que se pueden reportar, con un ícono y una frase que ayuda a elegir. */
+const categoryOptions: { value: ReportCategory; icon: string; text: string }[] = [
+  { value: 'flood', icon: '≈', text: 'Agua acumulada, río o quebrada desbordada.' },
+  { value: 'landslide', icon: '▲', text: 'Tierra, lodo o rocas que cayeron.' },
+  { value: 'road', icon: '⌒', text: 'Camino cortado o puente dañado.' },
+  { value: 'sinkhole', icon: '◎', text: 'Hueco o hundimiento en la vía o el suelo.' },
+  { value: 'other', icon: '•••', text: 'Otra situación de riesgo que no está en la lista.' },
+];
+
+const rs = themed(() => StyleSheet.create({
+  locationBox: {
+    backgroundColor: colors.soft, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: colors.brand,
+    paddingVertical: 10, paddingHorizontal: 12, gap: 2,
+  },
+  locationTitle: { color: colors.brand, fontSize: fs(13), fontWeight: '800' },
+  locationZone: { color: colors.ink, fontSize: fs(17), fontWeight: '800' },
+  sentTitle: { color: colors.ink, fontSize: fs(20), lineHeight: fs(26), fontWeight: '800' },
+  progress: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line },
+  progressDone: { backgroundColor: colors.brand },
+  option: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 72,
+    borderRadius: 14, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.paper,
+  },
+  optionChecked: { borderColor: colors.brand, borderWidth: 2, backgroundColor: colors.soft },
+  optionIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  optionGlyph: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' },
+  optionTitle: { color: colors.ink, fontSize: fs(16), fontWeight: '800' },
+  optionText: { color: colors.muted, fontSize: fs(13), lineHeight: fs(18) },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
+  radioChecked: { borderColor: colors.brand },
+  radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.brand },
+  summary: { backgroundColor: colors.soft, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 4 },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
+  summaryLabel: { color: colors.muted, fontSize: fs(12), fontWeight: '700' },
+  summaryValue: { color: colors.ink, fontSize: fs(16), fontWeight: '800' },
+}));

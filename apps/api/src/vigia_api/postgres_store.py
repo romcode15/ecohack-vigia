@@ -61,7 +61,8 @@ class PostgresStore:
             )
             # Two-phase additive rollout: stage the column while old API/worker still use 0006,
             # deploy this compatible source, then record 0007. No DDL runs during startup.
-            staged_receipts = expected[-1:] == ["0007"] and sorted(current) == expected[:-1]
+            # Only 0007 may be missing; later migrations (0008+) must already be recorded.
+            staged_receipts = sorted(current) == [v for v in expected if v != "0007"] != expected
             if staged_receipts:
                 staged_receipts = bool(
                     db.execute(
