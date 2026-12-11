@@ -1,0 +1,94 @@
+{
+  "schema_version": "zone-consultation-release-1",
+  "checked_at": "2026-12-11T14:03:25.173Z",
+  "source_sha": "1a405889afa57951581c003e5d5ea0b46fe8300b",
+  "pull_requests": [
+    55,
+    56
+  ],
+  "ci": {
+    "run_id": 48792450350,
+    "url": "https://github.com/romcode15/ecohack-vigia/actions/runs/48792450350",
+    "conclusion": "success"
+  },
+  "local_tests": {
+    "domain": 94,
+    "public_channel": 10,
+    "browser": 15,
+    "distribution": 3,
+    "typecheck": true
+  },
+  "web": {
+    "url": "https://ecohack-vigia.vercel.app",
+    "deployment_run": 48793096133,
+    "zone_acceptance": {
+      "checked_at": "2026-12-11T13:35:02.761Z",
+      "origin": "https://ecohack-vigia.vercel.app",
+      "release": {
+        "schema_version": "service-release-1",
+        "revision": "1a405889afa57951581c003e5d5ea0b46fe8300b",
+        "origin": "https://ecohack-vigia.vercel.app",
+        "risk_contract": "0.1.3",
+        "inbox_contract": "alerts-2",
+        "channel": "publico",
+        "notification_transport": "test_only"
+      },
+      "initial_selection_empty": true,
+      "zone_43_reference": true,
+      "selection_preserved": true,
+      "background_switch_removed": true,
+      "pilot_label_removed": true,
+      "widths": [
+        390,
+        1280
+      ],
+      "api_mocked": false,
+      "reports_created": 0,
+      "physical_acceptance": false
+    },
+    "installations_acceptance": {
+      "checked_at": "2026-12-11T13:35:49.848Z",
+      "origin": "https://ecohack-vigia.vercel.app",
+      "actual_https": true,
+      "actual_browser": true,
+      "api_mocked": false,
+      "map_loaded": true,
+      "installation_consent": true,
+      "secure_httponly_samesite_cookie": true,
+      "preferences_saved": true,
+      "inbox_opened": true,
+      "installation_revoked": true,
+      "favorite_names_not_sent": true,
+      "reports_created": 0,
+      "physical_device_acceptance": false,
+      "provider_requests_sent": 0
+    }
+  },
+  "android": {
+    "apkUrl": "https://github.com/romcode15/ecohack-vigia/releases/download/v0.1.1/vigia-v0.1.1.apk",
+    "bytes": 54180047,
+    "minSdk": 24,
+    "version": "0.1.1",
+    "sourceSha": "1a405889afa57951581c003e5d5ea0b46fe8300b",
+    "sha256": "3e6ae2c581d6bf5ced704d5f84f2bfeeeb3ec1aec9d32b2159c15dac7f6fb2b0",
+    "workflow_run": 48793100182,
+    "build_signing_and_publication": "success",
+    "full_download_hash_verified": false,
+    "public_link_http": 200,
+    "public_range_http": 206,
+    "binary_verification": "signed and hashed in successful Actions workflow; full local download timed out"
+  },
+  "landing": {
+    "url": "https://vigia-descargas.vercel.app",
+    "workflow_run": 48796310918,
+    "widths": [
+      390,
+      1280
+    ],
+    "checked_at": "2026-12-11T14:02:27.944Z"
+  },
+  "reports_created": 0,
+  "notification_provider_activated": false,
+  "physical_android_acceptance": false,
+  "physical_ios_acceptance": false
+}
