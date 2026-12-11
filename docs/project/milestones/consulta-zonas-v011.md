@@ -18,7 +18,7 @@ El catálogo [prevention-zones.json](../../../data/territory/prevention-zones.js
 
 El punto de referencia procede del [nodo OSM 249420687](https://www.openstreetmap.org/node/249420687), versión 12, `place=village`, San José de Alluriquín: latitud -0.3222239, longitud -78.9964972. Se conserva [respuesta original](../../../data/territory/references/alluriquin.osm.json) y [metadatos](../../../data/territory/references/alluriquin.json), recuperados el 11 de diciembre. SHA256 del original: `6ef11659710d334417ef9fd71bc787d1c40f807494844ebb924b3ff5d7f1ccef`.
 
-El cliente calcula distancia geodésica aproximada y orientación en ocho direcciones desde ese punto al centro aproximado del hexágono. Redondea a kilómetros enteros; a menos de un kilómetro muestra «Cerca del punto de referencia». No es centro oficial levantado, dirección, distancia por carretera ni evaluación de ruta. No inventa nombres de barrios. Fuente y licencia ODbL se muestran en el detalle. El archivo se empaqueta: no hay geocodificación externa por usuario ni permisos GPS para esta función.
+El cliente calcula distancia geodésica aproximada y orientación en ocho direcciones desde ese punto al centro aproximado del hexágono. Redondea a kilómetros enteros; a menos de un kilómetro muestra «Cerca del punto de referencia». No es centro oficial levantado, dirección, distancia por carretera ni evaluación de ruta. No inventa nombres de barrios. La fuente se muestra en el detalle; la licencia ODbL queda en los metadatos y la atribución del mapa. El archivo se empaqueta: no hay geocodificación externa por usuario ni permisos GPS para esta función.
 
 ## Verificación y continuación
 
@@ -48,6 +48,6 @@ La publicación web/API y el APK se fijan por SHA con CI aprobado. Android incre
 | Pasos y retroalimentación | Elegir revela la ficha; selección sobrevive cambios. No se añaden tutoriales, temporizadores ni notificaciones. |
 | Tamaños y rendimiento | Capturas web a 390 y 1280 px; sin consultas geográficas por usuario. Rendimiento y uso con una mano en dispositivos físicos pendientes. |
 
-Resultado local: 94 pruebas de dominio, 15 recorridos de navegador y 3 pruebas de distribución aprobados; TypeScript sin errores. Los recorridos usan API controlada y no prueban exactitud predictiva ni proveedor cloud. Los archivos de pruebas/capturas están en `tmp/`, fuera de Git; CI ejecutará las mismas regresiones del SHA publicado.
+Resultado local: 94 pruebas de dominio, 10 de canal público, 15 recorridos de navegador y 3 pruebas de distribución aprobados; TypeScript sin errores. Los recorridos usan API controlada y no prueban exactitud predictiva ni proveedor cloud. Los archivos de pruebas/capturas están en `tmp/`, fuera de Git; CI ejecutará las mismas regresiones del SHA publicado. El primer CI detectó una expectativa textual antigua en la prueba histórica («referencia»); se corrigió para exigir «24 horas del registro consultado», conservando la comprobación de que nunca se anuncie como horas próximas actuales.
 
 Pendiente de aceptación física de este candidato: Android con APK actualizado, Safari/iPhone, TalkBack/VoiceOver, texto ampliado y retorno desde favoritas. Las pruebas de navegador no acreditan esos recorridos. Tampoco añaden calibración predictiva ni push. El recibo de publicación y conteos finales se incorporarán al comprobar los proveedores.
