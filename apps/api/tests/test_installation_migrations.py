@@ -18,13 +18,29 @@ def test_staged_receipts_require_column_before_accepting_0006(postgres_schema, t
 
     store = PostgresStore(postgres_schema, LocalObjectStore(tmp_path / "objects"))
     with psycopg.connect(postgres_schema) as db:
-        db.execute("DELETE FROM vigia.schema_migrations WHERE version='0007'")
+        db.execute("DELETE FROM vigia.schema_migrations WHERE version IN ('0007','0008')")
     try:
         store.initialize()  # Staged column supports the two-phase live rollout.
         with psycopg.connect(postgres_schema) as db:
             db.execute("ALTER TABLE vigia.citizen_reports DROP COLUMN receipt_hash")
         with pytest.raises(SchemaNotReady):
             store.initialize()
+    finally:
+        migrate(postgres_schema)
+
+
+def test_unstaged_categories_block_startup(postgres_schema, tmp_path):
+    import psycopg
+
+    from vigia_api.objects import LocalObjectStore
+    from vigia_api.postgres_store import PostgresStore, SchemaNotReady
+
+    with psycopg.connect(postgres_schema) as db:
+        db.execute("DELETE FROM vigia.schema_migrations WHERE version='0008'")
+        db.execute("ALTER TABLE vigia.citizen_reports DROP CONSTRAINT citizen_reports_hazard_check")
+    try:
+        with pytest.raises(SchemaNotReady):
+            PostgresStore(postgres_schema, LocalObjectStore(tmp_path)).initialize()
     finally:
         migrate(postgres_schema)
 

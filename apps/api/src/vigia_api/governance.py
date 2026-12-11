@@ -266,13 +266,18 @@ class Governance:
                 )
             ]
 
-    def public_reports(self, mode, limit, cursor=None, hazard=None, *, as_of=None):
+    def public_reports(
+        self, mode, limit, cursor=None, hazard=None, *, as_of=None, legacy_public_categories=False
+    ):
         # Demostraciones explícitas conservan su consulta para pruebas de interfaz/carga.
         if mode == "demonstration":
             return self.store.reports(mode, limit=limit, cursor=cursor, hazard=hazard)
         with self.transaction() as q:
             args = [mode]
             where = "r.data_mode=? AND p.status='approved'"
+            # The published 0.1.1 APK rejects an entire page containing an unknown category.
+            if legacy_public_categories:
+                where += " AND r.hazard IN ('flood','landslide','road')"
             if hazard:
                 where += " AND r.hazard=?"
                 args.append(hazard)
