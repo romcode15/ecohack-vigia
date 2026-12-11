@@ -7,11 +7,13 @@ La app web/API conserva https://ecohack-vigia.vercel.app. La landing se publica 
 `deploy/android/release.json` fija versión, versionCode, paquete, nombre de APK y orígenes. Deben coincidir con `apps/mobile/app.json`. La primera versión usa `0.1.0`, `com.vigia.app`, versionCode 1 y `vigia-v0.1.0.apk`. No se anuncia la antigua versión ficticia 1.0.0 de la landing.
 
 1. Integrar el código revisado y esperar el CI del SHA completo.
-2. Ejecutar `Compilar y publicar Android` indicando ese SHA. Hace prebuild de Expo, Gradle release, firma propia y verificación con apksigner/aapt. Incluye JavaScript para funcionar sin Expo Go ni Metro, y apunta a la API HTTPS pública.
+2. El propietario crea y sube una etiqueta ligera de la versión en ese SHA revisado. Ejecutar `Compilar y publicar Android` indicando ese SHA. Hace prebuild de Expo, Gradle release, firma propia y verificación con apksigner/aapt. Incluye JavaScript para funcionar sin Expo Go ni Metro, y apunta a la API HTTPS pública.
 3. El job de publicación crea la release con APK, `SHA256SUMS` y `release-manifest.json`. Una release publicada no se sobreescribe. Para actualizar, incrementar versión/versionCode y cambiar los nombres en la configuración antes de generar otra.
 4. Ejecutar `Publicar pagina de descarga` con el SHA revisado. Comprueba la release real y el certificado antes de habilitar el botón; obtiene tamaño y compatibilidad desde el APK inspeccionado. Construye Astro y publica solo archivos estáticos en el proyecto Vercel de descargas.
 
 La selección de ABI inicial es arm64-v8a y x86_64. La compilación no acredita compatibilidad con dispositivos Android de 32 bits ni aceptación física. La versión mínima efectiva se lee con aapt y se muestra en la página; no se presupone a partir del número de Expo.
+
+Si falla únicamente la publicación, reutilizar el artefacto con el campo opcional `build_run_id` del workflow Android o con `Publicar APK firmado existente`. Se comprueban run de origen, job build aprobado, CI del SHA, versión, certificado, hash, tamaño y etiqueta. No se recompila ni se necesitan claves de firma para recuperar esa publicación. La etiqueta debe apuntar exactamente al SHA del APK y no se mueve. El token de Actions conserva solo Contents de escritura y Actions de lectura; no se copia el token amplio del propietario a Secrets. El publicador no envía `target_commitish`, evitando la restricción de GitHub sobre cambios de workflows en esa revisión. [Regla de GitHub](https://docs.github.com/en/rest/releases/releases#create-a-release).
 
 ## Firma y secretos
 

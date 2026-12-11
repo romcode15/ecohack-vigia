@@ -1,0 +1,49 @@
+name: Publicar APK firmado existente
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Run que conserva el artefacto firmado y un job build aprobado
+        required: true
+        type: string
+      revision:
+        description: SHA de aplicacion que consta en el manifiesto del APK
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      build_run_id:
+        required: true
+        type: string
+      revision:
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vigia-android-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          name: vigia-android-release
+          path: tmp/android-release
+      - name: Verify provenance and publish immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          VIGIA_RELEASE_SHA: ${{ inputs.revision }}
+        run: node scripts/publish-android.mjs
