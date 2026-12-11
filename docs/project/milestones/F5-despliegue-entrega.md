@@ -14,7 +14,7 @@ Continuación de la [preparación Supabase](F5-supabase-preparacion.md). Origen 
 
 ## Revisión aceptada y pruebas externas
 
-El código aceptado es `d77f80f6c6b8c88fab538cd090be23b3d4acc3a4`. [CI completo](https://github.com/romcode15/ecohack-vigia/actions/runs/48718732300) y [despliegue desde Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48719349052) terminaron correctamente. La API y el worker quedaron fijados a esa revisión. [PR #43](https://github.com/romcode15/ecohack-vigia/pull/43) depende del PR #42; ninguno se ha fusionado a `dev` por esta entrega. `main` solo recibió los dos lanzadores de infraestructura autorizados.
+El código aceptado es `d77f80f6c6b8c88fab538cd090be23b3d4acc3a4`. [CI completo](https://github.com/romcode15/ecohack-vigia/actions/runs/48718732300) y [despliegue desde Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48719349052) terminaron correctamente. La API y el worker quedaron fijados a esa revisión. Los PR [#42](https://github.com/romcode15/ecohack-vigia/pull/42) y [#43](https://github.com/romcode15/ecohack-vigia/pull/43) ya están fusionados en `dev`. Por autorización del líder se promueve la integración a `main`, con CI en ambas ramas y sin cambiar automáticamente el SHA del servicio publicado.
 
 El [primer ciclo real de Actions](https://github.com/romcode15/ecohack-vigia/actions/runs/48718683155) publicó la referencia de las 05:00 UTC. La ejecución posterior de la revisión final reconcilió la misma hora sin duplicar. El cron está activo a los minutos 07/22/37/52, pero todavía falta observar y registrar su primer evento automático `schedule` antes de cerrar la fase. Disparar manualmente el mismo archivo no prueba ese evento.
 

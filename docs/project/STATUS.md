@@ -1,6 +1,6 @@
 # Estado actual de Vigía
 
-Consolidado el **11 de diciembre de 2026**. Candidato HTTPS: **https://ecohack-vigia.vercel.app**, código aceptado `d77f80f`. [PR #42](https://github.com/romcode15/ecohack-vigia/pull/42) contiene F1–F4 y [PR #43](https://github.com/romcode15/ecohack-vigia/pull/43) F5; todavía requieren integración a `dev`. En `main` solo se añadieron los lanzadores cloud autorizados, no toda la aplicación. [Entrada del equipo](../team/START_HERE.md) · [Instalar/actualizar y arrancar](../team/LOCAL_SETUP.md) · [Pendientes actuales](PENDING.md) · [Índice documental](../README.md).
+Consolidado el **11 de diciembre de 2026**. Candidato HTTPS: **https://ecohack-vigia.vercel.app**, código aceptado `d77f80f`. [PR #42](https://github.com/romcode15/ecohack-vigia/pull/42) contiene F1–F4 y [PR #43](https://github.com/romcode15/ecohack-vigia/pull/43) F5; ambos ya están fusionados en `dev`. El líder autorizó promover esta integración a `main`, con CI en ambas ramas y despliegue fijado a un SHA aprobado. [Entrada del equipo](../team/START_HERE.md) · [Instalar/actualizar y arrancar](../team/LOCAL_SETUP.md) · [Pendientes actuales](PENDING.md) · [Índice documental](../README.md).
 
 Las entregas F1–F4 siguientes conservan su aceptación local original; F5 registra su integración real por HTTPS. Sus conteos históricos no se reinterpretan como pruebas nuevas ni aceptación física.
 
