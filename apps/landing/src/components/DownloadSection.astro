@@ -17,13 +17,13 @@ const steps = [
     {APK_AVAILABLE ? <>
       <a class="btn btn-primary btn-xl" href={APK_URL}><span aria-hidden="true">↓</span> Descargar para Android</a>
       <p class="meta">{[APK_SIZE, ANDROID_MIN, '64 bits'].filter(Boolean).join(' · ')}</p>
-      <a class="release-link" href={RELEASE_URL}>Ver versión y huella de verificación SHA-256</a>
+      <a class="btn btn-tertiary release-link" href={RELEASE_URL}>Ver versión y huella de verificación SHA-256</a>
     </> : <p class="meta" role="status">El APK estará disponible cuando termine su compilación y verificación.</p>}
 
     <div class="web-access">
       <h3>¿Usas iPhone o computadora?</h3>
       <p>Abre Vigía desde el navegador. No necesitas instalar un APK.</p>
-      <a class="btn btn-primary" href={WEB_APP_URL}>Abrir versión web</a>
+      <a class:list={["btn", APK_AVAILABLE ? "btn-secondary" : "btn-primary"]} href={WEB_APP_URL}>Abrir versión web</a>
       <p>En iPhone puedes guardar el enlace desde Compartir → Añadir a pantalla de inicio.</p>
     </div>
 

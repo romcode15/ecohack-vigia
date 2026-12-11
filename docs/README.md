@@ -21,6 +21,7 @@
 | Operar la web/API y el motor en la nube | [Operación F5](team/F5_CLOUD_OPERATIONS.md) |
 | Revisar reloj, renovación del token y recuperación del worker | [Programación cloud](deployment/SCHEDULER.md) |
 | Compilar APK firmado y publicar la página de descargas | [Android y landing](team/ANDROID_LANDING.md) |
+| Mantener selección, referencias y lenguaje de las zonas | [Consulta por zona 0.1.1](project/milestones/consulta-zonas-v011.md) |
 
 ## Clasificación y mantenimiento
 

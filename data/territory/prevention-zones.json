@@ -1,0 +1,318 @@
+{
+  "schema_version": "prevention-zones-1",
+  "source": "data/evidence/preventive/20261209T011036980836Z/flood-24h.geojson",
+  "zones": [
+    {
+      "id": "8866d36801fffff",
+      "number": 1
+    },
+    {
+      "id": "8866d36803fffff",
+      "number": 2
+    },
+    {
+      "id": "8866d36805fffff",
+      "number": 3
+    },
+    {
+      "id": "8866d36807fffff",
+      "number": 4
+    },
+    {
+      "id": "8866d36809fffff",
+      "number": 5
+    },
+    {
+      "id": "8866d3680bfffff",
+      "number": 6
+    },
+    {
+      "id": "8866d3680dfffff",
+      "number": 7
+    },
+    {
+      "id": "8866d36811fffff",
+      "number": 8
+    },
+    {
+      "id": "8866d36813fffff",
+      "number": 9
+    },
+    {
+      "id": "8866d36815fffff",
+      "number": 10
+    },
+    {
+      "id": "8866d36817fffff",
+      "number": 11
+    },
+    {
+      "id": "8866d36819fffff",
+      "number": 12
+    },
+    {
+      "id": "8866d3681bfffff",
+      "number": 13
+    },
+    {
+      "id": "8866d3681dfffff",
+      "number": 14
+    },
+    {
+      "id": "8866d36821fffff",
+      "number": 15
+    },
+    {
+      "id": "8866d36823fffff",
+      "number": 16
+    },
+    {
+      "id": "8866d36825fffff",
+      "number": 17
+    },
+    {
+      "id": "8866d36827fffff",
+      "number": 18
+    },
+    {
+      "id": "8866d36829fffff",
+      "number": 19
+    },
+    {
+      "id": "8866d3682bfffff",
+      "number": 20
+    },
+    {
+      "id": "8866d3682dfffff",
+      "number": 21
+    },
+    {
+      "id": "8866d36831fffff",
+      "number": 22
+    },
+    {
+      "id": "8866d36833fffff",
+      "number": 23
+    },
+    {
+      "id": "8866d36835fffff",
+      "number": 24
+    },
+    {
+      "id": "8866d36837fffff",
+      "number": 25
+    },
+    {
+      "id": "8866d36839fffff",
+      "number": 26
+    },
+    {
+      "id": "8866d3683bfffff",
+      "number": 27
+    },
+    {
+      "id": "8866d3683dfffff",
+      "number": 28
+    },
+    {
+      "id": "8866d36841fffff",
+      "number": 29
+    },
+    {
+      "id": "8866d36843fffff",
+      "number": 30
+    },
+    {
+      "id": "8866d36845fffff",
+      "number": 31
+    },
+    {
+      "id": "8866d36847fffff",
+      "number": 32
+    },
+    {
+      "id": "8866d36849fffff",
+      "number": 33
+    },
+    {
+      "id": "8866d3684bfffff",
+      "number": 34
+    },
+    {
+      "id": "8866d3684dfffff",
+      "number": 35
+    },
+    {
+      "id": "8866d36851fffff",
+      "number": 36
+    },
+    {
+      "id": "8866d36853fffff",
+      "number": 37
+    },
+    {
+      "id": "8866d36855fffff",
+      "number": 38
+    },
+    {
+      "id": "8866d36857fffff",
+      "number": 39
+    },
+    {
+      "id": "8866d36859fffff",
+      "number": 40
+    },
+    {
+      "id": "8866d3685dfffff",
+      "number": 41
+    },
+    {
+      "id": "8866d36861fffff",
+      "number": 42
+    },
+    {
+      "id": "8866d36863fffff",
+      "number": 43
+    },
+    {
+      "id": "8866d36865fffff",
+      "number": 44
+    },
+    {
+      "id": "8866d36867fffff",
+      "number": 45
+    },
+    {
+      "id": "8866d36869fffff",
+      "number": 46
+    },
+    {
+      "id": "8866d3686bfffff",
+      "number": 47
+    },
+    {
+      "id": "8866d3686dfffff",
+      "number": 48
+    },
+    {
+      "id": "8866d368adfffff",
+      "number": 49
+    },
+    {
+      "id": "8866d368e1fffff",
+      "number": 50
+    },
+    {
+      "id": "8866d368e3fffff",
+      "number": 51
+    },
+    {
+      "id": "8866d368e5fffff",
+      "number": 52
+    },
+    {
+      "id": "8866d368e7fffff",
+      "number": 53
+    },
+    {
+      "id": "8866d368e9fffff",
+      "number": 54
+    },
+    {
+      "id": "8866d368ebfffff",
+      "number": 55
+    },
+    {
+      "id": "8866d368edfffff",
+      "number": 56
+    },
+    {
+      "id": "8866d3691bfffff",
+      "number": 57
+    },
+    {
+      "id": "8866d36989fffff",
+      "number": 58
+    },
+    {
+      "id": "8866d3698bfffff",
+      "number": 59
+    },
+    {
+      "id": "8866d369c1fffff",
+      "number": 60
+    },
+    {
+      "id": "8866d369c3fffff",
+      "number": 61
+    },
+    {
+      "id": "8866d369c5fffff",
+      "number": 62
+    },
+    {
+      "id": "8866d369c7fffff",
+      "number": 63
+    },
+    {
+      "id": "8866d369c9fffff",
+      "number": 64
+    },
+    {
+      "id": "8866d369cbfffff",
+      "number": 65
+    },
+    {
+      "id": "8866d369cdfffff",
+      "number": 66
+    },
+    {
+      "id": "8866d369d1fffff",
+      "number": 67
+    },
+    {
+      "id": "8866d369d3fffff",
+      "number": 68
+    },
+    {
+      "id": "8866d369d5fffff",
+      "number": 69
+    },
+    {
+      "id": "8866d369d7fffff",
+      "number": 70
+    },
+    {
+      "id": "8866d369d9fffff",
+      "number": 71
+    },
+    {
+      "id": "8866d369dbfffff",
+      "number": 72
+    },
+    {
+      "id": "8866d369ddfffff",
+      "number": 73
+    },
+    {
+      "id": "8866d36a37fffff",
+      "number": 74
+    },
+    {
+      "id": "8866d36b11fffff",
+      "number": 75
+    },
+    {
+      "id": "8866d36b13fffff",
+      "number": 76
+    },
+    {
+      "id": "8866d36b17fffff",
+      "number": 77
+    },
+    {
+      "id": "8866d36b1bfffff",
+      "number": 78
+    }
+  ]
+}

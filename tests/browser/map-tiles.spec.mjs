@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { liveLayer, liveDescriptor } from '../helpers/live-model.mjs';
+import { selectZone } from '../helpers/select-zone.mjs';
 const read = async p => JSON.parse(await readFile(new URL('../../' + p, import.meta.url), 'utf8'));
 const inputs = await read('data/pilot/reproducible-inputs.json');
 const layer = liveLayer(await read(`data/evidence/preventive/${inputs.basin_run}/flood-24h.geojson`));
@@ -33,9 +34,11 @@ test('A blocked tile removes the broken background and preserves the zone select
   await prepare(page);
   await page.route('https://tile.openstreetmap.org/**', r => r.fulfill({ status: 403, body: 'Access blocked' }));
   await page.goto('/');
-  await expect(page.getByText('No se pudo cargar el fondo OpenStreetMap. Las zonas preventivas y sus fichas siguen disponibles.', { exact: true })).toBeVisible();
+  await expect(page.getByText('No se pudo cargar el fondo del mapa. Puedes seguir consultando las zonas y sus fichas.', { exact: true })).toBeVisible();
   const frame = page.frameLocator('iframe[title="Mapa preventivo por zonas"]');
   await expect(frame.locator('.leaflet-tile-pane img')).toHaveCount(0);
   await expect(frame.locator('.leaflet-overlay-pane path').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true })).toHaveCount(0);
+  await selectZone(page);
   await expect(page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true })).toBeEnabled();
 });

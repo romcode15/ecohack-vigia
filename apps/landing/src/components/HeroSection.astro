@@ -19,7 +19,7 @@ const qrSvg = await QRCode.toString(SITE_URL, {
       <p class="tagline">Conoce las condiciones de tu zona y comparte lo que ocurre en tu comunidad.</p>
       <div class="actions">
         {APK_AVAILABLE ? <a class="btn btn-primary btn-lg" href={APK_URL}>Descargar para Android <span aria-hidden="true">↓</span></a> : <p class="meta" role="status">Descarga Android en preparación</p>}
-        <a class="btn btn-web" href={WEB_APP_URL}>Abrir versión web <span aria-hidden="true">→</span></a>
+        <a class:list={["btn", APK_AVAILABLE ? "btn-secondary" : "btn-primary"]} href={WEB_APP_URL}>Abrir versión web <span aria-hidden="true">→</span></a>
       </div>
       <p class="meta">Android de 64 bits · v{VERSION} · Web para iPhone y computadoras</p>
       <p class="meta">Prevención en el sector del río Damas, Alluriquín. Reportes en toda Santo Domingo de los Tsáchilas.</p>
@@ -42,7 +42,6 @@ const qrSvg = await QRCode.toString(SITE_URL, {
   .tagline { font-size: clamp(1.1rem, 2.6vw, 1.35rem); max-width: 30ch; margin: 12px auto 28px; color: rgba(255, 255, 255, 0.9); }
   .btn-lg { font-size: 1.1rem; padding: 16px 30px; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .btn-web { border: 1.5px solid var(--accent); color: var(--white); }
   .meta { margin-top: 14px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.72); font-family: var(--font-mono); }
   .qr { display: grid; justify-items: center; gap: 12px; }
   .qr-code { width: 180px; height: 180px; background: var(--white); padding: 10px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }

@@ -14,11 +14,11 @@ export function dataAge(calculated: string | null, now: string): string {
 
 export function horizonText(data: RiskCollection): string {
   return data.metadata.execution_mode === 'operational'
-    ? `Ventana de ${data.metadata.horizon_hours} h desde ${formatTime(data.metadata.reference_time)}`
-    : `${data.metadata.horizon_hours} h desde la referencia del ${formatTime(data.metadata.reference_time)}`;
+    ? `Próximas ${data.metadata.horizon_hours} horas`
+    : `${data.metadata.horizon_hours} horas del registro consultado`;
 }
 
 /** Current catalog has IDs, not verified neighborhood names. */
 export function selectedZoneLabel(index?: number): string {
-  return index !== undefined && index >= 0 ? `Zona del piloto ${index + 1}` : 'Zona seleccionada en el mapa';
+  return index !== undefined && index >= 0 ? `Zona ${index + 1}` : 'Zona seleccionada en el mapa';
 }

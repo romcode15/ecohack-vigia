@@ -1,0 +1,18 @@
+{
+  "schema_version": "place-reference-1",
+  "id": "alluriquin",
+  "name": "Alluriquín",
+  "latitude": -0.3222239,
+  "longitude": -78.9964972,
+  "osm_type": "node",
+  "osm_id": 249420687,
+  "osm_version": 12,
+  "provider": "OpenStreetMap",
+  "uri": "https://www.openstreetmap.org/node/249420687",
+  "api_url": "https://api.openstreetmap.org/api/0.6/node/249420687.json",
+  "retrieved_at": "2026-12-11T12:53:48.162Z",
+  "raw_sha256": "6ef11659710d334417ef9fd71bc787d1c40f807494844ebb924b3ff5d7f1ccef",
+  "license": "ODbL-1.0",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "meaning": "Settlement reference point, not an exact surveyed town centre or a route destination."
+}

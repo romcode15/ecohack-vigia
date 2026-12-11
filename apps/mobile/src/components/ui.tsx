@@ -4,7 +4,7 @@ import {
   Pressable, ScrollView, StyleSheet, Switch, Text, View, findNodeHandle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { ComponentProps, ComponentRef, KeyboardEvent, ReactNode } from 'react';
+import type { ComponentProps, ComponentRef, KeyboardEvent, ReactNode, RefObject } from 'react';
 import { colors } from '../theme';
 import { useOptionalVigia } from '../state/AppProvider';
 
@@ -35,7 +35,7 @@ function SourceBadge() {
   const app = useOptionalVigia();
   if (!app || app.dataMode === 'bundled') return <Tag text="DEMOSTRACIÓN" color={colors.ink} background={colors.accent} />;
   if (app.riskSource === 'operational') return <Tag text="RÍO DAMAS · PREVENCIÓN" color={colors.paper} background={colors.ink} />;
-  if (app.riskSource === 'replay') return <Tag text="PILOTO DAMAS · EXPLORATORIO" color={colors.paper} background={colors.ink} />;
+  if (app.riskSource === 'replay') return <Tag text="RÍO DAMAS · RECONSTRUCCIÓN" color={colors.paper} background={colors.ink} />;
   if (app.riskSource === 'demo-server') return <Tag text="DEMOSTRACIÓN · SERVIDOR" color={colors.ink} background={colors.accent} />;
   return null;
 }
@@ -84,11 +84,12 @@ export function ScreenFrame({ children, sourceLabel }: { children: ReactNode; so
   </SafeAreaView>;
 }
 
-export function Screen({ children, eyebrow, title, description, sourceLabel }: {
+export function Screen({ children, eyebrow, title, description, sourceLabel, scrollRef }: {
   children: ReactNode; eyebrow: string; title: string; description?: string; sourceLabel?: string;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
 }) {
   return <ScreenFrame sourceLabel={sourceLabel}>
-    <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       <ScreenHeader eyebrow={eyebrow} title={title} description={description} />
       {children}
       <ScreenFootnote />
@@ -108,18 +109,30 @@ export function Tag({ text, background = colors.soft, color = colors.ink }: {
   </View>;
 }
 
-export function Button({ label, onPress, secondary = false, danger = false, disabled = false, hint }: {
-  label: string; onPress?: () => void; secondary?: boolean; danger?: boolean; disabled?: boolean; hint?: string;
+export function Button({ label, onPress, variant = 'primary', tone = 'brand', expanded, danger = false, disabled = false, hint }: {
+  label: string; onPress?: () => void; variant?: 'primary' | 'secondary' | 'tertiary'; danger?: boolean; disabled?: boolean; hint?: string;
+  tone?: 'brand' | 'utility'; expanded?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
+  const foreground = danger ? colors.error : tone === 'utility' ? colors.utility : colors.brand;
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint}
-    accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={4}
+    accessibilityState={{ disabled, ...(expanded === undefined ? {} : { expanded }) }} aria-expanded={expanded}
+    disabled={disabled} onPress={onPress} hitSlop={4}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
     style={({ pressed }) => [
       s.button,
-      secondary && s.secondary,
-      danger && !secondary && { backgroundColor: colors.error },
+      variant === 'secondary' && s.secondary,
+      variant === 'tertiary' && s.tertiary,
+      tone === 'utility' && variant !== 'primary' && {
+        borderColor: colors.utility,
+        backgroundColor: expanded ? colors.utilitySoft : 'transparent',
+      },
+      danger && variant === 'primary' && { backgroundColor: colors.error },
+      danger && variant === 'secondary' && { borderColor: colors.error },
+      focused && [s.buttonFocus, { outlineColor: foreground }],
       { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
     ]}>
-    <Text style={[s.buttonText, secondary && { color: danger ? colors.error : colors.brand }]}>{label}</Text>
+    <Text style={[s.buttonText, variant !== 'primary' && { color: foreground }]}>{label}</Text>
   </Pressable>;
 }
 
@@ -127,7 +140,7 @@ export function Disclosure({ title, children }: { title: string; children: React
   const [open, setOpen] = useState(false);
   return <View style={{ gap: 12 }}>
     <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: open }} aria-expanded={open}
-      onPress={() => setOpen(value => !value)} style={[s.button, s.secondary]}>
+      onPress={() => setOpen(value => !value)} style={[s.button, s.tertiary]}>
       <Text style={[s.buttonText, { color: colors.brand }]}>{open ? '− ' : '+ '}{title}</Text>
     </Pressable>
     {open ? children : null}
@@ -271,7 +284,9 @@ export const s = StyleSheet.create({
     backgroundColor: colors.brand, borderRadius: 12, minHeight: 48,
     paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', justifyContent: 'center',
   },
-  secondary: { backgroundColor: colors.soft },
+  secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.brand },
+  tertiary: { backgroundColor: 'transparent' },
+  buttonFocus: { outlineWidth: 2, outlineStyle: 'solid', outlineColor: colors.brand, outlineOffset: 3 },
   buttonText: { fontWeight: '700', color: colors.paper, fontSize: 14, textAlign: 'center', flexShrink: 1 },
   segmented: {
     flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.soft,
@@ -279,11 +294,11 @@ export const s = StyleSheet.create({
   },
   segment: {
     flexGrow: 1, minWidth: 96, minHeight: 48, paddingVertical: 10, paddingHorizontal: 10,
-    borderRadius: 9, alignItems: 'center', justifyContent: 'center',
+    borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent',
   },
-  segmentActive: { backgroundColor: colors.brand },
+  segmentActive: { backgroundColor: colors.paper, borderColor: colors.brand },
   segmentText: { color: colors.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  segmentTextActive: { color: colors.paper },
+  segmentTextActive: { color: colors.brand },
   label: { color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   body: { color: colors.ink, fontSize: 14, lineHeight: 20 },
   sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '700' },

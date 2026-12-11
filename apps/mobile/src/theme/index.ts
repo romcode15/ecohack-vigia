@@ -8,5 +8,7 @@ export const colors = {
   background: '#EDF5F0', paper: '#FFFFFF', ink: '#183D32', muted: '#46594F',
   line: '#CFE2D7', accent: '#D6F175', soft: '#DFF0E7', input: '#F5FAF7',
   brand: '#0F6E56', brandSoft: '#CFE9DE',
+  // Controles de vista: azul grisáceo, separado del verde de las acciones principales.
+  utility: '#405F78', utilitySoft: '#EAF0F5',
   amber: '#FBF0D6', amberText: '#7A5C1E', error: '#9A4137', errorBg: '#FBECEB',
 };

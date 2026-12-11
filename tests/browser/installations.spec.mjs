@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { liveLayer, liveDescriptor } from '../helpers/live-model.mjs';
+import { selectZone } from '../helpers/select-zone.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../../' + path, import.meta.url), 'utf8'));
 const catalog = await read('data/pilot/reproducible-inputs.json');
@@ -14,7 +15,7 @@ async function setup(page) {
       subscriptions: [], preferences: { enabled: true, preventive_24h: true, yellow_24h: false, updates: true },
       push_status: 'not_enabled', csrf_token: 'c'.repeat(64) },
   };
-  await page.route('https://*.tile.openstreetmap.org/**', route => route.abort());
+  await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.route('http://127.0.0.1:18782/**', async route => {
     const request = route.request(), url = new URL(request.url());
     const headers = { 'Access-Control-Allow-Origin': 'http://127.0.0.1:18781', 'Access-Control-Allow-Credentials': 'true',
@@ -49,6 +50,7 @@ async function setup(page) {
     return route.fulfill({ json: model.state, headers });
   });
   await page.goto('/');
+  await selectZone(page);
   await page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true }).click();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
   await expect(page.getByRole('button', { name: 'Autorizar y compartir mis zonas', exact: true })).toBeEnabled();

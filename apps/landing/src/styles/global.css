@@ -51,7 +51,7 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 }
 .btn-primary { background: var(--accent); color: var(--ink); }
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(214, 241, 117, 0.3); }
-.btn-outline { border: 1.5px solid var(--forest); color: var(--forest); background: transparent; min-height: 40px; padding: 8px 16px; font-size: 0.9rem; }
+.btn-outline { border: 1.5px solid var(--forest); color: var(--forest); background: transparent; min-height: 48px; padding: 8px 16px; font-size: 0.9rem; }
 .btn-outline:hover { background: var(--forest); color: var(--white); }
 .btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
@@ -63,3 +63,10 @@ html.js .reveal.visible { opacity: 1; transform: none; }
   html.js .reveal { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after { animation: none !important; }
 }
+
+/* Secondary alternatives and optional text actions on dark brand sections. */
+.btn-secondary { border: 1.5px solid var(--accent); color: var(--white); background: transparent; }
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.08); }
+.btn-tertiary { border: 0; background: transparent; color: var(--accent); }
+.btn-tertiary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.btn-outline:focus-visible { outline-color: var(--forest); }

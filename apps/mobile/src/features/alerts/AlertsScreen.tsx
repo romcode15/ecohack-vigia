@@ -65,33 +65,33 @@ export default function AlertsScreen() {
       {o.provenance === 'system_estimate' ? <Body muted>Cálculo: {formatTime(o.reference_time)}{'\n'}Vigencia del dato: {formatTime(o.valid_until)}</Body>
         : o.provenance === 'citizen_report_reviewed_by_staff' ? <Body muted>Evidencia: {formatTime(o.evidence_at)}{'\n'}Revisión: {formatTime(o.reviewed_at)}{'\n'}Vigencia del aviso: {formatTime(o.valid_until)}</Body> : null}
       {full ? <Body muted>Versión {alert.version}. Lo comunicado se conserva aunque cambien las condiciones. Una apertura registrada no demuestra lectura.</Body>
-        : <Button label="Ver aviso y condiciones actuales" secondary onPress={() => open(alert.id)} />}
+        : <Button label="Ver aviso y condiciones actuales" variant="tertiary" onPress={() => open(alert.id)} />}
     </Card>;
   }
   const current = detail?.current || page?.current || [];
   return <Screen eyebrow="MIS AVISOS" title="Avisos de tus zonas."
     description="Estimaciones preventivas del Damas y reportes revisados de la provincia. No equivalen a avisos oficiales.">
-    <Button label="Volver a Mis zonas" secondary onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/favorites'); }} />
+    <Button label="Volver a Mis zonas" variant="tertiary" onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/favorites'); }} />
     <Body>Las notificaciones al teléfono todavía no están habilitadas. Aquí puedes consultar los avisos guardados.</Body>
     {!enabled ? <Empty title="Vincula tus zonas para consultar los avisos.">En Mis zonas puedes autorizar la vinculación o reintentar su sincronización. Los nombres personales permanecen en tu dispositivo.</Empty> : <>
       <FieldError message={error} />
       {error ? <Body muted>No se pudieron confirmar las condiciones actuales. Los datos mostrados antes del error pueden haber cambiado.</Body> : null}
-      <Button label="Actualizar avisos" secondary disabled={loading} onPress={() => setRevision(v => v + 1)} />
+      <Button label="Actualizar avisos" variant="secondary" disabled={loading} onPress={() => setRevision(v => v + 1)} />
       {loading ? <Loading label="Consultando tus avisos…" /> : null}
       {detail ? <>
         <Label>Lo que se comunicó</Label>
         {message(detail.alert, true)}
-        {!detail.alert.opened_at ? <Button label="Registrar que abrí este aviso" secondary disabled={loading}
+        {!detail.alert.opened_at ? <Button label="Registrar que abrí este aviso" disabled={loading}
           onPress={() => open(detail.alert.id, true)} /> : <Body>Apertura registrada. Esto no confirma lectura ni atención.</Body>}
-        <Button label="Volver a la bandeja" secondary onPress={() => { if (params.event) router.replace('/alerts'); else { setDetail(null); setRevision(v => v + 1); } }} />
+        <Button label="Volver a la bandeja" variant="tertiary" onPress={() => { if (params.event) router.replace('/alerts'); else { setDetail(null); setRevision(v => v + 1); } }} />
         <Disclosure title="Historial de este episodio">
           <Body muted>Se muestran hasta 50 versiones autorizadas. El historial completo disponible se consulta en la bandeja.</Body>
           {detail.history.map(a => <Button key={a.id} label={'Versión ' + a.version + ' · ' + a.original.title}
-            secondary disabled={loading} onPress={() => open(a.id)} />)}
+            variant="tertiary" disabled={loading} onPress={() => open(a.id)} />)}
         </Disclosure>
       </> : page ? <>
         {!page.alerts.length ? <Empty title="Todavía no hay avisos guardados.">La ausencia de avisos no significa ausencia de peligro. Una zona vinculada recientemente muestra sus condiciones sin reenviar avisos antiguos.</Empty> : page.alerts.map(a => message(a))}
-        {page.next_cursor ? <Button label="Ver más avisos" secondary disabled={loading} onPress={more} /> : null}
+        {page.next_cursor ? <Button label="Ver más avisos" variant="tertiary" disabled={loading} onPress={more} /> : null}
       </> : null}
       {detail?.incident_current ? <Card><Label>Estado actual del incidente</Label><IncidentSummary incident={detail.incident_current} /></Card> : null}
       {(page || detail) && (!detail || detail.alert.original.provenance === 'system_estimate') ? <Disclosure title={error ? 'Última consulta guardada' : 'Condiciones actuales de mis zonas'}>
