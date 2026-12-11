@@ -15,7 +15,7 @@ export async function mobileSourceHash(root) {
   }
   for (const name of ['app', 'src', 'assets']) await walk(resolve(root, 'apps/mobile', name));
   for (const name of ['package.json', 'package-lock.json', 'app.json']) files.push(resolve(root, 'apps/mobile', name));
-  for (const name of ['build-citizen-test.mjs', 'sync-mobile-assets.mjs', 'mobile-source-hash.mjs']) files.push(resolve(root, 'scripts', name));
+  for (const name of ['build-citizen-test.mjs', 'sync-mobile-assets.mjs', 'generate-map-pages.mjs', 'mobile-source-hash.mjs']) files.push(resolve(root, 'scripts', name));
   const hash = createHash('sha256');
   for (const path of files.sort()) { hash.update(relative(root, path).split(sep).join('/')); hash.update(await readFile(path)); }
   return hash.digest('hex');

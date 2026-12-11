@@ -16,7 +16,7 @@ const steps = [
     <h2>Vigía v{VERSION} para Android</h2>
     {APK_AVAILABLE ? <>
       <a class="btn btn-primary btn-xl" href={APK_URL}><span aria-hidden="true">↓</span> Descargar para Android</a>
-      <p class="meta">{[APK_SIZE, ANDROID_MIN].filter(Boolean).join(' · ')}</p>
+      <p class="meta">{[APK_SIZE, ANDROID_MIN, '64 bits'].filter(Boolean).join(' · ')}</p>
       <a class="release-link" href={RELEASE_URL}>Ver versión y huella de verificación SHA-256</a>
     </> : <p class="meta" role="status">El APK estará disponible cuando termine su compilación y verificación.</p>}
 

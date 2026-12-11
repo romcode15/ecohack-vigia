@@ -37,6 +37,9 @@ jobs:
         run: |
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 1
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/dataset.yml/runs?head_sha=$REVISION&per_page=30" --jq '.workflow_runs | any(.conclusion == "success")' | grep -qx true
+          TAG=$(gh api "repos/$GITHUB_REPOSITORY/contents/deploy/android/release.json?ref=$REVISION" --jq .content | base64 --decode | jq -r .tag)
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" == "$REVISION" ]] || exit 1
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.revision }}
