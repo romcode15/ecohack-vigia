@@ -18,10 +18,12 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from .alert_routes import router as alert_router
 from .config import REPO_ROOT, Settings
 from .contracts import RISK_SCHEMA, ContractError, validate_risk_cells
-from .governance import ControlError, Governance
+from .governance import ControlError, Governance, digest
 from .incident_routes import router as incident_router
 from .installation_routes import router as installation_router
 from .objects import ObjectIntegrityError
+from .report_receipts import receipt_token
+from .report_receipts import router as receipt_router
 from .report_territory import reporting_cells, reporting_territory
 from .staff_routes import router as staff_router
 from .storage import Storage, open_storage
@@ -137,11 +139,17 @@ def create_app(
     app.include_router(installation_router)
     app.include_router(incident_router)
     app.include_router(alert_router)
+    app.include_router(receipt_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.allowed_origins),
         allow_methods=["GET", "HEAD", "POST", "PUT", "DELETE"],
-        allow_headers=["Content-Type", "Authorization", "X-Vigia-Installation-CSRF"],
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "X-Vigia-Installation-CSRF",
+            "X-Vigia-Report-CSRF",
+        ],
         allow_credentials=True,
         expose_headers=["X-Vigia-Execution-Mode", "X-Source-SHA256"],
     )
@@ -255,6 +263,7 @@ def create_app(
                 detail={"code": "report_in_future", "message": "La fecha del reporte es futura."},
             )
         governance = Governance(store)
+        owner_token = receipt_token(request, writing=True) if report.data_mode == "real" else None
         if report.data_mode == "real":
             governance.limit(
                 "report:" + (request.client.host if request.client else "unknown"), iso(now), 30
@@ -267,6 +276,7 @@ def create_app(
                 "reported_at": iso(report.reported_at),
                 "data_mode": report.data_mode,
                 "submission_key": str(report.submission_key) if report.submission_key else None,
+                "receipt_hash": digest(owner_token) if owner_token else None,
             },
             received_at=iso(now),
         )
@@ -278,6 +288,11 @@ def create_app(
             "publication_status": governance.publication_state(stored["report_id"])
             if stored["data_mode"] == "real"
             else "demonstration",
+            **(
+                {"receipt_tracking": stored.get("receipt_hash") == digest(owner_token)}
+                if owner_token
+                else {}
+            ),
         }
 
     @app.get("/api/v1/report-zones")

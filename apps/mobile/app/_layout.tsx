@@ -8,6 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BrandSplash } from '../src/features/splash/BrandSplash';
 import { AppProvider } from '../src/state/AppProvider';
 import { AppearanceProvider, useAppearance } from '../src/state/AppearanceProvider';
+import { InternalNoticesProvider } from '../src/state/InternalNoticesProvider';
+import { InternalNoticeBanner } from '../src/components/InternalNoticeBanner';
 import { colors } from '../src/theme';
 export { ErrorBoundary } from 'expo-router';
 
@@ -30,8 +32,11 @@ export default function RootLayout() {
   return <SafeAreaProvider><AppearanceProvider><AppProvider>
     <ThemedNavigation>
       <StatusBar style="light" />
+      <InternalNoticesProvider enabled={splashDone}>
       <Stack screenOptions={{ headerShown: false }}><Stack.Screen name="(tabs)" /></Stack>
+      <InternalNoticeBanner />
       {!splashDone && <BrandSplash onShown={hideNativeSplash} onDone={finishSplash} />}
+      </InternalNoticesProvider>
     </ThemedNavigation>
   </AppProvider></AppearanceProvider></SafeAreaProvider>;
 }

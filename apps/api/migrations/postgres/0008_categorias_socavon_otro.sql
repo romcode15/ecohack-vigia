@@ -4,5 +4,5 @@ BEGIN;
 ALTER TABLE vigia.citizen_reports DROP CONSTRAINT IF EXISTS citizen_reports_hazard_check;
 ALTER TABLE vigia.citizen_reports ADD CONSTRAINT citizen_reports_hazard_check
   CHECK (hazard IN ('flood', 'landslide', 'road', 'sinkhole', 'other'));
-INSERT INTO vigia.schema_migrations(version,description) VALUES ('0007','Reportes: categorías socavón y otro');
+INSERT INTO vigia.schema_migrations(version,description) VALUES ('0008','Reportes: categorías socavón y otro');
 COMMIT;

@@ -2,7 +2,7 @@
 
 Guía vigente al 10 de diciembre de 2026. Comandos desde la raíz del repositorio, en **PowerShell de Windows**. En otra consola se deben adaptar las variables de entorno; `npm.cmd` corresponde a Windows.
 
-**Actualización F4:** el código vigente requiere PostgreSQL 0006 o SQLite 8; móvil conserva `expo-secure-store` añadido en F2. Seguir la [guía F4](F4_INCIDENTS_LOCAL.md) antes de arrancar una copia anterior, actualizar API/app juntas y conservar sus datos mediante respaldo/restauración. La base del líder ya fue actualizada; esa operación no actualiza las bases de los compañeros.
+**Actualización 0.1.2:** el código vigente requiere PostgreSQL 0007 o SQLite 9; móvil conserva `expo-secure-store` añadido en F2. Respaldar y comprobar recuperación antes de `npm.cmd run api:db:migrate`. Actualizar API/app juntas. La operación del líder no actualiza las bases de los compañeros. [Comprobantes y avisos internos](../contracts/report-receipts-v1.md) documenta el cambio aditivo y la transición cloud; la [guía F4](F4_INCIDENTS_LOCAL.md) conserva su antecedente 0006/SQLite 8.
 
 F1 añade el [recorrido operativo local](F1_OPERATIONAL_LOCAL.md): `api:refresh` publica modo operativo por defecto en PostgreSQL; SQLite requiere `--execution-mode historical_replay`. No añade migraciones posteriores a 0003. La app en modo servidor consulta ahora la publicación operativa, sin promover reconstrucciones antiguas.
 

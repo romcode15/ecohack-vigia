@@ -1,9 +1,9 @@
 {
-  "version": "0.1.1",
-  "versionCode": 2,
+  "version": "0.1.2",
+  "versionCode": 3,
   "package": "com.vigia.app",
-  "tag": "v0.1.1",
-  "apk": "vigia-v0.1.1.apk",
+  "tag": "v0.1.2",
+  "apk": "vigia-v0.1.2.apk",
   "apiOrigin": "https://ecohack-vigia.vercel.app",
   "landingOrigin": "https://vigia-descargas.vercel.app"
 }

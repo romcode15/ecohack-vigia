@@ -4,7 +4,7 @@ La app web/API conserva https://ecohack-vigia.vercel.app. La landing se publica 
 
 ## Versiones y compilación
 
-`deploy/android/release.json` fija versión, versionCode, paquete, nombre de APK y orígenes. Deben coincidir con `apps/mobile/app.json`. La actualización de consulta por zona usa `0.1.1`, `com.vigia.app`, versionCode 2 y `vigia-v0.1.1.apk`, con el mismo certificado de la primera entrega. La release 0.1.0 permanece inmutable. La landing habilita la nueva descarga únicamente después de comprobar su publicación real.
+`deploy/android/release.json` fija versión, versionCode, paquete, nombre de APK y orígenes. Deben coincidir con `apps/mobile/app.json`. La actualización de avisos internos usa `0.1.2`, `com.vigia.app`, versionCode 3 y `vigia-v0.1.2.apk`, con el mismo certificado de la primera entrega. Las releases 0.1.0 y 0.1.1 permanecen inmutables. La landing habilita la nueva descarga únicamente después de comprobar su publicación real. [Entrega y límites](../project/milestones/avisos-internos-v012.md).
 
 1. Integrar el código revisado y esperar el CI del SHA completo.
 2. El propietario crea y sube una etiqueta ligera de la versión en ese SHA revisado. Ejecutar `Compilar y publicar Android` indicando ese SHA. Hace prebuild de Expo, Gradle release, firma propia y verificación con apksigner/aapt. Incluye JavaScript para funcionar sin Expo Go ni Metro, y apunta a la API HTTPS pública.

@@ -173,6 +173,7 @@ export default function FavoritesScreen() {
     <FieldError message={app.favoriteError} />
     <InstallationSyncCard />
     <Button label="Ver mis avisos" variant="secondary" onPress={() => router.navigate('/alerts')} />
+    <Button label="Mis reportes y resultados" variant="secondary" onPress={() => router.navigate('/my-reports')} />
     <Body muted>La bandeja necesita zonas vinculadas. Las notificaciones al teléfono aún no están habilitadas.</Body>
     <Button label="Acceso para personal de moderación" variant="tertiary" onPress={() => router.navigate('../management')} />
     {app.channel === 'interno' ? <Button label="Herramientas internas" variant="tertiary" onPress={() => router.navigate('../internal')} /> : null}

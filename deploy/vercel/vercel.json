@@ -6,6 +6,7 @@
     "app.py": { "maxDuration": 60 }
   },
   "rewrites": [
+    { "source": "/my-reports", "destination": "/index.html" },
     { "source": "/favorites", "destination": "/index.html" },
     { "source": "/report", "destination": "/index.html" },
     { "source": "/alerts", "destination": "/index.html" },

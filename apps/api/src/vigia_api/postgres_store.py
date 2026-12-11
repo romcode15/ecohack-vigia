@@ -59,7 +59,18 @@ class PostgresStore:
                 if exists["t"]
                 else []
             )
-        if sorted(current) != expected:
+            # Two-phase additive rollout: stage the column while old API/worker still use 0006,
+            # deploy this compatible source, then record 0007. No DDL runs during startup.
+            # Only 0007 may be missing; later migrations (0008+) must already be recorded.
+            staged_receipts = sorted(current) == [v for v in expected if v != "0007"] != expected
+            if staged_receipts:
+                staged_receipts = bool(
+                    db.execute(
+                        "SELECT 1 FROM information_schema.columns WHERE table_schema='vigia' "
+                        "AND table_name='citizen_reports' AND column_name='receipt_hash'"
+                    ).fetchone()
+                )
+        if sorted(current) != expected and not staged_receipts:
             newer = sorted(set(current) - set(expected))
             if newer:
                 raise SchemaNotReady(
@@ -218,12 +229,13 @@ class PostgresStore:
             "report_id": "rep_" + uuid.uuid4().hex,
             "received_at": received_at,
             **report,
+            "receipt_hash": report.get("receipt_hash"),
         }
         with self._connect() as db:
             inserted = db.execute(
                 "INSERT INTO vigia.citizen_reports (report_id, hazard, description, cell_id,"
-                " reported_at, received_at, data_mode, submission_key)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+                " reported_at, received_at, data_mode, submission_key, receipt_hash)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 " ON CONFLICT (data_mode, submission_key) DO NOTHING RETURNING report_id",
                 (
                     stored["report_id"],
@@ -234,6 +246,7 @@ class PostgresStore:
                     instant(received_at),
                     stored["data_mode"],
                     stored.get("submission_key"),
+                    stored.get("receipt_hash"),
                 ),
             ).fetchone()
             if inserted is None:

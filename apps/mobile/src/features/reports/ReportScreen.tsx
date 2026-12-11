@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Location from 'expo-location';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   announceImportant, Body, Button, Card, FieldError, Label, ScreenFootnote,
@@ -15,6 +15,7 @@ import type { CitizenReport, ReportCategory, ReportMode, ReportPage, ReportTerri
 import { reportingTerritory } from '../../generated/report-territory';
 import { formatTime } from '../../domain/risk.ts';
 import { useVigia } from '../../state/AppProvider';
+import { useInternalNotices } from '../../state/InternalNoticesProvider';
 import { useForegroundRefresh } from '../../state/useForegroundRefresh';
 import { colors, fs, reportPalettes, themed } from '../../theme';
 import { useAppearance } from '../../state/AppearanceProvider';
@@ -52,6 +53,7 @@ const ReportCardItem = memo(function ReportCardItem({ report }: { report: Citize
 
 export default function ReportScreen() {
   useAppearance();
+  const internalNotices = useInternalNotices();
   const app = useVigia();
   const reducedMotion = useReducedMotion();
   // The map's automatic demo fallback must never redirect report submissions.
@@ -212,18 +214,20 @@ export default function ReportScreen() {
     const sequence = ++sendingSequence.current;
     const controller = new AbortController();
     sendController.current = controller;
-    const timeout = setTimeout(() => controller.abort(), 12_000);
+    const timeout = setTimeout(() => controller.abort(), 20_000);
     setSend({ status: 'sending' });
     try {
       pendingReport.current = prepareReport(pendingReport.current, server, {
         hazard: category, description: description.trim(),
         cell_id: zone.id, data_mode: mode,
       });
-      const result = await sendReport(server, pendingReport.current.body, controller.signal);
+      const authorization = mode === 'real' ? await internalNotices.authorization(controller.signal) : undefined;
+      const result = await sendReport(server, pendingReport.current.body, controller.signal, authorization);
       if (sequence !== sendingSequence.current) return;
       pendingReport.current = null;
       setSend({ status: 'sent', id: result.report_id, mode: result.data_mode, zone: zone.id, publication: result.publication_status });
       setDescription('');
+      if (result.receipt_tracking) internalNotices.reportSent();
       announceImportant(`${result.data_mode === 'demonstration' ? 'Demostración recibida' : 'Reporte recibido para moderación'}. Zona ${zone.properties.label}.`);
       refresh(false);
     } catch (error) {
@@ -410,6 +414,7 @@ export default function ReportScreen() {
       title="Reportes de la comunidad."
       description="Ubica y consulta hechos reportados en Santo Domingo de los Tsáchilas. No modifican el índice preventivo."
     />
+    <Button label="Mis reportes y resultados" variant="secondary" onPress={() => router.navigate('/my-reports')} />
     {view === 'new' ? null : <Card>
       {app.channel === 'interno' ? <>
       <Label>Modo de reportes</Label>
@@ -512,6 +517,7 @@ export default function ReportScreen() {
         placeholderTextColor={colors.muted}
         editable={send.status !== 'sending'} value={description} onChangeText={value => { setDescription(value); setSend({ status: 'idle' }); }} />
       <Body muted>{description.length}/500 · No escribas nombres ni teléfonos: lo que escribas solo lo lee el equipo que revisa los reportes.</Body>
+      {mode === 'real' ? <Body muted>Podrás ver cómo va tu reporte en Mis reportes.</Body> : null}
       {missingForSubmit ? <Body muted>{missingForSubmit}</Body> : null}
       <Button label={send.status === 'sending' ? 'Enviando…' : mode === 'demonstration' ? 'Enviar demostración' : 'Enviar reporte'}
         disabled={Boolean(missingForSubmit) || send.status === 'sending'} onPress={submit} />
