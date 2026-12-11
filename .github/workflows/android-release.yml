@@ -45,6 +45,9 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
       - run: npm ci --ignore-scripts
       - run: npm --prefix apps/mobile ci
       - run: npm run mobile:typecheck
