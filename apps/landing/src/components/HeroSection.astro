@@ -1,16 +1,8 @@
 ---
-import QRCode from 'qrcode';
 import HexPattern from './HexPattern.astro';
-import { APK_AVAILABLE, APK_URL, SITE_URL, VERSION, WEB_APP_URL } from '../config';
-
-// SVG vectorial: se ve nítido proyectado a cualquier tamaño. Corrección "M" y margen de 4 módulos
-// para que se lea desde lejos en una pantalla.
-const qrSvg = await QRCode.toString(SITE_URL, {
-  type: 'svg', errorCorrectionLevel: 'M', margin: 4,
-  color: { dark: '#183D32', light: '#FFFFFF' },
-});
+import { APK_AVAILABLE, APK_URL, VERSION, WEB_APP_URL } from '../config';
 ---
-<section class="hero">
+<section class="hero" id="inicio">
   <HexPattern />
   <div class="container hero-inner">
     <div class="hero-copy">
@@ -24,35 +16,19 @@ const qrSvg = await QRCode.toString(SITE_URL, {
       <p class="meta">Android de 64 bits · v{VERSION} · Web para iPhone y computadoras</p>
       <p class="meta">Prevención en el sector del río Damas, Alluriquín. Reportes en toda Santo Domingo de los Tsáchilas.</p>
     </div>
-    <figure class="qr">
-      <div class="qr-code" set:html={qrSvg} role="img" aria-label={'Código QR que abre ' + SITE_URL} />
-      <figcaption>Escanea para abrir esta página en tu celular</figcaption>
-    </figure>
   </div>
 </section>
 
 <style>
   .hero { position: relative; background: var(--ink); color: var(--white); overflow: hidden; }
   .hero-inner {
-    position: relative; display: grid; gap: 40px; align-items: center; justify-items: center;
-    padding: clamp(56px, 10vw, 112px) 0; text-align: center;
+    position: relative; display: grid; justify-items: center; text-align: center;
+    padding: clamp(64px, 11vw, 120px) 0; max-width: 760px;
   }
-  .hero-icon { width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 18px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25); }
-  h1 { font-size: clamp(3rem, 10vw, 5rem); font-weight: 800; letter-spacing: 0.08em; }
-  .tagline { font-size: clamp(1.1rem, 2.6vw, 1.35rem); max-width: 30ch; margin: 12px auto 28px; color: rgba(255, 255, 255, 0.9); }
+  .hero-icon { width: 88px; height: 88px; margin: 0 auto 22px; border-radius: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25); }
+  h1 { font-size: clamp(3rem, 10vw, 5.2rem); font-weight: 800; letter-spacing: 0.08em; }
+  .tagline { font-size: clamp(1.1rem, 2.6vw, 1.4rem); max-width: 34ch; margin: 14px auto 30px; color: rgba(255, 255, 255, 0.9); }
   .btn-lg { font-size: 1.1rem; padding: 16px 30px; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .meta { margin-top: 14px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.72); font-family: var(--font-mono); }
-  .qr { display: grid; justify-items: center; gap: 12px; }
-  .qr-code { width: 180px; height: 180px; background: var(--white); padding: 10px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
-  .qr-code :global(svg) { width: 100%; height: 100%; }
-  figcaption { font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); max-width: 22ch; }
-  @media (min-width: 860px) {
-    .hero-inner { grid-template-columns: 1.4fr 1fr; text-align: left; justify-items: start; }
-    .hero-icon { margin-left: 0; }
-    .tagline { margin-left: 0; }
-    .qr { justify-self: center; }
-    .actions { justify-content: flex-start; }
-    .qr-code { width: 220px; height: 220px; }
-  }
+  .meta { margin: 16px auto 0; font-size: 0.9rem; color: rgba(255, 255, 255, 0.72); font-family: var(--font-mono); max-width: 60ch; }
 </style>

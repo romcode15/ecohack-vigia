@@ -15,8 +15,5 @@
   },
   "dependencies": {
     "astro": "^7.4.14"
-  },
-  "devDependencies": {
-    "qrcode": "^1.5.4"
   }
 }
