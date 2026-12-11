@@ -15,6 +15,8 @@ La selección de ABI inicial es arm64-v8a y x86_64. La compilación no acredita 
 
 Si falla únicamente la publicación, reutilizar el artefacto con el campo opcional `build_run_id` del workflow Android o con `Publicar APK firmado existente`. Se comprueban run de origen, job build aprobado, CI del SHA, versión, certificado, hash, tamaño y etiqueta. No se recompila ni se necesitan claves de firma para recuperar esa publicación. La etiqueta debe apuntar exactamente al SHA del APK y no se mueve. El token de Actions conserva solo Contents de escritura y Actions de lectura; no se copia el token amplio del propietario a Secrets. El publicador no envía `target_commitish`, evitando la restricción de GitHub sobre cambios de workflows en esa revisión. [Regla de GitHub](https://docs.github.com/en/rest/releases/releases#create-a-release).
 
+La comprobación de CI y etiqueta se hace antes de instalar dependencias o compilar. Si falta la etiqueta o apunta a otra revisión, se detiene sin gastar una compilación nativa. La clave de firma tampoco se entrega a ese paso de comprobación.
+
 ## Firma y secretos
 
 El certificado público y su huella están en `deploy/android/release-certificate.json`. El keystore privado está en `data/runtime/android-signing/vigia-release.p12`; contraseñas y alias están en `apps/api/.env.android-signing.local`. Ambos están ignorados por Git. Guardar una copia privada de recuperación de ambos archivos fuera del repositorio; perder la clave impide actualizar instalaciones con la misma identidad.
