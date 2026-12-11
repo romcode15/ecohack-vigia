@@ -1,10 +1,15 @@
 // Isolated PUBLIC test bundle. Does not change .env.local or a deployment configuration.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { mobileSourceHash } from './mobile-source-hash.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const output = fileURLToPath(new URL('../apps/mobile/dist-citizen-test/', import.meta.url));
+if (resolve(output) !== resolve(root, 'apps/mobile/dist-citizen-test')) throw new Error('Unexpected test export directory.');
+// Only this generated test bundle is disposable; never retain older hashed JS.
+await rm(output, { recursive: true, force: true });
 function run(args, cwd, env = process.env) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, { cwd, env, stdio: 'inherit' });

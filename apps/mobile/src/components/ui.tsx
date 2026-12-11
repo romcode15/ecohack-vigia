@@ -4,7 +4,7 @@ import {
   Pressable, ScrollView, StyleSheet, Switch, Text, View, findNodeHandle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { ComponentProps, ComponentRef, KeyboardEvent, ReactNode } from 'react';
+import type { ComponentProps, ComponentRef, KeyboardEvent, ReactNode, RefObject } from 'react';
 import { colors } from '../theme';
 import { useOptionalVigia } from '../state/AppProvider';
 
@@ -35,7 +35,7 @@ function SourceBadge() {
   const app = useOptionalVigia();
   if (!app || app.dataMode === 'bundled') return <Tag text="DEMOSTRACIÓN" color={colors.ink} background={colors.accent} />;
   if (app.riskSource === 'operational') return <Tag text="RÍO DAMAS · PREVENCIÓN" color={colors.paper} background={colors.ink} />;
-  if (app.riskSource === 'replay') return <Tag text="PILOTO DAMAS · EXPLORATORIO" color={colors.paper} background={colors.ink} />;
+  if (app.riskSource === 'replay') return <Tag text="RÍO DAMAS · RECONSTRUCCIÓN" color={colors.paper} background={colors.ink} />;
   if (app.riskSource === 'demo-server') return <Tag text="DEMOSTRACIÓN · SERVIDOR" color={colors.ink} background={colors.accent} />;
   return null;
 }
@@ -84,11 +84,12 @@ export function ScreenFrame({ children, sourceLabel }: { children: ReactNode; so
   </SafeAreaView>;
 }
 
-export function Screen({ children, eyebrow, title, description, sourceLabel }: {
+export function Screen({ children, eyebrow, title, description, sourceLabel, scrollRef }: {
   children: ReactNode; eyebrow: string; title: string; description?: string; sourceLabel?: string;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
 }) {
   return <ScreenFrame sourceLabel={sourceLabel}>
-    <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       <ScreenHeader eyebrow={eyebrow} title={title} description={description} />
       {children}
       <ScreenFootnote />

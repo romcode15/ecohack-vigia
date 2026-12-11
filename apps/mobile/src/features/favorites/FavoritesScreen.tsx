@@ -12,6 +12,8 @@ import { useVigia } from '../../state/AppProvider';
 import { colors } from '../../theme';
 import { demoServerUrl, normalizeApiUrl } from '../../services/risk-repository';
 import { InstallationSyncCard } from './InstallationSyncCard';
+import { geographicReference } from '../../domain/zone-reference.ts';
+import { horizonText } from '../../domain/presentation.ts';
 
 function demoServerUrlSafe(apiUrl: string): string {
   try { return demoServerUrl(apiUrl); } catch { return 'el puerto 8001'; }
@@ -45,7 +47,8 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
         color={highest ? levelTextColors[highest] : colors.muted} />
       <Body muted>{known.length} de {cells.length} celdas con estimación.</Body>
     </View> : <Tag text="SIN DATOS EN ESTA CARGA" />}
-    <Body>{hazardLabels[app.hazard]} · {app.horizon} h desde la referencia del cálculo.</Body>
+    <Body>{hazardLabels[app.hazard]} · {app.load.data ? horizonText(app.load.data) : `${app.horizon} horas`}</Body>
+    {cells.length ? <Body muted>Referencia de una zona representada: {geographicReference(cells[0])}.</Body> : null}
     <Body muted>{levels.length - known.length} celdas sin estimación vigente. Este resumen solo representa la muestra cargada, no toda la favorita ni condiciones actuales si es una reconstrucción histórica.</Body>
     <Button label="Ver una celda en el mapa" variant="secondary"
       hint="Abre la pestaña Mapa y selecciona una celda dentro de esta zona"

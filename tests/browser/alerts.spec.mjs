@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { liveLayer, liveDescriptor } from '../helpers/live-model.mjs';
+import { selectZone } from '../helpers/select-zone.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../../' + path, import.meta.url), 'utf8'));
 const catalog = await read('data/pilot/reproducible-inputs.json');
@@ -19,7 +20,7 @@ async function setup(page) {
     original: { title: 'Aviso prioritario', text: 'Texto de prueba del aviso original: nivel alto.', hazard: 'flood', horizon_hours: 6, level: 'high', kind: 'priority', data_mode: 'real', zone_label: 'Sector del río Damas',
       reference_time: before, created_at: before, valid_until: until, run_id: 'controlled-browser', rule_version: 'damas-alerts-1', provisional: true, coverage: 'partial', provenance: 'system_estimate' } };
   const base = { schema_version: 'alerts-1', push_enabled: false, generated_at: new Date().toISOString(), current: [{ zone, hazard: 'flood', horizon_hours: 6, level: 'moderate', estimated_cells: 2, unknown_cells: 1, coverage: 'partial', reference_time: new Date().toISOString(), valid_until: new Date(Date.now() + 3600_000).toISOString(), reason: null }] };
-  await page.route('https://*.tile.openstreetmap.org/**', r => r.abort());
+  await page.route('https://tile.openstreetmap.org/**', r => r.abort());
   await page.route('http://127.0.0.1:18782/**', async route => {
     const req = route.request(), url = new URL(req.url());
     const headers = { 'Access-Control-Allow-Origin': 'http://127.0.0.1:18781', 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'content-type,x-vigia-installation-csrf' };
@@ -55,6 +56,7 @@ async function setup(page) {
     return route.fulfill({ status: 404, json: {}, headers });
   });
   await page.goto('/');
+  await selectZone(page);
   await page.getByRole('button', { name: 'Guardar zona en Favoritas', exact: true }).click();
   await page.getByRole('tab', { name: /Mis zonas/ }).click();
   return model;

@@ -57,6 +57,13 @@ jobs:
         with:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-vigia-gradle-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json') }}
+          restore-keys: ${{ runner.os }}-vigia-gradle-
       - run: npm ci --ignore-scripts
       - run: npm --prefix apps/mobile ci
       - run: npm run mobile:typecheck

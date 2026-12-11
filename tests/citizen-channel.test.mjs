@@ -74,7 +74,7 @@ test('DAT-01 reconstrucción real conserva su referencia e índices y no anuncia
   const result = await repository.loadRiskCollection({ ...options, channel: 'interno', executionMode: 'historical_replay', signal: new AbortController().signal });
   assert.deepEqual(result.data, real);
   assert.equal(result.source, 'replay');
-  assert.match(horizonText(result.data), /referencia/);
+  assert.equal(horizonText(result.data), '24 horas del registro consultado');
   assert.doesNotMatch(horizonText(result.data), /[Pp]róximas|[Hh]oy/);
 });
 

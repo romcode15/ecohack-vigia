@@ -6,6 +6,12 @@ import { validateRiskCells } from '../lib/validate-risk-cells.mjs';
 
 const generated = new URL('../apps/mobile/src/generated/', import.meta.url);
 await mkdir(generated, { recursive: true });
+const place = JSON.parse(await readFile(new URL('../data/territory/references/alluriquin.json', import.meta.url), 'utf8'));
+const zones = JSON.parse(await readFile(new URL('../data/territory/prevention-zones.json', import.meta.url), 'utf8'));
+await writeFile(new URL('zone-references.ts', generated),
+  '// Derived from the cached OSM reference and stable prevention-zone catalog. No runtime geocoding.\n'
+  + 'export const referencePlace = ' + JSON.stringify(place) + ';\n'
+  + 'export const preventionZones = ' + JSON.stringify(zones.zones) + ';\n');
 const territory = JSON.parse(await readFile(new URL('../data/territory/report-zones.geojson', import.meta.url), 'utf8'));
 await writeFile(new URL('report-territory.ts', generated),
   '// Generado desde data/territory/report-zones.geojson. No editar.\n'

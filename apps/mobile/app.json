@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vigía",
     "slug": "vigia",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "vigia",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.vigia.app",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0F6E56",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
